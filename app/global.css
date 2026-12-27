@@ -666,17 +666,54 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 @media (min-width: 768px) {
   .pixel-footer {
-    width: calc(100% - 268px);
-    margin-left: 268px;
+    width: calc(100% - 294px);
+    margin-left: 294px;
+    overflow: visible;
+  }
+
+  .pixel-footer::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -294px;
+    width: 268px;
+    background: var(--color-fd-card);
+    border-inline-end: 1px solid var(--color-fd-border);
+    pointer-events: none;
+  }
+
+  .pixel-footer__scene {
+    overflow: hidden;
   }
 
   .pixel-footer__scene svg {
     height: auto;
   }
 
+  .pixel-footer__meta {
+    padding-left: 0;
+  }
+
   body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
     width: 100%;
     margin-left: 0;
+  }
+
+  body:has(#nd-docs-layout[data-sidebar-collapsed="true"])
+    .pixel-footer::before {
+    display: none;
+  }
+}
+
+@media (min-width: 1280px) {
+  .pixel-footer {
+    width: calc(100% - 302px);
+    margin-left: 302px;
+  }
+
+  .pixel-footer::before {
+    left: -302px;
   }
 }
 
