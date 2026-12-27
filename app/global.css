@@ -785,112 +785,6 @@ body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
   background: var(--color-fd-border);
 }
 
-/* ---------------------------------------------------------------- intro */
-.docs-intro {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0 0 1.75rem;
-  padding: 16px 18px;
-  border: 1px solid
-    color-mix(in srgb, var(--color-fd-primary) 24%, var(--color-fd-border));
-  border-radius: 16px;
-  background: linear-gradient(
-    100deg,
-    color-mix(in srgb, var(--color-fd-primary) 8%, var(--color-fd-card)),
-    var(--color-fd-card) 44%
-  );
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
-}
-
-.docs-intro img {
-  flex-shrink: 0;
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
-}
-
-.docs-intro .docs-avatar--summer {
-  display: block;
-}
-
-.docs-intro__info {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.docs-intro__name {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.docs-intro__name strong {
-  font-size: 1.06rem;
-  font-weight: 650;
-  letter-spacing: -0.02em;
-  line-height: 1.25;
-  color: var(--color-fd-foreground);
-}
-
-.docs-intro__handle {
-  display: inline-flex;
-  align-items: center;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--color-fd-primary) 14%, transparent);
-  color: var(--color-fd-primary);
-  font-size: 0.74rem;
-  font-weight: 600;
-  line-height: 1.4;
-}
-
-.docs-intro__role {
-  display: block;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: var(--color-fd-muted-foreground);
-}
-
-.docs-intro__link p {
-  margin: 0;
-  line-height: 1.2;
-}
-
-.docs-intro__link {
-  flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 10px;
-  background: transparent;
-  color: var(--color-fd-foreground) !important;
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-decoration: none !important;
-  transition:
-    background-color 140ms ease,
-    border-color 140ms ease;
-}
-
-.docs-intro__link:hover {
-  border-color: color-mix(in srgb, var(--color-fd-primary) 35%, transparent);
-  background: var(--color-fd-muted);
-}
-
-.docs-intro__link svg {
-  width: 14px;
-  height: 14px;
-  color: var(--color-fd-muted-foreground);
-}
-
 /* ----------------------------------------------------------- repo table */
 .pixel-table-wrap {
   overflow-x: auto;
@@ -991,21 +885,6 @@ body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
 }
 
 @media (max-width: 640px) {
-  .docs-intro {
-    flex-wrap: wrap;
-    gap: 12px;
-    padding: 14px;
-  }
-
-  .docs-intro img {
-    width: 52px;
-    height: 52px;
-  }
-
-  .docs-intro__link {
-    margin-left: auto;
-  }
-
   .pixel-gallery--2,
   .pixel-gallery--3 {
     grid-template-columns: 1fr;
