@@ -1010,6 +1010,7 @@ body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
 }
 
 #nd-page {
+  padding-bottom: 0;
   animation: page-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
