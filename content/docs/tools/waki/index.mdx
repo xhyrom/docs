@@ -25,11 +25,12 @@ It runs fully on [Cloudflare Workers](https://workers.cloudflare.com/), so there
 
 ## How it works
 
-```text
-WakaTime client ──▶ Waki (Cloudflare Worker) ──▶ Provider A (writes)
-                                              ──▶ Provider B (writes)
-                                              ──▶ Main provider (response)
-```
+<Figure
+  wide
+  src="/images/galleries/waki/flow.webp"
+  alt="Diagram: a WakaTime client sends one request to the Waki Worker, which forwards it to every provider and returns the main provider's response"
+  caption="One endpoint from your editor; every provider gets a copy."
+/>
 
 - Every request — heartbeats, stats, project lists and everything else — is forwarded to **all** configured providers, each with its own API token.
 - One provider is marked as the **main provider**. It is called last, so its response is what your WakaTime client receives. That means dashboards and stats come from the main provider while heartbeats still reach every mirror.

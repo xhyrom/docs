@@ -30,14 +30,18 @@ export function Figure({
   alt,
   caption,
   width,
+  wide = false,
 }: {
   src: string;
   alt: string;
   caption?: string;
   width?: number;
+  wide?: boolean;
 }) {
   return (
-    <figure className="pixel-figure pixel-figure--single">
+    <figure
+      className={`pixel-figure pixel-figure--single${wide ? " pixel-figure--wide" : ""}`}
+    >
       <div className="pixel-figure__frame">
         <img src={src} alt={alt} loading="lazy" width={width} />
       </div>

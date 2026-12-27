@@ -18,8 +18,8 @@ export async function GET(
       title={page.data.title}
       description={page.data.description}
       site="xhyrom docs"
-      primaryColor="#e89a2e"
-      primaryTextColor="#fff6e6"
+      primaryColor="#ffb900"
+      primaryTextColor="#fafaf9"
     />,
     {
       width: 1200,
