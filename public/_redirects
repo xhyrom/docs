@@ -1,3 +1,9 @@
+/overview / 301
+/web / 301
+/web/* / 301
+/libraries / 301
+/libraries/* / 301
+/project-index / 301
 /beamline /minecraft/mods/beamline 301
 /e4mc-retro /minecraft/mods/e4mc-retro 301
 /e4mc-retro/* /minecraft/mods/e4mc-retro/:splat 301
@@ -5,8 +11,6 @@
 /revanced-patches/* /android/revanced-patches/:splat 301
 /sniff /tools/sniff 301
 /sniff/* /tools/sniff/:splat 301
-/transiq /tools/transiq 301
-/transiq/* /tools/transiq/:splat 301
 /waki /tools/waki 301
 /waki/* /tools/waki/:splat 301
 /zed-discord-presence /tools/zed-discord-presence 301

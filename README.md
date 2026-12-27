@@ -1,8 +1,8 @@
 # xhyrom docs
 
-Documentation for my Minecraft mods, developer tools, bots, websites and
-experiments. Built with [Fumadocs 17](https://fumadocs.dev) + Next.js (static
-export) with a custom pixel-art design and hand-built pixel characters.
+Documentation for my Minecraft mods, developer tools and ReVanced patches.
+Built with [Fumadocs 17](https://fumadocs.dev) + Next.js (static export) with a
+warm neutral and amber theme.
 
 Live at [docs.xhyrom.dev](https://docs.xhyrom.dev).
 
@@ -26,15 +26,13 @@ bun run start         # serve ./out
 
 | Path | Description |
 | --- | --- |
-| `app/(home)` | Pixel-art landing page |
-| `app/[...slug]` | Docs pages layout and renderer |
+| `app/[[...slug]]` | Docs layout and renderer, including the root page |
 | `app/api/search` | Static search index for Fumadocs search |
 | `app/og/[...slug]` | Generated OpenGraph images |
-| `content/docs` | MDX content (Minecraft, tools, web, libraries, Android) |
-| `lib/projects.ts` | Curated project metadata used on landing/cards |
-| `lib/repos.generated.ts` | GitHub repository index data |
-| `components` | Pixel UI, project cards, galleries, repo table |
-| `public/images` | Project icons, galleries, site captures and pixel art |
+| `content/docs` | MDX content (Minecraft, tools, Android) |
+| `lib/projects.ts` | Curated project metadata for cards and the project switcher |
+| `components` | Project cards, hero, galleries, tip and pixel accents |
+| `public/images` | Project icons, galleries and pixel art |
 
 ## Docs collections
 
@@ -44,9 +42,8 @@ highlighting).
 
 ## Content notes
 
-- Project pages live under category folders (`minecraft`, `tools`, `web`,
-  `libraries`, `android`), with a full repository index at `/project-index`.
-- Site captures in `public/images/sites` come from the live sites; Modrinth
-  icons and galleries come from the Modrinth API.
+- Project pages live under category folders (`minecraft`, `tools`, `android`);
+  the sidebar switcher lists individual projects directly.
+- Modrinth icons and galleries come from the Modrinth API.
 - Pixel art and characters in `public/images/art` and `components/pixel-art.tsx`
   are original hand-built SVG pixel art.

@@ -46,11 +46,11 @@ export function PixelLogo({
       <path
         d={LOGO_PATH}
         transform="translate(1 1)"
-        fill="var(--ink, #0a0c18)"
+        fill="var(--pixel-ink, #1c1917)"
       />
-      <path d={LOGO_PATH} fill="var(--honey-500, #7ef0d0)" />
+      <path d={LOGO_PATH} fill="var(--pixel-accent, #f59e0b)" />
       {/* small icing highlights */}
-      <g fill="var(--icing-50, #f3f2ff)">
+      <g fill="#fef3c7">
         <rect x={1} y={1} width={1} height={1} />
         <rect x={2} y={2} width={1} height={1} />
         <rect x={3} y={3} width={1} height={1} />
@@ -68,12 +68,12 @@ export function PixelDivider({ className }: { className?: string }) {
 }
 
 const IDENTICON_PALETTES = [
-  ["#7ef0d0", "#b8ffe9"],
-  ["#7ef0d0", "#3fa890"],
-  ["#7cb8ff", "#4f7fc4"],
-  ["#ffa093", "#ff7a6b"],
-  ["#b8ffe9", "#7ef0d0"],
-  ["#b8ffe9", "#9ef7de"],
+  ["#fbbf24", "#fde68a"],
+  ["#f59e0b", "#fcd34d"],
+  ["#fb923c", "#fdba74"],
+  ["#facc15", "#fef08a"],
+  ["#d97706", "#fbbf24"],
+  ["#fdba74", "#fed7aa"],
 ];
 
 function hashString(value: string): number {
@@ -119,7 +119,13 @@ export function PixelIdenticon({
       style={style}
       aria-hidden="true"
     >
-      <rect x={0} y={0} width={7} height={7} fill="var(--dough-900, #151a31)" />
+      <rect
+        x={0}
+        y={0}
+        width={7}
+        height={7}
+        fill="var(--color-fd-muted, #1c1917)"
+      />
       <rect
         x={0.5}
         y={0.5}
@@ -135,7 +141,7 @@ export function PixelIdenticon({
             y={y + 0.15}
             width={1}
             height={1}
-            fill="#0a0c18"
+            fill="#0c0a09"
             opacity={0.55}
           />
           <rect x={x} y={y} width={1} height={1} fill={palette[0]} />
@@ -144,10 +150,10 @@ export function PixelIdenticon({
           )}
         </g>
       ))}
-      <rect x={0} y={0} width={7} height={1} fill="var(--ink, #0a0c18)" />
-      <rect x={0} y={6} width={7} height={1} fill="var(--ink, #0a0c18)" />
-      <rect x={0} y={0} width={1} height={7} fill="var(--ink, #0a0c18)" />
-      <rect x={6} y={0} width={1} height={7} fill="var(--ink, #0a0c18)" />
+      <rect x={0} y={0} width={7} height={1} fill="var(--pixel-ink, #1c1917)" />
+      <rect x={0} y={6} width={7} height={1} fill="var(--pixel-ink, #1c1917)" />
+      <rect x={0} y={0} width={1} height={7} fill="var(--pixel-ink, #1c1917)" />
+      <rect x={6} y={0} width={1} height={7} fill="var(--pixel-ink, #1c1917)" />
     </svg>
   );
 }

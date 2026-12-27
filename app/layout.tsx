@@ -1,16 +1,15 @@
-import { Silkscreen, Space_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Provider } from "@/components/provider";
 import "./global.css";
 
-const pixel = Silkscreen({
+const sans = Geist({
   subsets: ["latin"],
-  variable: "--font-pixel",
-  weight: ["400", "700"],
+  variable: "--font-geist-sans",
 });
 
-const body = Space_Grotesk({
+const mono = Geist_Mono({
   subsets: ["latin"],
-  variable: "--font-body",
+  variable: "--font-geist-mono",
 });
 
 export const metadata = {
@@ -30,7 +29,7 @@ export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${pixel.variable} ${body.variable}`}
+      className={`${sans.variable} ${mono.variable}`}
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">

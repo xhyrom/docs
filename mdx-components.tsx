@@ -7,7 +7,6 @@ import { PixelDivider } from "@/components/pixel-art";
 import { PixelTip } from "@/components/pixel-tip";
 import { ProjectCard, ProjectGrid } from "@/components/project-card";
 import { ProjectHero } from "@/components/project-hero";
-import { RepoStats, RepoTable } from "@/components/repo-table";
 
 export function getMDXComponents(components?: MDXComponents): MDXComponents {
   return {
@@ -20,8 +19,6 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     ProjectCard,
     ProjectGrid,
     ProjectHero,
-    RepoTable,
-    RepoStats,
     PixelDivider,
     PixelTip,
     ...components,

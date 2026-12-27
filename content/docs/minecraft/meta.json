@@ -1,8 +1,8 @@
 {
   "title": "Minecraft",
   "icon": "Blocks",
-  "pages": ["mods", "plugins", "modpacks", "resource-packs"],
-  "description": "Mods, plugins, modpacks and resource packs",
+  "pages": ["mods"],
+  "description": "Mods for Create and legacy Minecraft versions",
   "root": true,
   "pagesIndex": "index"
 }

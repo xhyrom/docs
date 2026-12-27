@@ -1,4 +1,4 @@
-import { Download, Star } from "lucide-react";
+import { ArrowUpRight, Download, Star } from "lucide-react";
 import Link from "next/link";
 import { PixelIdenticon } from "@/components/pixel-art";
 import { type ProjectInfo, projects } from "@/lib/projects";
@@ -54,7 +54,7 @@ export function ProjectCard({ project }: { project: ProjectInfo }) {
           </span>
         )}
         <span className="project-card__arrow" aria-hidden="true">
-          -&gt;
+          <ArrowUpRight size={14} />
         </span>
       </div>
     </Link>
