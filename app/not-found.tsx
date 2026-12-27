@@ -9,6 +9,14 @@ export default function NotFound() {
           alt="Confused Hyro blob"
           width={96}
           height={96}
+          className="not-found__avatar not-found__avatar--summer"
+        />
+        <img
+          src="/images/art/blob-santa-bucket.webp"
+          alt="Hyro blob in a winter pixel chimney bucket"
+          width={96}
+          height={96}
+          className="not-found__avatar not-found__avatar--winter"
         />
         <p className="not-found__code">404</p>
         <h1>This page isn&apos;t here</h1>

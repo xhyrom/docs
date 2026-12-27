@@ -13,9 +13,11 @@ export async function GET(
   const page = source.getPage(slug.slice(0, -1));
   if (!page) notFound();
 
+  const isHome = page.url === "/";
+
   return new ImageResponse(
     <DefaultImage
-      title={page.data.title}
+      title={isHome ? "xhyrom docs" : page.data.title}
       description={page.data.description}
       site="xhyrom docs"
       primaryColor="#ffb900"

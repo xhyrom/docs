@@ -41,13 +41,25 @@ export async function generateMetadata(
   props: PageProps<"/[[...slug]]">,
 ): Promise<Metadata> {
   const params = await props.params;
-  const page = source.getPage(params.slug ?? []);
+  const slug = params.slug ?? [];
+  const page = source.getPage(slug);
   if (!page) notFound();
 
+  const isHome = slug.length === 0;
+  const title = isHome ? "xhyrom docs" : page.data.title;
+
   return {
-    title: page.data.title,
+    title: isHome ? { absolute: title } : title,
     description: page.data.description,
     openGraph: {
+      title,
+      description: page.data.description,
+      images: getPageImage(page).url,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description: page.data.description,
       images: getPageImage(page).url,
     },
   };

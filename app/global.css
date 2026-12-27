@@ -101,6 +101,27 @@ pre,
   object-fit: contain;
 }
 
+.brand__avatar--winter,
+.docs-avatar--winter,
+.not-found__avatar--winter {
+  display: none;
+}
+
+html[data-winter="true"] .brand__avatar--summer,
+html[data-winter="true"] .docs-avatar--summer,
+html[data-winter="true"] .not-found__avatar--summer {
+  display: none;
+}
+
+html[data-winter="true"] .brand__avatar--winter,
+html[data-winter="true"] .not-found__avatar--winter {
+  display: block;
+}
+
+html[data-winter="true"] .docs-avatar--winter {
+  display: block;
+}
+
 .brand__name {
   font-size: 1.05rem;
   font-weight: 700;
@@ -116,6 +137,57 @@ pre,
   font-size: 0.7rem;
   font-weight: 600;
   line-height: 1.4;
+}
+
+/* -------------------------------------------------------------- winter */
+.winter-snow {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 35;
+}
+
+.winter-banner {
+  display: none;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-fd-primary) 26%, var(--color-fd-border));
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    var(--color-fd-primary) 6%,
+    var(--color-fd-card)
+  );
+}
+
+html[data-winter="true"] .winter-banner {
+  display: flex;
+}
+
+.winter-banner img {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+}
+
+.winter-banner strong {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--color-fd-foreground);
+}
+
+.winter-banner span {
+  display: block;
+  margin-top: 1px;
+  font-size: 0.72rem;
+  line-height: 1.35;
+  color: var(--color-fd-muted-foreground);
 }
 
 /* --------------------------------------------------------------- prose */
@@ -460,11 +532,26 @@ pre,
 }
 
 /* ------------------------------------------------------------ not found */
+html:has(.not-found),
+body:has(.not-found) {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body:has(.not-found) {
+  display: block;
+}
+
 .not-found {
-  flex: 1;
+  box-sizing: border-box;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
   display: grid;
   place-items: center;
-  padding: 4rem 1.25rem;
+  padding: clamp(0.75rem, 4vh, 3rem) 1.25rem;
 }
 
 .not-found__card {
@@ -511,6 +598,29 @@ pre,
   justify-content: center;
   gap: 8px;
   margin-top: 1.4rem;
+}
+
+@media (max-height: 620px) {
+  .not-found {
+    padding: 0.75rem;
+  }
+
+  .not-found__card {
+    padding: 1rem 1.25rem;
+  }
+
+  .not-found__card img {
+    width: 64px;
+    height: 64px;
+  }
+
+  .not-found__card h1 {
+    font-size: 1.35rem;
+  }
+
+  .not-found__actions {
+    margin-top: 0.9rem;
+  }
 }
 
 /* ----------------------------------------------------------- pixel tip */
@@ -582,6 +692,10 @@ pre,
   width: 54px;
   height: 54px;
   object-fit: contain;
+}
+
+.docs-intro .docs-avatar--summer {
+  display: block;
 }
 
 .docs-lead {

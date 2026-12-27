@@ -1,5 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
+import Script from "next/script";
 import { Provider } from "@/components/provider";
+import { WinterSnow } from "@/components/winter-snow";
 import "./global.css";
 
 const sans = Geist({
@@ -25,6 +27,8 @@ export const metadata = {
   },
 };
 
+const winterScript = `try{var m=new Date().getMonth();if(m<3||m===11)document.documentElement.dataset.winter="true"}catch(e){}`;
+
 export default function Layout({ children }: LayoutProps<"/">) {
   return (
     <html
@@ -33,7 +37,11 @@ export default function Layout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
     >
       <body className="flex min-h-screen flex-col">
+        <Script id="winter-mode" strategy="beforeInteractive">
+          {winterScript}
+        </Script>
         <Provider>{children}</Provider>
+        <WinterSnow />
       </body>
     </html>
   );
