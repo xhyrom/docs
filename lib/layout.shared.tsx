@@ -53,7 +53,7 @@ export function baseOptions() {
     links: [
       {
         type: "main" as const,
-        text: "All projects",
+        text: "Overview",
         url: "/",
         icon: createElement(LayoutGrid, { size: 16, strokeWidth: 1.8 }),
         active: "none" as const,

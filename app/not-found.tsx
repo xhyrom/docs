@@ -18,7 +18,7 @@ export default function NotFound() {
         </p>
         <div className="not-found__actions">
           <Link href="/" className="pixel-btn pixel-btn--primary">
-            All projects
+            Overview
           </Link>
           <Link href="/minecraft/mods" className="pixel-btn">
             Minecraft mods

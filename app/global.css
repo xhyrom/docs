@@ -584,6 +584,15 @@ pre,
   object-fit: contain;
 }
 
+.docs-lead {
+  margin: 0 0 1.1rem;
+  font-size: 1.14rem;
+  font-weight: 500;
+  line-height: 1.55;
+  letter-spacing: -0.01em;
+  color: var(--color-fd-foreground);
+}
+
 .docs-intro strong {
   display: block;
   font-size: 0.95rem;
