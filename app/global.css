@@ -789,6 +789,33 @@ body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
   text-underline-offset: 3px;
 }
 
+/* -------------------------------------------------------------- notes */
+.doc-note {
+  margin: 1.5rem 0;
+  padding: 2px 0 2px 14px;
+  border-left: 2px solid
+    color-mix(in srgb, var(--color-fd-primary) 45%, var(--color-fd-border));
+  color: var(--color-fd-muted-foreground);
+  font-size: 0.93rem;
+  line-height: 1.65;
+}
+
+.doc-note__title {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--color-fd-foreground);
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.doc-note__body p {
+  margin: 0;
+}
+
+.doc-note__body p + p {
+  margin-top: 0.4rem;
+}
+
 /* ----------------------------------------------------------- pixel tip */
 .pixel-tip {
   display: flex;

@@ -62,7 +62,7 @@ export const categories: CategoryInfo[] = [
 export const projects: ProjectInfo[] = [
   // ---------------------------------------------------------------- Minecraft
   {
-    href: "/minecraft/mods/beamline",
+    href: "/minecraft/beamline",
     title: "Create: Beamline",
     tagline: "Display link multiplexing for Create.",
     category: "minecraft",
@@ -80,7 +80,7 @@ export const projects: ProjectInfo[] = [
     featured: true,
   },
   {
-    href: "/minecraft/mods/e4mc-retro",
+    href: "/minecraft/e4mc-retro",
     title: "e4mc Retro",
     tagline: "Open LAN worlds to the internet on older Minecraft versions.",
     category: "minecraft",
@@ -97,7 +97,7 @@ export const projects: ProjectInfo[] = [
     featured: true,
   },
   {
-    href: "/minecraft/mods/brigo",
+    href: "/minecraft/brigo",
     title: "Brigo",
     tagline: "Brigadier-style command suggestions on legacy Minecraft.",
     category: "minecraft",
@@ -114,7 +114,7 @@ export const projects: ProjectInfo[] = [
     featured: true,
   },
   {
-    href: "/minecraft/mods/lan-properties",
+    href: "/minecraft/lan-properties",
     title: "LAN Properties",
     tagline: "Every server.properties option in the Open to LAN screen.",
     category: "minecraft",
@@ -130,7 +130,7 @@ export const projects: ProjectInfo[] = [
     },
   },
   {
-    href: "/minecraft/mods/time-controller",
+    href: "/minecraft/time-controller",
     title: "Time Controller",
     tagline: "Speed up, slow down or stop time with three magic items.",
     category: "minecraft",
@@ -145,7 +145,7 @@ export const projects: ProjectInfo[] = [
     },
   },
   {
-    href: "/minecraft/mods/seasonal-lets-do",
+    href: "/minecraft/seasonal-lets-do",
     title: "Seasonal Let's Do",
     tagline: "Let's Do compatibility with Serene Seasons and friends.",
     category: "minecraft",
@@ -163,7 +163,7 @@ export const projects: ProjectInfo[] = [
     featured: true,
   },
   {
-    href: "/minecraft/mods/portal-gun",
+    href: "/minecraft/portal-gun",
     title: "Immersive Portal Gun for Forge",
     tagline: "A Forge reimplementation of the Portal Gun mod.",
     category: "minecraft",

@@ -28,7 +28,7 @@ export default function NotFound() {
           <Link href="/" className="pixel-btn pixel-btn--primary">
             Overview
           </Link>
-          <Link href="/minecraft/mods" className="pixel-btn">
+          <Link href="/minecraft" className="pixel-btn">
             Minecraft mods
           </Link>
           <Link href="/tools" className="pixel-btn">

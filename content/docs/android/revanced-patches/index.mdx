@@ -34,12 +34,12 @@ The patches are written in Kotlin using the ReVanced patcher API and follow the 
 | **Unlock Premium Features** | Marks your user as premium and sets the premium feature flags returned by Mapy.cz's `FeaturesApiModel`. |
 | **Bypass signature check** | Makes the app's `runSecurityChecks` method return immediately, so the patched APK can start instead of rejecting its modified signature. |
 
-<Callout title="Version sensitivity">
+<DocNote title="Version sensitivity">
   ReVanced patches match specific bytecode patterns. The Duolingo patches are pinned to version
   **6.54.5** of `com.duolingo`, and the Mapy.cz patches currently target the `cz.seznam.mapy`
   package without a pinned version. App updates can change those patterns and break a patch until
   the fingerprints are updated.
-</Callout>
+</DocNote>
 
 ## Usage
 

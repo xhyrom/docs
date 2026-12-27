@@ -1,6 +1,14 @@
 {
   "title": "Minecraft",
   "icon": "Blocks",
-  "pages": ["mods"],
+  "pages": [
+    "beamline",
+    "e4mc-retro",
+    "brigo",
+    "lan-properties",
+    "time-controller",
+    "seasonal-lets-do",
+    "portal-gun"
+  ],
   "description": "Mods for Create and legacy Minecraft versions"
 }

@@ -14,7 +14,7 @@ const categoryIcons = new Map(
 const hubUrls = new Set([
   "/",
   ...categories.map((category) => category.href),
-  "/minecraft/mods",
+  "/minecraft",
 ]);
 
 export function projectTabs(): LayoutTab[] {
