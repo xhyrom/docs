@@ -632,18 +632,6 @@ body:has(.not-found) {
   color: #d6d3d1;
 }
 
-@media (min-width: 768px) {
-  .pixel-footer {
-    width: calc(100% - 268px);
-    margin-left: 268px;
-  }
-
-  body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
-    width: 100%;
-    margin-left: 0;
-  }
-}
-
 .pixel-footer__scene {
   display: block;
   background: linear-gradient(180deg, #171411 0%, #0f0d0b 100%);
@@ -676,6 +664,22 @@ html[data-winter="true"] .pixel-footer .season-summer {
   display: none;
 }
 
+@media (min-width: 768px) {
+  .pixel-footer {
+    width: calc(100% - 268px);
+    margin-left: 268px;
+  }
+
+  .pixel-footer__scene svg {
+    height: auto;
+  }
+
+  body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 .pixel-footer__meta {
   position: absolute;
   right: 0;
@@ -706,24 +710,34 @@ html[data-winter="true"] .pixel-footer .season-summer {
 /* ----------------------------------------------------------- pixel tip */
 .pixel-tip {
   display: flex;
-  align-items: flex-start;
-  gap: 14px;
+  align-items: center;
+  gap: 16px;
   margin: 1.5rem 0;
-  padding: 14px 16px;
+  padding: 14px 18px;
   border: 1px solid
-    color-mix(in srgb, var(--color-fd-primary) 28%, var(--color-fd-border));
+    color-mix(in srgb, var(--color-fd-primary) 24%, var(--color-fd-border));
   border-radius: 14px;
   background: color-mix(
     in srgb,
-    var(--color-fd-primary) 6%,
+    var(--color-fd-primary) 5%,
     var(--color-fd-card)
   );
 }
 
 .pixel-tip > img {
   flex-shrink: 0;
-  width: 52px;
-  height: 48px;
+  width: 58px;
+  height: 54px;
+  padding: 5px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-fd-primary) 20%, var(--color-fd-border));
+  border-radius: 12px;
+  background: color-mix(
+    in srgb,
+    var(--color-fd-primary) 8%,
+    var(--color-fd-card)
+  );
+  object-fit: contain;
   image-rendering: pixelated;
 }
 
@@ -744,8 +758,10 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 .pixel-tip__title {
   display: block;
-  margin-bottom: 2px;
-  font-weight: 600;
+  margin-bottom: 3px;
+  font-size: 0.93rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
   color: var(--color-fd-foreground);
 }
 
@@ -906,14 +922,15 @@ html[data-winter="true"] .pixel-footer .season-summer {
   }
 
   .pixel-tip {
-    align-items: flex-start;
-    gap: 10px;
+    align-items: center;
+    gap: 12px;
     padding: 12px;
   }
 
   .pixel-tip > img {
-    width: 42px;
-    height: 38px;
+    width: 48px;
+    height: 45px;
+    padding: 4px;
   }
 }
 
