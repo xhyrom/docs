@@ -14,18 +14,47 @@ description: Forge reimplementation of the Portal Gun mod with Immersive Portals
   ]}
   tags={["Forge", "NeoForge", "1.20.1", "1.21.1"]}
   facts={[
-    { label: "Downloads", value: "63.8k" },
-    { label: "Followers", value: "46" },
-    { label: "Requires", value: "GeckoLib" },
+    { label: "Requires", value: "GeckoLib + Immersive Portals" },
+    { label: "Portal colors", value: "Blue + orange, customisable" },
+    { label: "License", value: "Open source" },
   ]}
 />
 
-This is a reimplementation of [iPortalTeam's Portal Gun Mod](https://modrinth.com/mod/portal-gun) for Forge, so you can shoot portals through walls and floors again on modern Minecraft versions.
+This is a reimplementation of [iPortalTeam's Portal Gun Mod](https://modrinth.com/mod/portal-gun) for Forge and NeoForge, so you can shoot portals through walls and floors again on modern Minecraft versions.
+
+## Features
+
+- Shoot two linked **round portals** with the Portal Gun — one blue, one orange.
+- Portals use [Immersive Portals](https://modrinth.com/mod/immersive-portals-neoforge) for real seamless rendering and teleportation.
+- Animated gun model, claw and portal effects powered by [GeckoLib](https://modrinth.com/mod/geckolib).
+- Original Portal sounds for shooting, opening and closing portals.
+- Server-side portal records and a **Clear Portals** keybind so you can remove portals without breaking blocks.
+- Custom portal colours per gun side via commands.
 
 ## Requirements
 
-- [GeckoLib](https://modrinth.com/mod/geckolib) — animations
-- [Immersive Portals (for Forge)](https://modrinth.com/mod/immersive-portals-neoforge) — actual portal rendering and teleportation
+- [GeckoLib](https://modrinth.com/mod/geckolib) — gun and claw animations.
+- [Immersive Portals (for Forge / NeoForge)](https://modrinth.com/mod/immersive-portals-neoforge) — portal rendering and teleportation.
+
+## Crafting
+
+The gun is built from two parts:
+
+**Portal Device Body** — `GQQ / NRQ / SSS` in a crafting table:
+
+- 3× Quartz Block
+- 1× Glass
+- 1× Nether Star
+- 1× Redstone
+- 3× Stone
+
+**Portal Device Claw** — `SS / DS / SSQ`:
+
+- 5× Stone
+- 1× Diamond
+- 1× Quartz Block
+
+Then combine **Portal Device Claw + Portal Device Body** (claw on the left, body on the right) to craft the **Portal Gun**.
 
 <Gallery
   columns={2}
@@ -35,9 +64,31 @@ This is a reimplementation of [iPortalTeam's Portal Gun Mod](https://modrinth.co
   ]}
 />
 
-## Crafting
+## Controls
 
-Craft the Portal Gun using the recipe above, then right-click to fire blue and orange portals. Portals work on surfaces of any shape and link straight through to the other end.
+| Action | Effect |
+| :--- | :--- |
+| **Right-click** | Shoot the orange portal at the block you are looking at. |
+| **Left-click** (attack) | Shoot the blue portal at the block you are looking at. |
+| **R** (default keybind) | Clear all placed portals. |
+
+The gun shoots a portal where it hits a valid wall or floor; the two portals link together automatically.
+
+## Custom portal colours
+
+While holding a Portal Gun, you can recolour a side for that gun using the `/portalgun customportalcolors` command. Each command needs a side (`blue` or `orange`):
+
+- `/portalgun customportalcolors set <side> dye <color> <texture|material|firework|text>` — use a Minecraft dye colour. The last argument chooses which shade of the dye to use.
+- `/portalgun customportalcolors set <side> team <color>` — use a scoreboard/team colour.
+- `/portalgun customportalcolors set <side> integer <value>` — use a raw RGB integer.
+- `/portalgun customportalcolors clear <side>` — reset one side.
+- `/portalgun customportalcolors clear all` — reset both sides.
+
+```sh
+/portalgun customportalcolors set orange dye red texture
+/portalgun customportalcolors set blue team aqua
+/portalgun customportalcolors clear all
+```
 
 ## Credits
 
@@ -45,4 +96,5 @@ Big thanks to [iPortalTeam](https://github.com/iPortalTeam) for creating the ori
 
 <Cards>
   <Card title="All mods" href="/minecraft/mods" description="Back to the Minecraft mod shelf." />
+  <Card title="Source code" href="https://github.com/xhyrom/portal-gun-mod" description="Issues, pull requests and builds on GitHub." />
 </Cards>

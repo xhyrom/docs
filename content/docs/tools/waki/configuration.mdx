@@ -1,43 +1,60 @@
 ---
 title: Configuration
-description: Configuring Waki environment variables
+description: Configuring Waki environment variables and your WakaTime client
 ---
 
-Waki relies on environment variables (secrets) stored in your Cloudflare Worker to function. You can set these via the Cloudflare Dashboard or using the `wrangler` CLI.
+Waki reads its configuration from environment variables stored in your Cloudflare Worker. You can set them in the Cloudflare dashboard or with the `wrangler` CLI.
 
-## Environment Variables
+## Environment variables
 
 | Variable | Description |
 | :--- | :--- |
-| `API_TOKEN` | A secure token (UUID v4 recommended) used to authenticate requests to your proxy. |
-| `PROVIDERS` | A JSON array string defining the WakaTime instances to forward data to. |
-| `MAIN_PROVIDER` | The identifier of the primary WakaTime instance used for retrieving user data (e.g., stats, dashboard). |
+| `API_TOKEN` | Secret token used to authenticate your WakaTime client. A UUID v4 is a good choice. Use this same value as the `api_key` in your WakaTime config. |
+| `PROVIDERS` | JSON array of providers. Each provider needs a `name`, a base `url` and its own `token`. |
+| `MAIN_PROVIDER` | The `name` of the provider that answers stats and other read requests. If it isn't found, Waki falls back to the first provider in the list. |
 
-## Setting Secrets via CLI
+### Provider format
 
-You can securely upload your configuration using Wrangler:
+Each entry in `PROVIDERS` has this shape:
 
-```bash
+```json
+{
+  "name": "wakatime",
+  "url": "https://api.wakatime.com/api/v1",
+  "token": "waka_..."
+}
+```
+
+The `url` is the API base URL without a trailing slash. The `token` is that instance's API key. Waki appends the incoming request path to `url` and adds the provider's token as the `api_key` query parameter.
+
+## Example configuration
+
+```sh
+API_TOKEN=6f1c9c7e-2f87-4a5c-9f17-0f2f5b3e8a11
+PROVIDERS=[{"name":"wakatime","url":"https://api.wakatime.com/api/v1","token":"waka_..."},{"name":"wakapi","url":"https://wakapi.example.com/api/v1","token":"..."}]
+MAIN_PROVIDER=wakatime
+```
+
+In this example every heartbeat goes to both wakatime.com and your Wakapi instance. Stats and other read requests are answered by wakatime.com because it is the main provider.
+
+## Setting secrets with Wrangler
+
+```sh
 wrangler secret put API_TOKEN
 wrangler secret put PROVIDERS
 wrangler secret put MAIN_PROVIDER
 ```
 
-## Example Configuration
+Each command prompts you for the value and stores it as an encrypted Worker secret. For local development you can put the same values in a `.dev.vars` file instead.
 
-For `PROVIDERS`, the JSON structure allows you to define multiple endpoints.
+## Point your editor at Waki
 
-```json
-[
-  {
-    "url": "https://wakatime.com/api/v1",
-    "api_key": "waka_..."
-  },
-  {
-    "url": "https://wakapi.dev/api/v1",
-    "api_key": "wakapi_..."
-  }
-]
+Deploy the Worker, then configure your WakaTime client to use it as the API endpoint. In `~/.wakatime.cfg` (or the WakaTime settings of your editor):
+
+```ini
+[settings]
+api_url = https://waki.your-subdomain.workers.dev
+api_key = 6f1c9c7e-2f87-4a5c-9f17-0f2f5b3e8a11
 ```
 
-This configuration would forward every heartbeat sent to Waki to both wakatime.com and wakapi.dev.
+Use the Worker URL from `wrangler deploy` (or your custom domain) and the same value you set as `API_TOKEN`. WakaTime clients send `Authorization: Basic …` with that API key by default, which is exactly what Waki expects.

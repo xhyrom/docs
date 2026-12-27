@@ -1,5 +1,5 @@
 import type { LayoutTab } from "fumadocs-ui/layouts/shared";
-import { House, icons } from "lucide-react";
+import { House, icons, LayoutGrid } from "lucide-react";
 import { createElement } from "react";
 import { Brand } from "@/components/brand";
 import { categories, projects } from "@/lib/projects";
@@ -51,6 +51,13 @@ export function baseOptions() {
       mode: "light-dark" as const,
     },
     links: [
+      {
+        type: "main" as const,
+        text: "All projects",
+        url: "/",
+        icon: createElement(LayoutGrid, { size: 16, strokeWidth: 1.8 }),
+        active: "none" as const,
+      },
       {
         type: "button" as const,
         text: "Modrinth",

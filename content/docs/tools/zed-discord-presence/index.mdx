@@ -13,26 +13,28 @@ description: Discord Rich Presence extension for the Zed editor
   ]}
   tags={["Rust", "Zed", "LSP", "Discord"]}
   facts={[
-    { label: "GitHub stars", value: "498" },
     { label: "Platform", value: "Zed extension" },
     { label: "Bridge", value: "LSP" },
+    { label: "License", value: "GPL-3.0" },
   ]}
 />
 
 **Zed Discord Presence** is an extension for the [Zed](https://zed.dev) editor that brings [Discord Rich Presence](https://discord.com/developers/docs/rich-presence/how-to) support to your coding sessions.
 
-It currently uses the Language Server Protocol as a bridge to talk to Discord. It's a little hacky, but it works nicely — a rewrite using native extension capabilities is planned for the future.
+It currently uses the Language Server Protocol as a bridge to talk to Discord. It's a little hacky, but it works nicely — a rewrite using native extension capabilities is planned for the future. The extension is published in Zed's extension manager and the helper language server is written in Rust.
 
 ## Features
 
 - **Rich Presence** — show your current file, workspace and language on Discord.
-- **Customizable** — configure lines, images and tooltips with placeholders.
+- **Customizable texts and images** — configure state, details, images and tooltips with placeholders, and override them per language.
 - **Idle detection** — change or clear your status when you step away.
-- **Git integration** — add a button that opens your repository.
-- **Multi-window aware** — only the most recently used window owns the presence.
-- **WSL support** — bridge to the Windows Discord IPC socket with npiperelay + socat.
+- **Git integration** — show a button that opens your repository, with host overrides for SSH aliases.
+- **Workspace rules** — disable presence in specific workspaces, or only enable it for chosen paths.
+- **Multi-window aware** — only the most recently used window owns the presence. Switching windows takes about 1–2 seconds to show up, closing the owner hands presence to another open window within about a second, and the elapsed timer is shared across windows.
+- **Recovers automatically** — if Discord is closed and reopened, the presence comes back within about 35 seconds without touching the editor.
+- **WSL support** — bridge to the Windows Discord IPC socket with npiperelay and socat.
 
 <Cards>
-  <Card title="Installation" description="Install from Zed extensions or as a dev extension." href="/tools/zed-discord-presence/installation" />
-  <Card title="Configuration" description="Placeholders, per-language overrides and idle rules." href="/tools/zed-discord-presence/configuration" />
+  <Card title="Installation" description="Install from Zed extensions, as a dev extension, or set up the WSL bridge." href="/tools/zed-discord-presence/installation" />
+  <Card title="Configuration" description="Placeholders, per-language overrides, idle settings and workspace rules." href="/tools/zed-discord-presence/configuration" />
 </Cards>

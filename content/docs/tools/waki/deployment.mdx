@@ -5,28 +5,53 @@ description: Deploying Waki to Cloudflare Workers
 
 ## Requirements
 
-To deploy and manage Waki, you will need:
-
 - [Bun](https://bun.sh) (JavaScript runtime)
 - A [Cloudflare](https://cloudflare.com) account
+- [Wrangler](https://developers.cloudflare.com/workers/wrangler/) authenticated with `wrangler login`
 
-## Deployment Steps
+## Deployment steps
 
-1.  **Clone the repository:**
-    
-    ```bash
-    git clone https://github.com/xhyrom/waki
-    cd waki
-    ```
+1. **Clone the repository:**
 
-2.  **Install dependencies:**
-    
-    ```bash
-    bun install
-    ```
+   ```sh
+   git clone https://github.com/xhyrom/waki
+   cd waki
+   ```
 
-3.  **Deploy to Cloudflare Workers:**
-    
-    ```bash
-    bun run deploy
-    ```
+2. **Install dependencies:**
+
+   ```sh
+   bun install
+   ```
+
+3. **Configure the secrets:**
+
+   See [Configuration](/tools/waki/configuration) for `API_TOKEN`, `PROVIDERS` and `MAIN_PROVIDER`.
+
+   ```sh
+   wrangler secret put API_TOKEN
+   wrangler secret put PROVIDERS
+   wrangler secret put MAIN_PROVIDER
+   ```
+
+4. **Deploy to Cloudflare Workers:**
+
+   ```sh
+   bun run deploy
+   ```
+
+   `bun run deploy` runs `wrangler deploy` using the included `wrangler.toml`.
+
+## Local development
+
+```sh
+bun run dev
+```
+
+This starts `wrangler dev` locally. Put local values for `API_TOKEN`, `PROVIDERS` and `MAIN_PROVIDER` in a `.dev.vars` file so Waki can read them during development.
+
+## Notes
+
+- `wrangler.toml` sets `compatibility_flags = ["nodejs_compat"]` and `main = "src/index.ts"`.
+- Requests to a Worker URL without a valid token are redirected to GitHub, while requests from a WakaTime user agent get a `401 Unauthorized` response.
+- If `PROVIDERS` is empty or invalid JSON, Waki responds with `400 Invalid providers`.

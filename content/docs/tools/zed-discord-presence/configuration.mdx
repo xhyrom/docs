@@ -5,56 +5,145 @@ description: Customize your presence
 
 You can customize the presence appearance, state, and behavior by modifying your Zed settings. Open settings via `zed: open settings` (JSON).
 
-The configuration resides under `lsp.discord_presence.initialization_options`.
+The configuration lives under `lsp.discord_presence.initialization_options`. Settings are sent to the language server when it starts and when you save changes.
 
-## Basic Options
+## Basic options
 
-| Option | Description | Default |
+| Option | Default | Description |
 | :--- | :--- | :--- |
-| `state` | The second line of text. | `"Working on {filename}:{line_number}"` |
-| `details` | The first line of text. | `"In {workspace}"` |
-| `large_image` | URL for the large asset. | `"{base_icons_url}/{language:lo}.png"` |
-| `large_text` | Tooltip for the large asset. | `"{language:u}"` |
-| `small_image` | URL for the small asset. | `"{base_icons_url}/zed.png"` |
-| `small_text` | Tooltip for the small asset. | `"Zed"` |
-| `git_integration` | Show "Open Repository" button. | `true` |
+| `application_id` | `1263505205522337886` | Discord application ID used for Rich Presence. Keep the default unless you have a reason to change it. |
+| `base_icons_url` | `https://raw.githubusercontent.com/xhyrom/zed-discord-presence/main/assets/icons/` | Base URL for language and editor icons. |
+| `state` | `Working on {filename}` | Second line of text in the Discord activity. |
+| `details` | `In {workspace}` | First line of text in the Discord activity. |
+| `large_image` | `{base_icons_url}/{language:lo}.png` | Large image URL. |
+| `large_text` | `{language:u}` | Tooltip shown when hovering the large image. |
+| `small_image` | `{base_icons_url}/zed.png` | Small image URL. |
+| `small_text` | `Zed` | Tooltip shown when hovering the small image. |
+| `git_integration` | `true` | Show an "Open Repository" button in Discord. |
+| `git_host_overrides` | `{}` | Map SSH host aliases to real Git hostnames used in repository links. |
+| `rules` | `{"mode":"blacklist","paths":[]}` | Enable or disable presence for specific workspace paths. |
+| `languages` | `{}` | Per-language overrides for activity fields. |
+| `idle` | `timeout: 300, action: "change_activity"` | What to show when you are inactive. |
 
 ## Placeholders
 
-You can use dynamic placeholders in your string configurations:
+Placeholders can be used in `state`, `details`, `large_image`, `large_text`, `small_image`, `small_text` and all idle/language fields:
 
-- `{filename}`: Current file name (e.g., `main.rs`)
-- `{workspace}`: Workspace name
-- `{language}`: Programming language
-- `{line_number}`: Current line number
-- `{git_branch}`: Current Git branch
-- `{file_size}`: Size of the current file
-- `{directory_name}`: Name of parent directory
+| Placeholder | Example | Meaning |
+| :--- | :--- | :--- |
+| `{filename}` | `main.rs` | Current file name. |
+| `{workspace}` | `my-project` | Current workspace name. |
+| `{language}` | `rust` | Programming language. |
+| `{base_icons_url}` | `https://…/icons/` | The configured icon base URL. |
+| `{relative_file_path}` | `src/main.rs` | File path relative to the workspace root. |
+| `{folder_and_file}` | `src/main.rs` | Parent directory and file name. |
+| `{directory_name}` | `src` | Name of the parent directory. |
+| `{full_directory_name}` | `/home/user/project/src` | Full path of the parent directory. |
+| `{line_number}` | `42` | Current line number. It may not always be accurate or update instantly due to LSP limits. |
+| `{git_branch}` | `main` | Current Git branch. |
+| `{file_size}` | `1.2 KB` | Size of the current file. |
 
-### Modifiers
-- `:u`: Capitalize first letter (e.g., `{language:u}`)
-- `:lo`: Lowercase (e.g., `{language:lo}`)
+Modifiers can be applied to any placeholder except `{line_number}`:
 
-## Example Configuration
+- `:u` — capitalizes the first letter (`{language:u}` → `Rust`).
+- `:lo` — converts to lowercase (`{language:lo}` → `rust`).
+
+Example: `"Working on {filename} in {directory_name:u}"`
+
+## Idle settings
+
+The `idle` block controls what happens when you're inactive. `timeout` is in seconds (300 = 5 minutes). `action` can be:
+
+- `change_activity` — replaces the activity with the idle text and images.
+- `clear_activity` — hides the activity completely.
+
+```json
+"idle": {
+  "timeout": 300,
+  "action": "change_activity",
+  "state": "Idling",
+  "details": "In Zed",
+  "large_image": "{base_icons_url}/zed.png",
+  "large_text": "Zed",
+  "small_image": "{base_icons_url}/idle.png",
+  "small_text": "Idle"
+}
+```
+
+## Workspace rules
+
+Disable presence in specific paths, or switch to a whitelist so presence only runs in the paths you list. Paths must be absolute workspace paths.
+
+```json
+"rules": {
+  "mode": "blacklist",
+  "paths": ["/home/user/secret-project"]
+}
+```
+
+`mode` can be `blacklist` (default) or `whitelist`.
+
+## Per-language overrides
+
+The `languages` map lets you override activity fields for a language. Keys are lowercase language names. Any field can be set to `null` to unset the default.
+
+```json
+"languages": {
+  "rust": {
+    "state": "Hacking on {filename}",
+    "details": "Rustacean at work",
+    "large_text": "RUST !!!!"
+  }
+}
+```
+
+## Git host overrides
+
+If your Git remotes use SSH aliases, map the alias to the real hostname so the "Open Repository" link works:
+
+```json
+"git_host_overrides": {
+  "github-b": "github.example.com",
+  "gitlab-work": "gitlab.corporation.com"
+}
+```
+
+## Example configuration
 
 ```json
 {
   "lsp": {
     "discord_presence": {
       "initialization_options": {
-        "state": "Hacking on {filename}",
-        "details": "Building {workspace}",
+        "application_id": "1263505205522337886",
+        "base_icons_url": "https://raw.githubusercontent.com/xhyrom/zed-discord-presence/main/assets/icons/",
+        "state": "Working on {filename}:{line_number}",
+        "details": "In {workspace}",
+        "large_image": "{base_icons_url}/{language:lo}.png",
+        "large_text": "{language:u}",
+        "small_image": "{base_icons_url}/zed.png",
+        "small_text": "Zed",
         "idle": {
           "timeout": 300,
           "action": "change_activity",
-          "state": "Taking a break",
-          "small_text": "Zzz..."
+          "state": "Idling",
+          "details": "In Zed",
+          "small_image": "{base_icons_url}/idle.png",
+          "small_text": "Idle"
+        },
+        "git_integration": true,
+        "git_host_overrides": {
+          "github-b": "github.com"
+        },
+        "rules": {
+          "mode": "blacklist",
+          "paths": ["/home/user/secret-project"]
         },
         "languages": {
-            "rust": {
-                "state": "Fighting the borrow checker",
-                "large_image": "https://example.com/ferris.png"
-            }
+          "rust": {
+            "state": "Fighting the borrow checker",
+            "details": "In {workspace}"
+          }
         }
       }
     }
@@ -62,26 +151,4 @@ You can use dynamic placeholders in your string configurations:
 }
 ```
 
-## Idle Settings
-
-Configure behavior when you are inactive.
-
-```json
-"idle": {
-  "timeout": 300, // Seconds
-  "action": "change_activity", // or "clear_activity"
-  "state": "Idling",
-  "details": "In Zed"
-}
-```
-
-## Exclusion Rules
-
-Disable presence for specific paths.
-
-```json
-"rules": {
-  "mode": "blacklist", // or "whitelist"
-  "paths": ["/home/user/secret-project"]
-}
-```
+Any option other than `base_icons_url`, `rules` and `git_integration` can be set to `null` to unset it.

@@ -19,22 +19,49 @@ description: Personal collection of non-upstreamed ReVanced patches
   width={256}
 />
 
-**Hyro's ReVanced Patches** is a repository containing personal, non-upstreamed patches for [ReVanced](https://revanced.app). They are maintained separately from the official ReVanced patches and add functionality or tweaks that haven't been merged into the main project.
+**Hyro's ReVanced Patches** is a repository containing personal, non-upstreamed patches for [ReVanced](https://revanced.app). They are maintained separately from the official ReVanced patches and add tweaks that haven't been merged or aren't intended for the main project.
 
-## Overview
+The patches are written in Kotlin using the ReVanced patcher API and follow the standard ReVanced patches repository structure.
 
-ReVanced is a modular patching framework for Android apps. The repository follows the standard ReVanced patches template structure, which means you can build it with Gradle and point your patching tool at the resulting bundle.
+## Included patches
+
+### Duolingo (`com.duolingo` 6.54.5)
+
+| Patch | What it does |
+| :--- | :--- |
+| **Unlimited hearts** | Forces Duolingo's health initialization to mark unlimited hearts as available, so you don't run out of hearts during lessons. |
+| **Unlock Duolingo Max** | Sets your subscriber level to **Max (Gold)** and enables the Max feature set: secondary members, chat tutors, "Explain my answer", legendary levels, mastery quizzes, mistakes inbox, no network ads, no Super promos, offline lessons, roleplay for intermediate learners, skill test out, streak repair, unlimited hearts and video call in path/practice hub. |
+| **Unlock Duolingo Super** | Sets your subscriber level to **Super (Premium)** instead of Max. **Disabled by default** (`use = false`) — enable it manually if you prefer Super features over Max. It is meant as an alternative to the Max patch. |
+
+### Mapy.cz (`cz.seznam.mapy`)
+
+| Patch | What it does |
+| :--- | :--- |
+| **Unlock Premium Features** | Marks your user as premium and sets the premium feature flags returned by Mapy.cz's `FeaturesApiModel`. |
+| **Bypass signature check** | Makes the app's `runSecurityChecks` method return immediately, so the patched APK can start instead of rejecting its modified signature. |
+
+<Callout title="Version sensitivity">
+  ReVanced patches match specific bytecode patterns. The Duolingo patches are pinned to version
+  **6.54.5** of `com.duolingo`, and the Mapy.cz patches currently target the `cz.seznam.mapy`
+  package without a pinned version. App updates can change those patterns and break a patch until
+  the fingerprints are updated.
+</Callout>
 
 ## Usage
 
-To use these patches, include this repository as a patch source in your ReVanced patching tool (ReVanced Manager or CLI). The exact steps depend on the tool version you have installed.
+These patches aren't part of the official ReVanced patch bundle. You have two ways to use them:
 
-<Callout title="Note">
-  Third-party patch source instructions vary between ReVanced Manager and CLI versions.
-  Check the ReVanced documentation for your version.
-</Callout>
+- **Build the patch bundle** with Gradle (see [Development](/android/revanced-patches/development)) and load the built bundle in ReVanced Manager or the ReVanced CLI.
+- **Add this repository as a patch source** if your ReVanced tool lets you configure third-party patch sources. The exact steps vary between ReVanced Manager and CLI versions.
+
+After patching, open the app and check that the chosen patch is active. For Duolingo, make sure you're using the exact app version the patch targets. For Mapy.cz, apply both the premium and signature-check patches together.
 
 <Cards>
   <Card title="Development" description="Build the patches with Gradle and understand the release workflow." href="/android/revanced-patches/development" />
   <Card title="ReVanced documentation" href="https://revanced.app" />
+  <Card title="Source code" href="https://github.com/xhyrom/revanced-patches" description="Patches, fingerprints and releases on GitHub." />
 </Cards>
+
+## License
+
+This project is licensed under the **GPL v3**. You are free to copy, distribute and modify the patches as long as you keep the source available under the same license and track changes.

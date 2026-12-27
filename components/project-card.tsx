@@ -1,4 +1,4 @@
-import { ArrowUpRight, Download, Star } from "lucide-react";
+import { ArrowUpRight, Download } from "lucide-react";
 import Link from "next/link";
 import { PixelIdenticon } from "@/components/pixel-art";
 import { type ProjectInfo, projects } from "@/lib/projects";
@@ -11,7 +11,7 @@ function formatNumber(value: number): string {
 }
 
 export function ProjectCard({ project }: { project: ProjectInfo }) {
-  const stats = project.downloads ?? project.stars;
+  const downloads = project.downloads;
   return (
     <Link href={project.href} className="pixel-card project-card">
       <div className="project-card__top">
@@ -36,21 +36,13 @@ export function ProjectCard({ project }: { project: ProjectInfo }) {
       <h3 className="project-card__title">{project.title}</h3>
       <p className="project-card__tagline">{project.tagline}</p>
       <div className="project-card__foot">
-        {stats !== undefined ? (
+        {downloads !== undefined ? (
           <span className="project-card__stat">
-            {project.downloads !== undefined ? (
-              <>
-                <Download size={14} /> {formatNumber(project.downloads)}
-              </>
-            ) : (
-              <>
-                <Star size={14} /> {formatNumber(project.stars ?? 0)}
-              </>
-            )}
+            <Download size={14} /> {formatNumber(downloads)}
           </span>
         ) : (
           <span className="project-card__stat project-card__stat--muted">
-            {project.repo ?? "docs"}
+            {project.kind ?? "Project"}
           </span>
         )}
         <span className="project-card__arrow" aria-hidden="true">

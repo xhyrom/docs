@@ -19,9 +19,9 @@ export const metadata = {
     template: "%s · xhyrom docs",
   },
   description:
-    "Documentation for xhyrom's Minecraft mods, developer tools, bots, websites and experiments.",
+    "Documentation for xhyrom's Minecraft mods, developer tools and ReVanced patches.",
   icons: {
-    icon: "/images/art/logo.svg",
+    icon: "/icon.png",
   },
 };
 

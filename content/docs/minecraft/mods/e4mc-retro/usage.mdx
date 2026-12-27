@@ -1,6 +1,6 @@
 ---
-title: Usage & version support
-description: How to use e4mc Retro and which Minecraft versions are supported
+title: Usage & configuration
+description: How to use e4mc Retro, configure its backends and which Minecraft versions are supported
 ---
 
 <ProjectHero
@@ -18,6 +18,31 @@ description: How to use e4mc Retro and which Minecraft versions are supported
 2. Start your world and click **Open to LAN**.
 3. A **public domain** is generated and shown in chat alongside your local port.
 4. Share that domain with your friends — they can connect directly to your LAN world.
+
+When the host uses the default **cloudflared** backend, connecting players need e4mc Retro
+installed as well. The **quiclime** backend does not require it.
+
+## Backends
+
+| Backend | Notes |
+| :--- | :--- |
+| `CLOUDFLARED` | Default. Uses Cloudflare quick tunnels (`cloudflared://`). Connecting players must have e4mc Retro installed. |
+| `QUICLIME` | Relay-based tunnel. Falls back automatically if cloudflared is unavailable, or select it manually in the config. |
+
+## Configuration
+
+e4mc Retro creates its config in the `e4mc-retro` folder inside your game's config directory
+(`e4mc-retro.toml`).
+
+| Option | Default | Description |
+| :--- | :--- | :--- |
+| `backend` | `CLOUDFLARED` | Tunnel backend: `CLOUDFLARED` or `QUICLIME`. |
+| `useBroker` | `true` | Ask the broker for the best relay based on your location instead of using a fixed relay. |
+| `brokerUrl` | `https://broker.e4mc.xhyrom.dev/getBestRelay` | Broker endpoint used when `useBroker` is enabled. |
+| `relayHost` / `relayPort` | `ch-zh1.rl.e4mc.xhyrom.dev` / `25575` | Relay used when the broker is disabled. |
+| `useInsecureTLS` | `false` | Disables TLS certificate validation for relay connections. Only use it if you hit SSL certificate errors — it is insecure. Installing the Azul Zulu 8 JDK is the recommended fix. |
+| `restoreDedicatedCommands` | `true` | Re-enables some dedicated-server commands such as `/ban` and `/whitelist` on LAN worlds. |
+| `useWhiteList` | `false` | Use `whitelist.json` on LAN worlds. |
 
 ## Version support
 
@@ -43,4 +68,4 @@ description: How to use e4mc Retro and which Minecraft versions are supported
 >
 > ² Must launch with Java 8.
 >
-> On 1.4.7 (Forge), place the jar in `coremods` rather than `mods`.
+> On 1.4.7 (Forge), place the jar in `coremods` rather than `mods`. Connecting players also need the jar in `coremods` when the host uses the `cloudflared` backend.

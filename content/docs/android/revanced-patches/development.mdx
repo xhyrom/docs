@@ -3,34 +3,50 @@ title: Development
 description: Building and contributing to ReVanced Patches
 ---
 
-This repository follows the standard ReVanced Patches template structure. If you want to build these patches from source or contribute, follow the steps below.
+This repository follows the standard ReVanced Patches template structure. If you want to build these patches from source or add your own, follow the steps below.
 
 ## Building
 
-You can build the patches using Gradle.
+You can build the patches using Gradle. The `buildAndroid` task builds the patches bundle for Android, and `publish` depends on it when creating a release.
 
-1.  **Clone the repository:**
+1. **Clone the repository:**
 
-    ```bash
-    git clone https://github.com/xhyrom/revanced-patches
-    cd revanced-patches
-    ```
+   ```bash
+   git clone https://github.com/xhyrom/revanced-patches
+   cd revanced-patches
+   ```
 
-2.  **Build with Gradle:**
+2. **Build with Gradle:**
 
-    The `buildAndroid` task is used to build the patches for Android.
+   ```bash
+   ./gradlew buildAndroid
+   ```
 
-    ```bash
-    ./gradlew buildAndroid
-    ```
+   The built patch bundle can be loaded into ReVanced Manager or the ReVanced CLI.
 
-## Release Workflow
+## Project layout
+
+Patch sources live under `patches/src/main/kotlin/app/revanced/patches/`:
+
+- `duolingo/unlimitedhearts/` — Unlimited hearts patch and fingerprints.
+- `duolingo/unlockmax/` — Unlock Duolingo Max patch and shared Duolingo fingerprints.
+- `duolingo/unlocksuper/` — Unlock Duolingo Super patch (disabled by default).
+- `mapycz/unlockpremium/` — Unlock Premium Features patch.
+- `mapycz/spoof/` — Bypass signature check patch.
+
+## Adding or updating a patch
+
+- Each patch is a `bytecodePatch(...)` with a name and `compatibleWith("<package>")` (and optionally a version).
+- Fingerprints in `Fingerprints.kt` describe the methods to match. When an app updates, update the fingerprint patterns or version constraints.
+- Build after every change and test the patched app on the version named in `compatibleWith`.
+
+## Release workflow
 
 The repository uses semantic versioning and automated workflows for releases:
 
--   **Development**: Changes are made in feature branches and merged into `dev`.
--   **Release**: The `dev` branch is merged into `main` for releases.
--   **Automation**: GitHub Actions automatically handle the release process, generating changelogs and updating versions when changes are pushed to `dev` or `main`.
+- **Development**: changes are made in feature branches and merged into `dev`.
+- **Release**: the `dev` branch is merged into `main` for releases.
+- **Automation**: GitHub Actions handle the release process, generating changelogs and updating versions when changes are pushed to `dev` or `main`. The workflow uses the `publish` task, which depends on `buildAndroid`.
 
 ## License
 

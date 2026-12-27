@@ -21,8 +21,6 @@ export interface ProjectInfo {
   links?: ProjectLink;
   repo?: string;
   downloads?: number;
-  followers?: number;
-  stars?: number;
   tags?: string[];
   featured?: boolean;
   /** Small overline shown on cards. */
@@ -72,7 +70,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/create-beamline-icon.webp",
     repo: "xhyrom/beamline",
     downloads: 16926,
-    followers: 32,
     tags: ["Fabric", "Forge", "NeoForge", "Quilt", "1.20.1", "1.21.1"],
     links: {
       modrinth: "https://modrinth.com/mod/create-beamline",
@@ -91,7 +88,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/e4mc-retro-icon.webp",
     repo: "xhyrom/e4mc-retro",
     downloads: 299705,
-    followers: 64,
     tags: ["Forge", "Fabric", "Legacy Fabric", "Ornithe", "Quilt", "Rift"],
     links: {
       modrinth: "https://modrinth.com/mod/e4mc-retro",
@@ -109,7 +105,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/brigo-icon.png",
     repo: "xhyrom/brigo",
     downloads: 181180,
-    followers: 10,
     tags: ["Fabric", "Forge", "Legacy Fabric", "Ornithe", "1.12.x"],
     links: {
       modrinth: "https://modrinth.com/mod/brigo",
@@ -127,7 +122,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/lan-properties-icon.webp",
     repo: "xhyrom/lan-properties",
     downloads: 109206,
-    followers: 23,
     tags: ["Fabric", "Forge", "NeoForge", "Quilt", "1.12–26.x"],
     links: {
       modrinth: "https://modrinth.com/mod/lan-properties",
@@ -144,7 +138,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/time-controller-icon.png",
     repo: "xhyrom/timecontrol",
     downloads: 28631,
-    followers: 46,
     tags: ["Fabric", "Quilt", "1.19.3–26.x"],
     links: {
       modrinth: "https://modrinth.com/mod/time-controller",
@@ -160,7 +153,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/seasonal-lets-do-icon.webp",
     repo: "xhyrom/seasonal-letsdo",
     downloads: 332210,
-    followers: 145,
     tags: ["Fabric", "Forge", "NeoForge", "Quilt", "1.20–1.21.x"],
     links: {
       modrinth: "https://modrinth.com/mod/seasonal-lets-do",
@@ -179,7 +171,6 @@ export const projects: ProjectInfo[] = [
     icon: "/images/projects/immersive-portal-gun-for-forge-icon.webp",
     repo: "xhyrom/portal-gun-mod",
     downloads: 63809,
-    followers: 46,
     tags: ["Forge", "NeoForge", "1.20.1", "1.21.1"],
     links: {
       modrinth: "https://modrinth.com/mod/immersive-portal-gun-for-forge",
@@ -198,11 +189,9 @@ export const projects: ProjectInfo[] = [
     kind: "API service",
     icon: "/images/projects/sniff-logo.gif",
     repo: "xhyrom/sniff",
-    stars: 8,
     tags: ["Rust", "Cloudflare Workers", "REST API"],
     links: {
       github: "https://github.com/xhyrom/sniff",
-      website: "https://sniff.xhyrom.dev",
     },
   },
   {
@@ -212,7 +201,6 @@ export const projects: ProjectInfo[] = [
     category: "tools",
     kind: "Proxy",
     repo: "xhyrom/waki",
-    stars: 2,
     tags: ["TypeScript", "Cloudflare Workers", "WakaTime"],
     links: {
       github: "https://github.com/xhyrom/waki",
@@ -226,7 +214,6 @@ export const projects: ProjectInfo[] = [
     category: "tools",
     kind: "Editor extension",
     repo: "xhyrom/zed-discord-presence",
-    stars: 498,
     tags: ["Rust", "Zed", "LSP", "Discord"],
     links: {
       github: "https://github.com/xhyrom/zed-discord-presence",
@@ -242,7 +229,6 @@ export const projects: ProjectInfo[] = [
     category: "android",
     kind: "Patches",
     repo: "xhyrom/revanced-patches",
-    stars: 2,
     tags: ["Kotlin", "ReVanced", "GPL-3.0"],
     links: { github: "https://github.com/xhyrom/revanced-patches" },
   },

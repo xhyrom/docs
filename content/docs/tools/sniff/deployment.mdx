@@ -3,18 +3,50 @@ title: Deployment
 description: Deploying Sniff to Cloudflare Workers
 ---
 
-Sniff is designed to be deployed as a **Cloudflare Worker**, providing global distribution and low-latency access to the API.
+Sniff is a **Cloudflare Worker** written in Rust, providing global distribution and low-latency access to the API. The repository includes a `wrangler.toml` with the Worker build command.
 
-## Environment Variables
+## Requirements
 
-To deploy Sniff, you need to configure the following environment variables in your Cloudflare Worker:
+- [Rust](https://rustup.rs) with the `wasm32-unknown-unknown` target (installed by `worker-build`)
+- A [Cloudflare](https://cloudflare.com) account
+- A [Wrangler](https://developers.cloudflare.com/workers/wrangler/) login (`wrangler login`)
+
+## Environment variables
+
+Configure these in your Cloudflare Worker. The track credentials are needed so Sniff can request Play Store data for each channel, and the device name identifies the Android device profile it presents.
 
 | Variable | Description |
 | :--- | :--- |
-| `DEVICE_NAME` | Device identifier for Google Play API |
-| `STABLE_EMAIL` | Email for stable track access |
-| `STABLE_AAS_TOKEN` | Authentication token for stable track |
-| `BETA_EMAIL` | Email enrolled in beta programs |
-| `BETA_AAS_TOKEN` | Authentication token for beta access |
-| `ALPHA_EMAIL` | Email enrolled in alpha programs |
-| `ALPHA_AAS_TOKEN` | Authentication token for alpha access |
+| `DEVICE_NAME` | Device identifier used for the Google Play API (the default `wrangler.toml` uses `sm_a13_5g`). |
+| `STABLE_EMAIL` | Google account email used for the stable track. |
+| `STABLE_AAS_TOKEN` | Authentication token (AAS) for the stable track account. |
+| `BETA_EMAIL` | Google account email enrolled in beta programs. |
+| `BETA_AAS_TOKEN` | Authentication token for the beta track account. |
+| `ALPHA_EMAIL` | Google account email enrolled in alpha programs. |
+| `ALPHA_AAS_TOKEN` | Authentication token for the alpha track account. |
+
+`DEVICE_NAME` can stay in `wrangler.toml` under `[vars]`. Keep the tokens secret and set them with Wrangler or the dashboard:
+
+```sh
+wrangler secret put STABLE_EMAIL
+wrangler secret put STABLE_AAS_TOKEN
+wrangler secret put BETA_EMAIL
+wrangler secret put BETA_AAS_TOKEN
+wrangler secret put ALPHA_EMAIL
+wrangler secret put ALPHA_AAS_TOKEN
+```
+
+## Deploy
+
+```sh
+git clone https://github.com/xhyrom/sniff
+cd sniff
+wrangler deploy
+```
+
+Wrangler runs the repository's build command (`cargo install -q worker-build && worker-build --release`) and uploads the Worker. For local development, `wrangler dev` runs the Worker locally with your configured variables.
+
+<Cards>
+  <Card title="Back to Sniff" href="/tools/sniff" description="Overview, features and quick start." />
+  <Card title="API reference" href="/tools/sniff/api" description="Endpoints and response shapes." />
+</Cards>

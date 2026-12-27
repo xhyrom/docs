@@ -3,66 +3,92 @@ title: API Reference
 description: Sniff API endpoints
 ---
 
-## Get App Details (All Channels)
+All endpoints return JSON in a consistent envelope:
 
-Returns details for all available channels for the specified package.
+```json
+{
+  "success": true,
+  "data": {},
+  "error": null
+}
+```
+
+On failure, `success` is `false`, `data` is `null` and `error` describes what went wrong.
+
+## Get app details (all channels)
+
+Returns details for every available channel for a package.
 
 <div className="api-endpoint">
   <span className="api-method">GET</span>
   <span className="api-path">/v1/details/:package_name</span>
 </div>
 
-**Response Headers:**
+```sh
+curl "https://your-worker.workers.dev/v1/details/com.discord"
+```
 
-- `X-Available-Channels`: Comma-separated list of available channels for the app.
+**Response headers:**
 
-## Get App Details (Specific Channel)
+- `X-Available-Channels` — comma-separated list of channels available for the app, e.g. `stable,beta`.
 
-Returns details for a specific channel (`stable`, `beta`, or `alpha`) if available.
+**Response shape:**
+
+```json
+{
+  "success": true,
+  "data": {
+    "stable": { "item": { "title": "Discord - Talk, Play, Hang Out" } },
+    "beta": { "item": { "title": "Discord - Talk, Play, Hang Out" } }
+  },
+  "error": null
+}
+```
+
+## Get app details (specific channel)
+
+Returns details for a single channel if it is available for the app.
 
 <div className="api-endpoint">
   <span className="api-method">GET</span>
   <span className="api-path">/v1/details/:package_name/:channel</span>
 </div>
 
-**Path Parameters:**
-
-- `package_name`: The package identifier (e.g., `com.discord`).
-- `channel`: One of `stable`, `beta`, `alpha`.
-
-**Response:**
-
-```json
-{
-  "success": true,
-  "data": {
-    "stable": {
-      // ... app details
-    },
-    "beta": {
-      // ... app details
-    }
-  },
-  "error": null
-}
+```sh
+curl "https://your-worker.workers.dev/v1/details/com.discord/stable"
 ```
 
-## Get Download URL
+**Path parameters:**
 
-Retrieves the download URL for a specific version of an app from a particular channel.
+| Parameter | Description |
+| :--- | :--- |
+| `package_name` | Android package identifier, e.g. `com.discord`. |
+| `channel` | One of `stable`, `beta` or `alpha`. |
+
+**What's in the details?** Depending on the app, the response includes the store listing (`item`), app details (`app_details` with version code, version string, download size, recent changes, developer info and target SDK), `app_info` sections and offers.
+
+## Get download URL
+
+Retrieves download links for a specific version of an app from a particular channel.
 
 <div className="api-endpoint">
   <span className="api-method">GET</span>
   <span className="api-path">/v1/download/:package_name/:channel/:version_code</span>
 </div>
 
-**Path Parameters:**
+```sh
+curl "https://your-worker.workers.dev/v1/download/com.discord/stable/289020"
+```
 
-- `package_name`: The package identifier (e.g., `com.discord`).
-- `channel`: Release channel (`stable`, `beta`, or `alpha`).
-- `version_code`: The specific Android version code (integer).
+**Path parameters:**
 
-**Response:**
+| Parameter | Description |
+| :--- | :--- |
+| `package_name` | Android package identifier, e.g. `com.discord`. |
+| `channel` | Release channel: `stable`, `beta` or `alpha`. |
+| `version_code` | Android version code as an integer (from `app_details.version_code`). |
+
+**Response shape:**
 
 ```json
 {
@@ -70,14 +96,27 @@ Retrieves the download URL for a specific version of an app from a particular ch
   "data": [
     "https://play.googleapis.com/download/by-token/download?token=...",
     [
-      // Split APKs / Configs
-      [
-        "config.arm64_v8a",
-        "https://play.googleapis.com/download/by-token/download?token=..."
-      ]
+      ["config.arm64_v8a", "https://play.googleapis.com/download/by-token/download?token=..."],
+      ["config.xxhdpi", "https://play.googleapis.com/download/by-token/download?token=..."]
     ],
-    [] // OBBs if any
+    []
   ],
   "error": null
 }
 ```
+
+The first entry is the base APK download URL, the second contains split APK configuration URLs and the third contains any OBB expansion files.
+
+## Errors
+
+Error responses keep the same envelope:
+
+```json
+{
+  "success": false,
+  "data": null,
+  "error": "Invalid channel"
+}
+```
+
+Common causes are an unknown package name, an unavailable channel (for example `alpha` when the app isn't enrolled) or a version code that doesn't exist in that channel.

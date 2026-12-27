@@ -14,9 +14,9 @@ description: Create addon that expands display links with multiplexing
   ]}
   tags={["Fabric", "Forge", "NeoForge", "Quilt", "1.20.1", "1.21.1"]}
   facts={[
-    { label: "Downloads", value: "16.9k" },
-    { label: "Followers", value: "32" },
     { label: "Loaders", value: "4 loaders" },
+    { label: "Minecraft", value: "1.20.1 / 1.21.1" },
+    { label: "Requires", value: "Create" },
   ]}
 />
 
@@ -24,12 +24,35 @@ description: Create addon that expands display links with multiplexing
 
 ## What does it do?
 
-Create Beamline introduces a new type of Display Link called the **Smart Display Link**. It lets you connect and manage multiple sources and targets through a single block. Instead of placing a Display Link on every side of a block, you can wire everything through one tidy hub — making complex contraptions much cleaner and easier to maintain.
+Create Beamline introduces a new type of Display Link called the **Smart Display Link**. It lets you connect and manage multiple sources and targets through a single block instead of placing a Display Link on every side of a contraption.
 
 - Connect several sources and targets to one Smart Display Link.
-- Cleaner builds with fewer display link entities.
-- Uses a familiar selection interface, so it feels right at home in Create.
+- Cleaner builds with fewer display link blocks and entities.
+- Name each connection so it is easy to recognise in the selection screen.
+- Uses Create's own display sources, targets and configuration screens, so it feels right at home in a Create build.
 - Works on **Fabric, Forge, NeoForge and Quilt** for Minecraft 1.20.1 and 1.21.1.
+
+## Crafting
+
+Craft the **Smart Display Link** in a crafting table with these ingredients:
+
+- 4× Copper Sheet
+- 2× Transmitter
+- 2× Copper Casing
+- 1× Display Link
+
+```text
+Copper Sheet  Transmitter   Copper Sheet
+Copper Casing Display Link  Copper Casing
+Copper Sheet  Transmitter   Copper Sheet
+```
+
+## How to use
+
+1. Craft and place a **Smart Display Link**.
+2. Hold the Smart Display Link item and right-click a source or target block to select it. You can select several positions in a row; the item shows how many you have selected.
+3. Right-click an existing Smart Display Link to add the selected positions to it. Shift + right-click clears your current selection.
+4. Right-click the placed Smart Display Link to open its connection list. Click a connection to pick its display source and target, choose the target line and optionally give the connection a name.
 
 <Gallery
   columns={2}

@@ -14,21 +14,28 @@ description: Brigadier-style command suggestions and autocomplete for legacy Min
   ]}
   tags={["Fabric", "Forge", "Legacy Fabric", "Ornithe", "1.12.x"]}
   facts={[
-    { label: "Downloads", value: "181k+" },
-    { label: "Followers", value: "10" },
     { label: "Supported", value: "1.12 – 1.12.2" },
+    { label: "Installed", value: "Client + optional server" },
+    { label: "Config", value: "config/brigo.properties" },
   ]}
 />
 
 **Brigo** brings modern Brigadier-style command suggestions and autocomplete to legacy Minecraft versions.
 
-## What is Brigo?
+## What Brigo does
 
-Brigo is a mod that brings Brigadier-style command suggestions, syntax highlighting and argument previews to older Minecraft versions. It works on the **client side** to improve the command UI on most servers, and can also be installed **server-side** to provide deeper integration such as custom command trees and better suggestion accuracy.
+Brigo replaces the old chat command UI on Minecraft 1.12.x with suggestions, syntax highlighting, inline ghost previews and argument previews similar to modern Minecraft.
 
-## How do I use it?
+- **Complete command definitions** for vanilla Minecraft 1.12.2, with typed argument suggestions and syntax highlighting.
+- **Works on vanilla servers** — a client-side fallback command tree covers vanilla commands even when the server doesn't have Brigo installed.
+- **Server integration** — when Brigo is installed on both sides, the server syncs its command tree with permission filtering and refreshes suggestions when the command tree changes.
+- **Local suggestions** for players, entity selectors, items, blocks, entities, effects, enchantments, sounds, particles, scoreboard objectives, teams, operations, slots, recipes, advancements, gamerules, item slots and command modes.
+- **Context-aware suggestions** for targeted block coordinates and `~`, gamerule booleans, scoreboard team options and block/entity `replaceitem` slots.
+- **Mod compatibility** — predefined command definitions for Minecraft, Baubles and Thaumcraft, plus support for Brigadier's boolean, integer, long, float and double argument types, aliases and redirects.
 
-Brigo works out of the box on most legacy servers. Installing it on **both client and server** gives the best experience.
+## Using Brigo
+
+Brigo works out of the box on most legacy servers. Installing it on **both client and server** gives the best experience, including the server's own command tree and permissions.
 
 <Gallery
   columns={2}
@@ -37,6 +44,21 @@ Brigo works out of the box on most legacy servers. Installing it on **both clien
     { src: "/images/galleries/brigo/commands.png", alt: "Brigo command list interface", caption: "Syntax-aware command UI on legacy versions." },
   ]}
 />
+
+## Configuration
+
+On first launch Brigo creates `config/brigo.properties`. Changes take effect after restarting the game.
+
+| Option | Default | What it does |
+| :--- | :--- | :--- |
+| `enabled` | `true` | Master switch for Brigo chat suggestions. |
+| `suggestions.auto-open` | `true` | Show suggestions while typing. Set to `false` to only show them when pressing Tab. |
+| `suggestions.line-limit` | `10` | Maximum visible suggestion rows (1–30). |
+| `suggestions.anchor-bottom` | `true` | Anchor the list to the bottom of the chat screen. |
+| `suggestions.fill-color` | `-805306368` | Background colour as a decimal, `0xAARRGGBB` or `#RRGGBB`. |
+| `suggestions.ghost-preview` | `true` | Show the selected suggestion inline in the input field. |
+| `suggestions.show-usage` | `true` | Show command usage and error hints when no suggestions are visible. |
+| `suggestions.ask-server` | `true` | Ask the server for suggestions on generic string arguments. Set to `false` for local suggestions only. |
 
 ## Installation
 

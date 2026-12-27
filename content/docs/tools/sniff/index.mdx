@@ -15,7 +15,7 @@ description: Google Play Store API service for stable, beta and alpha channels
   facts={[
     { label: "Channels", value: "Stable · Beta · Alpha" },
     { label: "Deployment", value: "Cloudflare Worker" },
-    { label: "GitHub stars", value: "8" },
+    { label: "Language", value: "Rust" },
   ]}
 />
 
@@ -25,16 +25,41 @@ description: Google Play Store API service for stable, beta and alpha channels
   width={320}
 />
 
-**Sniff** is a specialized API service designed to retrieve Google Play Store app details across different release channels (stable, beta, alpha). It gives you a clean interface for app metadata including version information, changelog, download sizes and other details for Android apps.
+**Sniff** is a specialized API service for retrieving Google Play Store app details across release channels (stable, beta and alpha). It returns app metadata such as the title, developer, description, version code and name, download size, recent changes, target SDK and store listing details.
 
 ## Features
 
 - **Multi-channel support** — read app details from stable, beta and alpha tracks where available.
-- **Smart track detection** — automatically finds which channels an app actually has.
-- **Unified API** — simple REST endpoints for app details and download URLs.
-- **Serverless by design** — built to run on Cloudflare Workers with low latency worldwide.
+- **Smart track detection** — the all-channels endpoint reports which channels an app actually has, and the specific-channel endpoint only returns a channel when it exists.
+- **App details + download links** — fetch version metadata and get download URLs for split APKs and additional files by version code.
+- **Unified JSON responses** — every response uses the same `{ success, data, error }` envelope.
+- **Serverless by design** — runs on Cloudflare Workers with low latency worldwide.
+
+## Quick start
+
+Sniff is self-hosted on Cloudflare Workers. Use your own deployed Worker URL as the base URL:
+
+```sh
+# All available channels for an app
+curl "https://your-worker.workers.dev/v1/details/com.discord"
+
+# One specific channel
+curl "https://your-worker.workers.dev/v1/details/com.discord/stable"
+
+# Download URLs for a specific version code
+curl "https://your-worker.workers.dev/v1/download/com.discord/stable/289020"
+```
+
+The all-channels endpoint also sends an `X-Available-Channels` response header with a comma-separated list of channels the app has. See the [API reference](/tools/sniff/api) for response examples and parameters.
+
+## How it works
+
+1. Your request hits the Worker with a package name and optionally a channel and version code.
+2. Sniff talks to Google Play using the configured device and account credentials for each track.
+3. It returns the app details or download information in a JSON envelope.
 
 <Cards>
   <Card title="API reference" description="Endpoints, parameters and response shapes." href="/tools/sniff/api" />
   <Card title="Deployment" description="Environment variables for a Cloudflare Worker." href="/tools/sniff/deployment" />
+  <Card title="Source code" href="https://github.com/xhyrom/sniff" description="Rust source, issues and releases." />
 </Cards>
