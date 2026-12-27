@@ -249,16 +249,23 @@ html[data-winter="true"] .winter-banner {
 /* -------------------------------------------------------- project hero */
 .project-hero {
   margin: 1.5rem 0 2rem;
-  padding: 20px;
+  padding: 20px 22px;
   border: 1px solid var(--color-fd-border);
-  border-radius: 14px;
-  background: var(--color-fd-card);
+  border-radius: 16px;
+  background:
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-fd-primary) 4%, transparent),
+      transparent 45%
+    ),
+    var(--color-fd-card);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.12);
 }
 
 .project-hero__main {
   display: flex;
-  align-items: flex-start;
-  gap: 16px;
+  align-items: center;
+  gap: 18px;
 }
 
 .project-hero__media {
@@ -268,21 +275,22 @@ html[data-winter="true"] .winter-banner {
 .project-hero__icon,
 .project-hero__media > svg {
   display: block;
-  width: 64px;
-  height: 64px;
-  border-radius: 12px;
+  width: 72px;
+  height: 72px;
+  border-radius: 14px;
   object-fit: contain;
   background: var(--color-fd-muted);
 }
 
 .project-hero__copy {
+  flex: 1;
   min-width: 0;
 }
 
 .project-hero__tagline {
-  margin: 0 0 12px;
-  font-size: 0.95rem;
-  line-height: 1.55;
+  margin: 0 0 10px;
+  font-size: 1rem;
+  line-height: 1.5;
   color: var(--color-fd-foreground);
 }
 
@@ -309,7 +317,11 @@ html[data-winter="true"] .winter-banner {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 14px;
+  margin-top: 0;
+}
+
+.pixel-tags + .pixel-buttons {
+  margin-top: 12px;
 }
 
 .pixel-btn {
@@ -343,6 +355,50 @@ html[data-winter="true"] .winter-banner {
 .pixel-btn--primary:hover {
   background: var(--color-fd-primary);
   opacity: 0.9;
+}
+
+.pixel-btn--modrinth {
+  border-color: transparent;
+  background: #1bd96a;
+  color: #0b1f14;
+}
+
+.pixel-btn--modrinth:hover {
+  background: #3ae57f;
+}
+
+.pixel-btn--curseforge {
+  border-color: transparent;
+  background: #f16436;
+  color: #1c1917;
+}
+
+.pixel-btn--curseforge:hover {
+  background: #f57b52;
+}
+
+.pixel-btn--github {
+  border-color: transparent;
+  background: #24292f;
+  color: #ffffff;
+}
+
+.pixel-btn--github:hover {
+  background: #30363d;
+}
+
+.pixel-btn--modrinth svg,
+.pixel-btn--curseforge svg,
+.pixel-btn--github svg {
+  color: currentColor;
+  opacity: 0.9;
+}
+
+.platform-icon {
+  display: block;
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
 }
 
 .project-hero__facts {
@@ -896,8 +952,8 @@ body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
 
   .project-hero__icon,
   .project-hero__media > svg {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
   }
 
   .pixel-tip {

@@ -1,5 +1,6 @@
 import { ExternalLink } from "lucide-react";
 import { PixelIdenticon } from "@/components/pixel-art";
+import { type Platform, PlatformIcon } from "@/components/platform-icon";
 
 interface HeroLink {
   label: string;
@@ -9,6 +10,14 @@ interface HeroLink {
 interface HeroFact {
   label: string;
   value: string;
+}
+
+function getPlatform(label: string, href: string): Platform | null {
+  const value = `${label} ${href}`.toLowerCase();
+  if (value.includes("modrinth")) return "modrinth";
+  if (value.includes("curseforge")) return "curseforge";
+  if (value.includes("github")) return "github";
+  return null;
 }
 
 export function ProjectHero({
@@ -34,12 +43,12 @@ export function ProjectHero({
             <img
               src={icon}
               alt=""
-              width={96}
-              height={96}
+              width={72}
+              height={72}
               className="project-hero__icon"
             />
           ) : (
-            <PixelIdenticon seed={slug} size={96} />
+            <PixelIdenticon seed={slug} size={72} />
           )}
         </div>
         <div className="project-hero__copy">
@@ -55,18 +64,24 @@ export function ProjectHero({
           )}
           {links.length > 0 && (
             <div className="pixel-buttons">
-              {links.map((link, index) => (
-                <a
-                  key={link.href}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`pixel-btn ${index === 0 ? "pixel-btn--primary" : "pixel-btn--ghost"}`}
-                >
-                  {link.label}
-                  <ExternalLink size={15} />
-                </a>
-              ))}
+              {links.map((link) => {
+                const platform = getPlatform(link.label, link.href);
+                const style = platform ?? "ghost";
+                const isFirst = links[0] === link;
+                return (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`pixel-btn pixel-btn--${style}${!platform && isFirst ? " pixel-btn--primary" : ""}`}
+                  >
+                    {platform && <PlatformIcon platform={platform} />}
+                    {link.label}
+                    <ExternalLink size={13} />
+                  </a>
+                );
+              })}
             </div>
           )}
         </div>
