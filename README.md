@@ -1,10 +1,14 @@
-# xhyrom docs
+<h1 align="center">
+  <img src=".github/logo.png" alt="docs thumbnail" width="300">
+</h1>
 
-Documentation for my Minecraft mods, developer tools and ReVanced patches.
-Built with [Fumadocs 17](https://fumadocs.dev) + Next.js (static export) with a
-warm neutral and amber theme.
+**docs** is the documentation site for my Minecraft mods, developer tools and ReVanced patches — live at [docs.xhyrom.dev](https://docs.xhyrom.dev).
 
-Live at [docs.xhyrom.dev](https://docs.xhyrom.dev).
+## What is docs?
+
+docs collects practical guides, configuration references and feature notes for the things I build — from Create addons and legacy Minecraft mods to Sniff, Waki, Zed Discord Presence and my ReVanced patches.
+
+It has a project switcher in the sidebar, full-text search, light and dark themes and a seasonal pixel-art footer.
 
 ## Development
 
@@ -26,24 +30,30 @@ bun run start         # serve ./out
 
 | Path | Description |
 | --- | --- |
-| `app/[[...slug]]` | Docs layout and renderer, including the root page |
+| `app/[[...slug]]` | Docs layout and renderer, including the root overview |
 | `app/api/search` | Static search index for Fumadocs search |
 | `app/og/[...slug]` | Generated OpenGraph images |
 | `content/docs` | MDX content (Minecraft, tools, Android) |
-| `lib/projects.ts` | Curated project metadata for cards and the project switcher |
-| `components` | Project cards, hero, galleries, tip and pixel accents |
-| `public/images` | Project icons, galleries and pixel art |
+| `lib/projects.ts` | Project metadata for cards and the sidebar project switcher |
+| `components` | Project cards, hero, galleries, tips, footer and pixel art |
+| `public/images` | Project icons, galleries, diagrams and blob art |
 
-## Docs collections
+## Writing docs
 
-Collections live in `lib/source.ts` using Fumadocs MDX 16's macro API.
-`source.config.ts` only holds global MDX options (KaTeX, Twoslash, code
-highlighting).
+- Content pages live in `content/docs/` under the `minecraft`, `tools` and `android` folders.
+- Each category has a `meta.json` that describes its sidebar entries and order.
+- Add or edit a project in `lib/projects.ts` to update its card and the sidebar project switcher.
+- MDX components like `ProjectHero`, `Gallery`, `Figure` and `PixelTip` are registered in `mdx-components.tsx`.
+- Run `bun run types:check`, `bun run lint` and `bun run build` before pushing.
 
-## Content notes
+## Pixel art
 
-- Project pages live under category folders (`minecraft`, `tools`, `android`);
-  the sidebar switcher lists individual projects directly.
-- Modrinth icons and galleries come from the Modrinth API.
-- Pixel art and characters in `public/images/art` and `components/pixel-art.tsx`
-  are original hand-built SVG pixel art.
+All pixel art is original and hand-built. The seasonal footer scene, Hyro blob avatars, snow canvas, project icons and 404 illustration live in `public/images/art` and `components/`.
+
+Winter mode runs from December to March: it swaps in the Santa-hat blob, shows a pixel snow overlay and changes the footer scene to its winter variant.
+
+## Built with
+
+- [Fumadocs 17](https://fumadocs.dev) and [Next.js](https://nextjs.org) static export
+- [Tailwind CSS](https://tailwindcss.com) and [Biome](https://biomejs.dev)
+- Geist typography and a warm neutral + amber (`#ffb900`) palette
