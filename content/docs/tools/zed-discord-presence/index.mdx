@@ -5,6 +5,7 @@ description: Discord Rich Presence extension for the Zed editor
 
 <ProjectHero
   slug="zed-discord-presence"
+  icon="/images/art/blob.png"
   tagline="Show what you're working on in Discord from Zed — via a small LSP bridge written in Rust."
   links={[
     { label: "GitHub", href: "https://github.com/xhyrom/zed-discord-presence" },
@@ -26,16 +27,18 @@ It currently uses the Language Server Protocol as a bridge to talk to Discord. I
 <Figure
   wide
   src="/images/galleries/zed-discord-presence/activity.webp"
-  alt="Example Discord activity card showing Zed Discord Presence, the current file and workspace, an elapsed timer and the list of configurable features"
-  caption="Example of how the presence can look in Discord."
+  alt="Example Discord activity under the Zed app, with the Rust language icon, Zed logo badge, 'In zed-discord-presence', 'Working on discord_presence.rs', an elapsed timer and a View Repository button"
+  caption="Example activity in Discord: the current language icon, the Zed logo badge and the default workspace and filename lines."
 />
+
+In Discord the activity appears under the **Zed** app. By default the large image is the current file's language icon and the small badge is the Zed logo. The details line shows `In {workspace}` and the state line shows `Working on {filename}`.
 
 ## Features
 
 - **Rich Presence** — show your current file, workspace and language on Discord.
 - **Customizable texts and images** — configure state, details, images and tooltips with placeholders, and override them per language.
 - **Idle detection** — change or clear your status when you step away.
-- **Git integration** — show a button that opens your repository, with host overrides for SSH aliases.
+- **Git integration** — show a **View Repository** button that opens your repository, with host overrides for SSH aliases.
 - **Workspace rules** — disable presence in specific workspaces, or only enable it for chosen paths.
 - **Multi-window aware** — only the most recently used window owns the presence. Switching windows takes about 1–2 seconds to show up, closing the owner hands presence to another open window within about a second, and the elapsed timer is shared across windows.
 - **Recovers automatically** — if Discord is closed and reopened, the presence comes back within about 35 seconds without touching the editor.

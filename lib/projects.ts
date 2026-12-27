@@ -213,6 +213,7 @@ export const projects: ProjectInfo[] = [
     tagline: "Discord Rich Presence for the Zed editor, built on LSP.",
     category: "tools",
     kind: "Editor extension",
+    icon: "/images/art/blob.png",
     repo: "xhyrom/zed-discord-presence",
     tags: ["Rust", "Zed", "LSP", "Discord"],
     links: {
