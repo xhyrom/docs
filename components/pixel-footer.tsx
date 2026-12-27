@@ -110,7 +110,7 @@ function Hill({
   for (let x = 0; x < 360; x += 4) {
     const top = Math.round(base + Math.sin((x + offset) / period) * amplitude);
     columns.push(
-      <rect key={x} x={x} y={top} width={4} height={44 - top} fill={color} />,
+      <rect key={x} x={x} y={top} width={4} height={56 - top} fill={color} />,
     );
   }
   return <g shapeRendering="crispEdges">{columns}</g>;
@@ -143,8 +143,8 @@ export function PixelFooter() {
     <footer className="pixel-footer">
       <div className="pixel-footer__scene" aria-hidden="true">
         <svg
-          viewBox="0 0 360 44"
-          preserveAspectRatio="xMidYMax meet"
+          viewBox="0 0 360 56"
+          preserveAspectRatio="xMidYMax slice"
           shapeRendering="crispEdges"
         >
           <title>Pixel art footer scene with Hyro blobs on a hill</title>
