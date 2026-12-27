@@ -623,6 +623,63 @@ body:has(.not-found) {
   }
 }
 
+/* ------------------------------------------------------- pixel footer */
+.pixel-footer {
+  margin-top: 2.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 16px;
+  background: #12100e;
+  color: #d6d3d1;
+}
+
+.pixel-footer__scene {
+  display: block;
+  background: linear-gradient(180deg, #171411 0%, #0f0d0b 100%);
+  border-bottom: 1px solid rgba(250, 250, 249, 0.09);
+}
+
+.pixel-footer__scene svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  shape-rendering: crispEdges;
+}
+
+.pixel-footer .season-winter {
+  display: none;
+}
+
+html[data-winter="true"] .pixel-footer .season-winter {
+  display: inline;
+}
+
+html[data-winter="true"] .pixel-footer .season-summer {
+  display: none;
+}
+
+.pixel-footer__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 14px;
+  padding: 10px 14px;
+  font-size: 0.76rem;
+  color: #a8a29e;
+}
+
+.pixel-footer__meta a {
+  color: #d6d3d1;
+  text-decoration: none;
+}
+
+.pixel-footer__meta a:hover {
+  color: #ffb900;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ----------------------------------------------------------- pixel tip */
 .pixel-tip {
   display: flex;
@@ -696,15 +753,6 @@ body:has(.not-found) {
 
 .docs-intro .docs-avatar--summer {
   display: block;
-}
-
-.docs-lead {
-  margin: 0 0 1.1rem;
-  font-size: 1.14rem;
-  font-weight: 500;
-  line-height: 1.55;
-  letter-spacing: -0.01em;
-  color: var(--color-fd-foreground);
 }
 
 .docs-intro strong {
