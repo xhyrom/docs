@@ -664,56 +664,30 @@ html[data-winter="true"] .pixel-footer .season-summer {
   display: none;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 768px) and (max-width: 1279px) {
   .pixel-footer {
-    width: calc(100% - 294px);
-    margin-left: 294px;
-    overflow: visible;
-  }
-
-  .pixel-footer::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -294px;
-    width: 268px;
-    background: var(--color-fd-card);
-    border-inline-end: 1px solid var(--color-fd-border);
-    pointer-events: none;
-  }
-
-  .pixel-footer__scene {
-    overflow: hidden;
+    width: calc(100vw - 294px);
   }
 
   .pixel-footer__scene svg {
     height: auto;
   }
-
-  .pixel-footer__meta {
-    padding-left: 0;
-  }
-
-  body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
-    width: 100%;
-    margin-left: 0;
-  }
-
-  body:has(#nd-docs-layout[data-sidebar-collapsed="true"])
-    .pixel-footer::before {
-    display: none;
-  }
 }
 
 @media (min-width: 1280px) {
   .pixel-footer {
-    width: calc(100% - 302px);
-    margin-left: 302px;
+    width: calc(100vw - 302px);
   }
 
-  .pixel-footer::before {
-    left: -302px;
+  .pixel-footer__scene svg {
+    height: auto;
+  }
+}
+
+@media (max-width: 767px) {
+  .pixel-footer {
+    margin-right: calc(50% - 50vw);
+    margin-left: calc(50% - 50vw);
   }
 }
 
@@ -765,15 +739,6 @@ html[data-winter="true"] .pixel-footer .season-summer {
   flex-shrink: 0;
   width: 58px;
   height: 54px;
-  padding: 5px;
-  border: 1px solid
-    color-mix(in srgb, var(--color-fd-primary) 20%, var(--color-fd-border));
-  border-radius: 12px;
-  background: color-mix(
-    in srgb,
-    var(--color-fd-primary) 8%,
-    var(--color-fd-card)
-  );
   object-fit: contain;
   image-rendering: pixelated;
 }
@@ -810,21 +775,58 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 /* ---------------------------------------------------------------- intro */
 .docs-intro {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin: 0 0 1.5rem;
-  padding: 14px 16px;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 14px;
-  background: var(--color-fd-card);
+  gap: 18px;
+  margin: 0 0 1.75rem;
+  padding: 18px 20px;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--color-fd-primary) 28%, var(--color-fd-border));
+  border-radius: 16px;
+  background:
+    radial-gradient(
+      ellipse 80% 140% at 0% 50%,
+      rgba(255, 185, 0, 0.12),
+      transparent 62%
+    ),
+    var(--color-fd-card);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.18);
+}
+
+.docs-intro::after {
+  content: "";
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  width: 8px;
+  height: 8px;
+  background: var(--color-fd-primary);
+  clip-path: polygon(
+    50% 0,
+    64% 36%,
+    100% 50%,
+    64% 64%,
+    50% 100%,
+    36% 64%,
+    0 50%,
+    36% 36%
+  );
+  opacity: 0.65;
 }
 
 .docs-intro img {
   flex-shrink: 0;
-  width: 54px;
-  height: 54px;
+  width: 72px;
+  height: 72px;
   object-fit: contain;
+  filter: drop-shadow(0 0 14px rgba(255, 185, 0, 0.3));
+}
+
+.docs-intro strong a {
+  color: inherit;
+  text-decoration: none;
 }
 
 .docs-intro .docs-avatar--summer {
@@ -833,13 +835,15 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 .docs-intro strong {
   display: block;
-  font-size: 0.95rem;
+  font-size: 1.06rem;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
 }
 
 .docs-intro span {
   display: block;
-  margin-top: 2px;
-  font-size: 0.84rem;
+  margin-top: 3px;
+  font-size: 0.85rem;
   color: var(--color-fd-muted-foreground);
 }
 
@@ -943,6 +947,16 @@ html[data-winter="true"] .pixel-footer .season-summer {
 }
 
 @media (max-width: 640px) {
+  .docs-intro {
+    gap: 14px;
+    padding: 16px;
+  }
+
+  .docs-intro img {
+    width: 58px;
+    height: 58px;
+  }
+
   .pixel-gallery--2,
   .pixel-gallery--3 {
     grid-template-columns: 1fr;
@@ -967,7 +981,7 @@ html[data-winter="true"] .pixel-footer .season-summer {
   .pixel-tip > img {
     width: 48px;
     height: 45px;
-    padding: 4px;
+    object-fit: contain;
   }
 }
 
