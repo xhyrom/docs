@@ -666,7 +666,8 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 @media (min-width: 768px) and (max-width: 1279px) {
   .pixel-footer {
-    width: calc(100vw - 294px);
+    width: calc(100vw - 268px);
+    margin-left: -24px;
   }
 
   .pixel-footer__scene svg {
@@ -676,7 +677,8 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 @media (min-width: 1280px) {
   .pixel-footer {
-    width: calc(100vw - 302px);
+    width: calc(100vw - 268px);
+    margin-left: -34px;
   }
 
   .pixel-footer__scene svg {
@@ -686,9 +688,16 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 @media (max-width: 767px) {
   .pixel-footer {
+    width: 100vw;
     margin-right: calc(50% - 50vw);
     margin-left: calc(50% - 50vw);
   }
+}
+
+body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
+  width: 100vw;
+  margin-right: calc(50% - 50vw);
+  margin-left: calc(50% - 50vw);
 }
 
 .pixel-footer__meta {
