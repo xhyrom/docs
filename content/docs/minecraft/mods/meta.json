@@ -1,0 +1,15 @@
+{
+  "title": "Mods",
+  "icon": "Package",
+  "pages": [
+    "beamline",
+    "e4mc-retro",
+    "brigo",
+    "lan-properties",
+    "time-controller",
+    "seasonal-lets-do",
+    "portal-gun",
+    "notchs-versioning",
+    "fly-rod"
+  ]
+}

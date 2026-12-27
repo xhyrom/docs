@@ -1,0 +1,45 @@
+---
+title: Transiq
+description: Toolset for accessing, processing and publishing GTFS transit data
+---
+
+<ProjectHero
+  slug="transiq"
+  image="/images/sites/transiq.png"
+  tagline="Mirror, process and publish public transport feeds in GTFS format."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/transiq" },
+    { label: "Feed viewer", href: "https://transiq.xhyrom.dev/view" },
+    { label: "Usage guide", href: "/tools/transiq/usage" },
+  ]}
+  tags={["TypeScript", "GTFS", "GitHub Actions", "Cloudflare"]}
+/>
+
+**Transiq** (pronounced "transique") is a toolset for accessing, processing, and publishing public transport data in [GTFS](https://gtfs.org) (General Transit Feed Specification) format.
+
+It started because IDS BK regional bus data from Slovakia 🇸🇰 was hosted on Google Drive and hard to fetch automatically. Transiq mirrors that feed and serves it from a stable URL, while staying generic enough for any GTFS source.
+
+## What it does
+
+- **Mirrors upstream feeds** — URL or Google Drive sources are supported.
+- **Keeps a predictable URL** — `https://transiq.xhyrom.dev/gtfs/{country}/{feed}.zip`.
+- **Updates daily** — GitHub Actions check for fresh data, download and publish it.
+- **Generic feed definitions** — adding another city or country is a small TypeScript file.
+
+<Figure
+  src="/images/sites/transiq.png"
+  alt="Transiq web viewer listing available GTFS feeds"
+  caption="The Transiq feed viewer at transiq.xhyrom.dev/view"
+/>
+
+<Cards>
+  <Card title="Usage & contributing" description="Access mirrored feeds or add a new one." href="/tools/transiq/usage" />
+  <Card title="GTFS specification" href="https://gtfs.org" />
+</Cards>
+
+## Ecosystem
+
+If you are interested in open transit data, check out these related projects:
+
+- [**Transitous**](https://github.com/public-transport/transitous): a community-run, provider-neutral public transport routing service.
+- [**Transitland Atlas**](https://github.com/transitland/transitland-atlas): an open catalog of transit and mobility data feeds.

@@ -1,0 +1,44 @@
+---
+title: Links
+description: My link tree at links.xhyrom.dev
+---
+
+<ProjectHero
+  slug="links"
+  image="/images/sites/links.png"
+  tagline="A simple and modern link tree for everything I do online."
+  links={[
+    { label: "Open site", href: "https://links.xhyrom.dev" },
+    { label: "GitHub", href: "https://github.com/xhyrom/links" },
+  ]}
+  tags={["Astro", "TypeScript"]}
+  facts={[
+    { label: "GitHub stars", value: "1" },
+    { label: "Live at", value: "links.xhyrom.dev" },
+    { label: "Type", value: "Link tree" },
+  ]}
+/>
+
+**Links** is the source code for my link tree at [links.xhyrom.dev](https://links.xhyrom.dev). It's a small Astro site that gathers my projects, social links and communities in one clean page.
+
+<Figure
+  src="/images/sites/links.png"
+  alt="The links.xhyrom.dev link tree page"
+  caption="links.xhyrom.dev"
+/>
+
+## Development
+
+```bash
+git clone https://github.com/xhyrom/links
+cd links
+bun install
+bun run dev
+bun run build
+bun run preview
+```
+
+<Cards>
+  <Card title="Open links.xhyrom.dev" href="https://links.xhyrom.dev" description="The live page." />
+  <Card title="GitHub" href="https://github.com/xhyrom/links" description="Source code." />
+</Cards>

@@ -1,0 +1,31 @@
+---
+title: Waki
+description: WakaTime integration proxy running on Cloudflare Workers
+---
+
+<ProjectHero
+  slug="waki"
+  tagline="Forward WakaTime heartbeats to multiple instances at once, from one tiny Cloudflare Worker."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/waki" },
+    { label: "Deployment", href: "/tools/waki/deployment" },
+    { label: "Configuration", href: "/tools/waki/configuration" },
+  ]}
+  tags={["TypeScript", "Cloudflare Workers", "WakaTime", "Proxy"]}
+/>
+
+**Waki** (WakaTime Integration Proxy) acts as a bridge for your coding statistics. It is a lightweight proxy server that forwards heartbeat requests to multiple WakaTime-compatible instances at the same time.
+
+It runs entirely on [Cloudflare Workers](https://workers.cloudflare.com/), so there's no server to babysit — just a low-latency endpoint that keeps your coding activity in sync across services.
+
+## Highlights
+
+- Fan out every heartbeat to multiple WakaTime-compatible APIs.
+- Pick one main provider for stats and dashboard requests.
+- Protect the endpoint with an `API_TOKEN` secret.
+- Configure everything with Worker secrets and a small JSON array.
+
+<Cards>
+  <Card title="Deployment" description="Clone, install with Bun and deploy to Workers." href="/tools/waki/deployment" />
+  <Card title="Configuration" description="Set secrets and list your providers." href="/tools/waki/configuration" />
+</Cards>

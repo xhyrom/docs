@@ -1,0 +1,22 @@
+{
+  "title": "Developer tools",
+  "icon": "Terminal",
+  "pages": [
+    "sniff",
+    "transiq",
+    "waki",
+    "zed-discord-presence",
+    "feedo-rss",
+    "byte",
+    "gimi",
+    "goodwe-influxdb",
+    "iptv-magiogo",
+    "message-scraper",
+    "discord-datamining",
+    "status-webhooks",
+    "discord-api-docs-tracker"
+  ],
+  "description": "APIs, workers, scrapers and editor extensions",
+  "root": true,
+  "pagesIndex": "index"
+}

@@ -1,0 +1,40 @@
+---
+title: Hyro's ReVanced Patches
+description: Personal collection of non-upstreamed ReVanced patches
+---
+
+<ProjectHero
+  slug="revanced-patches"
+  tagline="Personal patches for ReVanced apps that haven't been merged upstream."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/revanced-patches" },
+    { label: "Development", href: "/android/revanced-patches/development" },
+  ]}
+  tags={["Kotlin", "ReVanced", "GPL-3.0"]}
+/>
+
+<Figure
+  src="/images/projects/revanced-headline.svg"
+  alt="ReVanced headline logo"
+  width={256}
+/>
+
+**Hyro's ReVanced Patches** is a repository containing personal, non-upstreamed patches for [ReVanced](https://revanced.app). They are maintained separately from the official ReVanced patches and add functionality or tweaks that haven't been merged into the main project.
+
+## Overview
+
+ReVanced is a modular patching framework for Android apps. The repository follows the standard ReVanced patches template structure, which means you can build it with Gradle and point your patching tool at the resulting bundle.
+
+## Usage
+
+To use these patches, include this repository as a patch source in your ReVanced patching tool (ReVanced Manager or CLI). The exact steps depend on the tool version you have installed.
+
+<Callout title="Note">
+  Third-party patch source instructions vary between ReVanced Manager and CLI versions.
+  Check the ReVanced documentation for your version.
+</Callout>
+
+<Cards>
+  <Card title="Development" description="Build the patches with Gradle and understand the release workflow." href="/android/revanced-patches/development" />
+  <Card title="ReVanced documentation" href="https://revanced.app" />
+</Cards>

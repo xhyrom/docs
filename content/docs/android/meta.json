@@ -1,0 +1,8 @@
+{
+  "title": "Android & patching",
+  "icon": "Smartphone",
+  "pages": ["revanced-patches"],
+  "description": "Personal ReVanced patches",
+  "root": true,
+  "pagesIndex": "index"
+}

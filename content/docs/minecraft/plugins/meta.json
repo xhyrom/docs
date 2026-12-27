@@ -1,0 +1,11 @@
+{
+  "title": "Plugins",
+  "icon": "Plug",
+  "pages": [
+    "lighteco",
+    "peddlers-pocket",
+    "spawner-genz",
+    "nexus-block",
+    "lobby-effects"
+  ]
+}

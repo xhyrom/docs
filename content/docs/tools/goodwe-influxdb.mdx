@@ -1,0 +1,57 @@
+---
+title: Goodwe InfluxDB
+description: Scrape a GoodWe inverter and save readings in InfluxDB
+---
+
+<ProjectHero
+  slug="goodwe-influxdb"
+  tagline="A small Python service that scrapes GoodWe inverter data and writes it to InfluxDB."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/goodwe-influxdb" },
+    { label: "Sourcehut", href: "https://git.sr.ht/~hyro/goodwe-influxdb" },
+  ]}
+  tags={["Python", "Docker", "InfluxDB", "GoodWe"]}
+  facts={[
+    { label: "GitHub stars", value: "1" },
+    { label: "Runtime", value: "Python 3" },
+    { label: "Database", value: "InfluxDB" },
+  ]}
+/>
+
+**Goodwe InfluxDB** is a simple service that scrapes data from a [GoodWe](https://www.goodwe.com) solar inverter and stores it in InfluxDB.
+
+## Requirements
+
+- A GoodWe inverter (ET, EH, BT, BH, ES, EM, BP, DT, MS, D-NS and XS families should work)
+- [InfluxDB](https://www.influxdata.com/)
+- Python 3 (or Docker Compose)
+
+## Running with Docker
+
+The easiest way is Docker Compose:
+
+```bash
+git clone https://github.com/xhyrom/goodwe-influxdb
+cd goodwe-influxdb
+# update environment variables in docker-compose.yml
+docker compose up -d
+```
+
+## Running locally
+
+```bash
+pip install -r requirements.txt
+INFLUXDB_TOKEN=hello \
+INFLUXDB_URL=http://localhost:8086 \
+INFLUXDB_ORG=org \
+INFLUXDB_BUCKET=bucket \
+GOODWE_IP=192.168.1.78 \
+python src/main.py
+```
+
+You can also run `scripts/dump.py` to print all available sensors — handy while setting up a dashboard.
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/goodwe-influxdb" description="Source code, Docker setup and scripts." />
+  <Card title="All developer tools" href="/tools" description="More self-hosted tools." />
+</Cards>

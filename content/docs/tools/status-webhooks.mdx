@@ -1,0 +1,55 @@
+---
+title: Status Webhooks
+description: Post GitHub and Cloudflare status changes to Discord
+---
+
+<ProjectHero
+  slug="status-webhooks"
+  image="/images/galleries/status-webhook/result.png"
+  tagline="Two small Discord webhook bots that announce GitHub and Cloudflare status changes."
+  links={[
+    { label: "GitHub status", href: "https://github.com/xhyrom-utils/github-status-webhook" },
+    { label: "Cloudflare status", href: "https://github.com/xhyrom-utils/cloudflare-status-webhook" },
+  ]}
+  tags={["TypeScript", "Discord webhooks", "GitHub", "Cloudflare"]}
+  facts={[
+    { label: "Repos", value: "2" },
+    { label: "Output", value: "Discord webhook" },
+    { label: "Library", value: "discord.js" },
+  ]}
+/>
+
+These two small projects use [discord.js](https://discord.js.org) to create webhooks that display past and current status changes of the official GitHub and Cloudflare status pages. They announce incidents and recoveries straight into a Discord channel so you don't have to keep refreshing a status page.
+
+<Figure
+  src="/images/galleries/status-webhook/result.png"
+  alt="Example Discord status webhook message"
+  caption="An example status update posted to Discord."
+  width={600}
+/>
+
+## Setup
+
+1. Create a webhook in your Discord channel: **Channel settings → Integrations → Create Webhook**.
+2. Create a `config.json` in the project root:
+
+```json
+{
+  "url": "Webhook-Url",
+  "ignoreDays": 30
+}
+```
+
+3. Install dependencies and start it:
+
+```bash
+npm install
+npm run start
+```
+
+For long-running use, schedule it periodically with cron or a small worker.
+
+<Cards>
+  <Card title="GitHub status webhook" href="https://github.com/xhyrom-utils/github-status-webhook" description="Watch githubstatus.com." />
+  <Card title="Cloudflare status webhook" href="https://github.com/xhyrom-utils/cloudflare-status-webhook" description="Watch Cloudflare status." />
+</Cards>

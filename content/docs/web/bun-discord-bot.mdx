@@ -1,0 +1,42 @@
+---
+title: Bun Discord Bot
+description: Official community bot for the Bun Discord server
+---
+
+<ProjectHero
+  slug="bun-discord-bot"
+  tagline="The official Discord bot for the Bun community server."
+  links={[{ label: "GitHub", href: "https://github.com/xhyrom/bun-discord-bot" }]}
+  tags={["TypeScript", "Bun", "Discord"]}
+  facts={[
+    { label: "GitHub stars", value: "39" },
+    { label: "Community", value: "Bun Discord" },
+    { label: "Features", value: "Tags & support" },
+  ]}
+/>
+
+**Bun Discord Bot** is the official bot for the [Bun Discord server](https://bun.sh/discord). It answers common questions with tags and helps keep the community support channel tidy.
+
+## Contributing tags
+
+To add a new tag, fork the repository and create a new file in `data/tags/name.md`:
+
+```md
+---
+question: Question question question?
+keywords:
+  - "keyword1"
+  - "keyword2"
+---
+
+comment 1
+comment 2
+comment 3
+```
+
+The bot uses interactions, so it can use emoji from all Discord servers — please only use Bun's emoji since we can't control others. Links work with Markdown: `[bun.sh](https://bun.sh)`.
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/bun-discord-bot" description="Source and tag contributions." />
+  <Card title="All web & bots" href="/web" description="More bots and websites." />
+</Cards>

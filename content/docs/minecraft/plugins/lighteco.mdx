@@ -1,0 +1,64 @@
+---
+title: LightEco
+description: Fast, lightweight and modular economy plugin for Minecraft servers
+---
+
+<ProjectHero
+  slug="lighteco"
+  icon="/images/projects/lighteco-banner.png"
+  tagline="An incredibly fast, lightweight and modular economy plugin that works across multiple server platforms."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/lighteco" },
+    { label: "GitHub", href: "https://github.com/xhyrom/LightEco" },
+  ]}
+  tags={["Paper", "Purpur", "Spigot", "Bukkit"]}
+  facts={[
+    { label: "Downloads", value: "993" },
+    { label: "Followers", value: "3" },
+    { label: "License", value: "Apache-2.0" },
+  ]}
+/>
+
+<Figure
+  src="/images/projects/lighteco-banner.png"
+  alt="LightEco banner artwork"
+  caption="LightEco — fast, lightweight and modular."
+  width={600}
+/>
+
+**LightEco** ⚡ is an incredibly fast, lightweight and modular economy plugin that works across multiple platforms. It's designed to optimise performance and give your server a clean economy foundation.
+
+<Callout title="Important">
+  You need to install **lighteco-currency-money** for LightEco to work. It adds the money
+  currency and Vault support.
+</Callout>
+
+## Features
+
+- **Lightweight & fast** — minimal impact on server performance.
+- **Modular** — install only the features your server needs.
+- **Cross-platform** — works on Bukkit, Spigot, Paper and Purpur.
+- **Multi-currency** — define your own currencies per server or proxy-wide.
+- **Local and global currencies** — support both per-server and proxy-wide balances.
+- **Multiple storage types** — choose the backend that fits your setup.
+- **Open source** — Apache-2.0 licensed on GitHub.
+
+## Monorepo structure
+
+- `api` — public API for LightEco and addons.
+- `bukkit` — Bukkit platform implementation.
+- `common` — shared code.
+- `currency-money` — Money currency with Vault support.
+
+<Gallery
+  columns={2}
+  items={[
+    { src: "/images/galleries/lighteco/image-1.webp", alt: "LightEco plugin thumbnail", caption: "LightEco on Modrinth." },
+    { src: "/images/projects/lighteco-banner.png", alt: "LightEco banner", caption: "Built to be modular and fast." },
+  ]}
+/>
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/LightEco" description="Source, issues and releases." />
+  <Card title="All plugins" href="/minecraft/plugins" description="More server-side plugins." />
+</Cards>

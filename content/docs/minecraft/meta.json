@@ -1,0 +1,8 @@
+{
+  "title": "Minecraft",
+  "icon": "Blocks",
+  "pages": ["mods", "plugins", "modpacks", "resource-packs"],
+  "description": "Mods, plugins, modpacks and resource packs",
+  "root": true,
+  "pagesIndex": "index"
+}

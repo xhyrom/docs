@@ -1,0 +1,40 @@
+---
+title: Sniff
+description: Google Play Store API service for stable, beta and alpha channels
+---
+
+<ProjectHero
+  slug="sniff"
+  icon="/images/projects/sniff-logo.gif"
+  tagline="A small Rust API that fetches Google Play Store app details across stable, beta and alpha release channels."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/sniff" },
+    { label: "API reference", href: "/tools/sniff/api" },
+  ]}
+  tags={["Rust", "Cloudflare Workers", "REST API"]}
+  facts={[
+    { label: "Channels", value: "Stable · Beta · Alpha" },
+    { label: "Deployment", value: "Cloudflare Worker" },
+    { label: "GitHub stars", value: "8" },
+  ]}
+/>
+
+<Figure
+  src="/images/projects/sniff-logo.gif"
+  alt="Sniff pixel sniffer logo"
+  width={320}
+/>
+
+**Sniff** is a specialized API service designed to retrieve Google Play Store app details across different release channels (stable, beta, alpha). It gives you a clean interface for app metadata including version information, changelog, download sizes and other details for Android apps.
+
+## Features
+
+- **Multi-channel support** — read app details from stable, beta and alpha tracks where available.
+- **Smart track detection** — automatically finds which channels an app actually has.
+- **Unified API** — simple REST endpoints for app details and download URLs.
+- **Serverless by design** — built to run on Cloudflare Workers with low latency worldwide.
+
+<Cards>
+  <Card title="API reference" description="Endpoints, parameters and response shapes." href="/tools/sniff/api" />
+  <Card title="Deployment" description="Environment variables for a Cloudflare Worker." href="/tools/sniff/deployment" />
+</Cards>

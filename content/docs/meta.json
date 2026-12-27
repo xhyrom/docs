@@ -1,13 +1,12 @@
 {
+  "title": "Documentation",
   "pages": [
-    "beamline",
-    "e4mc-retro",
-    "feedo-rss",
-    "hatus",
-    "revanced-patches",
-    "sniff",
-    "transiq",
-    "waki",
-    "zed-discord-presence"
+    "overview",
+    "minecraft",
+    "tools",
+    "web",
+    "libraries",
+    "android",
+    "project-index"
   ]
 }

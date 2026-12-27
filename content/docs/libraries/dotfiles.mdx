@@ -1,0 +1,34 @@
+---
+title: Dotfiles
+description: Configs, themes and tools for daily use
+---
+
+<ProjectHero
+  slug="dotfiles"
+  tagline="My configuration files, themes and other stuff I use every day."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/dotfiles" },
+    { label: "Sourcehut", href: "https://git.sr.ht/~hyro/dotfiles" },
+  ]}
+  tags={["Lua", "Config", "macOS", "Linux"]}
+  facts={[
+    { label: "GitHub stars", value: "2" },
+    { label: "Primary language", value: "Lua" },
+    { label: "Sync tool", value: "goog" },
+  ]}
+/>
+
+**dotfiles** is my collection of configuration files, themes and tools that I use daily. It includes editor, shell, terminal and window-manager configs.
+
+## Synchronizing
+
+The repository includes `goog` for automatic synchronization. Passing `-s` forces `goog` to copy all dotfiles into their target directories:
+
+```sh
+./goog -s
+```
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/dotfiles" description="GitHub mirror." />
+  <Card title="Sourcehut" href="https://git.sr.ht/~hyro/dotfiles" description="Canonical repository." />
+</Cards>

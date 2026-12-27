@@ -1,0 +1,78 @@
+---
+title: LAN Properties
+description: Full server.properties control inside the Open to LAN screen
+---
+
+<ProjectHero
+  slug="lan-properties"
+  icon="/images/projects/lan-properties-icon.webp"
+  tagline="Every server.properties option, right inside the vanilla Open to LAN screen."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/lan-properties" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/lan-properties" },
+    { label: "GitHub", href: "https://github.com/xhyrom/lan-properties" },
+  ]}
+  tags={["Fabric", "Forge", "NeoForge", "Quilt", "1.12 – 26.x"]}
+  facts={[
+    { label: "Downloads", value: "109k+" },
+    { label: "Followers", value: "23" },
+    { label: "Loaders", value: "4 loaders" },
+  ]}
+/>
+
+**LAN Properties** enhances the vanilla **Open to LAN** interface to give you full control over all server settings — just like editing `server.properties` on a dedicated server.
+
+## How do I use it?
+
+1. Install the mod on the client that hosts the world.
+2. Open **Open to LAN** and click **Properties**.
+   - In Minecraft 26.2 the button is in **Multiplayer Options**.
+   - From 26.3 onward it's in **World Options**.
+3. Edit any server property and close the editor to save.
+4. Share the world as usual.
+
+Each world has its own `server.properties` in its save folder. Some settings take effect the next time you load the world.
+
+<Callout title="White-list">
+  `white-list` only lets in players listed in `whitelist.json` in the game directory, using the
+  same format as a dedicated server. The host can always join.
+</Callout>
+
+## Hybrid Mode
+
+LAN Properties adds a `hybrid-mode` property for the classic "best of both worlds" setup. When `online-mode` is disabled but `hybrid-mode` is enabled:
+
+- If an account with the player's username exists, the server fetches the official UUID from Mojang's session servers.
+- If the session servers are unreachable or the username isn't a valid account, it falls back to an offline UUID.
+
+Premium players keep their correct UUID while offline players can still join.
+
+## Version support
+
+| Loader | Minecraft versions |
+| :--- | :--- |
+| **Fabric** | 1.19.4, 1.20–1.20.6, 1.21–1.21.11, 25w14craftmine, 26.1–26.4.1 |
+| **Forge** | 1.12–1.12.2, 1.20–1.20.4, 1.21–1.21.11, 26.1–26.4.1 |
+| **NeoForge** | 1.20.2–1.20.4, 1.21–1.21.11, 26.1–26.4.1 |
+| **Quilt** | 1.20–1.20.6, 1.21–1.21.11, 26.1–26.4.1 |
+
+Choose the jar whose version range includes your game. Fabric builds need Fabric API; builds for 1.21.9+ also need Fabric Loader 0.20.1 or newer. Quilt builds for 1.21.9+ need Quilt Loader 0.30.1+. Minecraft 26.x uses Java 25.
+
+<Figure
+  src="/images/projects/lan-properties-logo.png"
+  alt="LAN Properties logo banner"
+  caption="LAN Properties — full server control without a dedicated server."
+  width={300}
+/>
+
+## Building from source
+
+Run the Gradle wrapper with JDK 21. Gradle selects the compilation toolchain for each target (8, 17, 21 or 25). Build a single version group to avoid downloading every loader:
+
+```sh
+./gradlew -Ptargets=v26_4 build collectMods
+./gradlew -Ptargets=v1_19_4,v1_21_9,v1_21_11 -Ploaders=fabric build collectMods
+./gradlew -Ptargets=v1_12 -Ploaders=forge build collectMods
+```
+
+See the repository's `settings.gradle.kts` for target keys and loaders, or the end-to-end test README to run a real LAN host and guest.

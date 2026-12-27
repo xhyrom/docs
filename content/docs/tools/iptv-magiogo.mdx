@@ -1,0 +1,53 @@
+---
+title: IPTV Magiogo
+description: Channels and EPG data from Magio Go for your IPTV player
+---
+
+<ProjectHero
+  slug="iptv-magiogo"
+  tagline="An IPTV service that serves a channel list and EPG data directly from Magio Go."
+  links={[{ label: "GitHub", href: "https://github.com/xhyrom/iptv-magiogo" }]}
+  tags={["Python", "Docker", "IPTV", "XMLTV"]}
+  facts={[
+    { label: "Runtime", value: "Python 3" },
+    { label: "Playlist", value: "M3U" },
+    { label: "EPG", value: "XMLTV" },
+  ]}
+/>
+
+**IPTV Magiogo** is an IPTV service that provides a list of channels and EPG data directly from the [Magio Go](https://www.magiogo.sk) website. Use it with Kodi or any IPTV player that supports M3U playlists and XMLTV guides.
+
+## Running it
+
+The easiest way is Docker Compose:
+
+```bash
+git clone https://github.com/xhyrom/iptv-magiogo
+cd iptv-magiogo
+# set your Magio credentials and host in docker-compose.yml
+docker compose up -d
+```
+
+Or run it directly:
+
+```bash
+pip install -r requirements.txt
+MAGIO_USERNAME=hello MAGIO_PASSWORD=asd HOST=localhost:4589 python src/main.py
+```
+
+## Routes
+
+| Route | What it returns |
+| :--- | :--- |
+| `/` | List of channels, viewable in a browser |
+| `/service/playlist` | M3U playlist |
+| `/service/epg` | EPG data in XMLTV format |
+
+<Callout title="Requirements">
+  You need a Magio Go subscription/account, Python 3 (or Docker) and an IPTV player such as Kodi.
+</Callout>
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/iptv-magiogo" description="Source code and setup." />
+  <Card title="All developer tools" href="/tools" description="More tools and services." />
+</Cards>

@@ -1,0 +1,38 @@
+---
+title: Zed Discord Presence
+description: Discord Rich Presence extension for the Zed editor
+---
+
+<ProjectHero
+  slug="zed-discord-presence"
+  tagline="Show what you're working on in Discord from Zed — via a small LSP bridge written in Rust."
+  links={[
+    { label: "GitHub", href: "https://github.com/xhyrom/zed-discord-presence" },
+    { label: "Installation", href: "/tools/zed-discord-presence/installation" },
+    { label: "Configuration", href: "/tools/zed-discord-presence/configuration" },
+  ]}
+  tags={["Rust", "Zed", "LSP", "Discord"]}
+  facts={[
+    { label: "GitHub stars", value: "498" },
+    { label: "Platform", value: "Zed extension" },
+    { label: "Bridge", value: "LSP" },
+  ]}
+/>
+
+**Zed Discord Presence** is an extension for the [Zed](https://zed.dev) editor that brings [Discord Rich Presence](https://discord.com/developers/docs/rich-presence/how-to) support to your coding sessions.
+
+It currently uses the Language Server Protocol as a bridge to talk to Discord. It's a little hacky, but it works nicely — a rewrite using native extension capabilities is planned for the future.
+
+## Features
+
+- **Rich Presence** — show your current file, workspace and language on Discord.
+- **Customizable** — configure lines, images and tooltips with placeholders.
+- **Idle detection** — change or clear your status when you step away.
+- **Git integration** — add a button that opens your repository.
+- **Multi-window aware** — only the most recently used window owns the presence.
+- **WSL support** — bridge to the Windows Discord IPC socket with npiperelay + socat.
+
+<Cards>
+  <Card title="Installation" description="Install from Zed extensions or as a dev extension." href="/tools/zed-discord-presence/installation" />
+  <Card title="Configuration" description="Placeholders, per-language overrides and idle rules." href="/tools/zed-discord-presence/configuration" />
+</Cards>

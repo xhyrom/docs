@@ -1,0 +1,71 @@
+---
+title: Time Controller
+description: Speed up, slow down and stop time in Minecraft
+---
+
+<ProjectHero
+  slug="time-controller"
+  icon="/images/projects/time-controller-icon.png"
+  tagline="Three magic items for complete control over the flow of time."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/time-controller" },
+    { label: "GitHub", href: "https://github.com/xhyrom/timecontrol" },
+  ]}
+  tags={["Fabric", "Quilt", "1.19.3 – 26.x"]}
+  facts={[
+    { label: "Downloads", value: "28.6k" },
+    { label: "Followers", value: "46" },
+    { label: "License", value: "Apache-2.0" },
+  ]}
+/>
+
+**Time Control** lets you speed up, slow down and stop time in Minecraft with three magic items. It works on both the client and the server.
+
+## The items
+
+- **Time Accelerator** — each use adds 50% above 100%, or doubles the rate below 100%, up to **800%**.
+- **Time Decelerator** — each use subtracts 50% above 100%, or halves the rate below 100%, down to **3.125%**.
+- **Time Stopper** — stops time completely. Use it again to resume.
+
+While holding one of the items, an overlay shows the current time rate. Operators can also use commands:
+
+```sh
+/timecontrol accelerate
+/timecontrol decelerate
+/timecontrol stop
+/timecontrol set <0.03125-8.0>
+```
+
+<Gallery
+  columns={2}
+  items={[
+    { src: "/images/galleries/time-controller/image-1.webp", alt: "Time Accelerator item", caption: "Time Accelerator — speed things up to 800%." },
+    { src: "/images/galleries/time-controller/image-2.webp", alt: "Time Decelerator item", caption: "Time Decelerator — slow things down to 3.125%." },
+    { src: "/images/galleries/time-controller/image-3.webp", alt: "Time Stopper item", caption: "Time Stopper — pause and resume time." },
+    { src: "/images/galleries/time-controller/image-4.png", alt: "Time Control rate overlay", caption: "The HUD overlay shows the current time rate." },
+  ]}
+/>
+
+## How to get the items
+
+The items are obtained in **creative mode** or with commands. They have no survival recipes — but you can add your own recipes with datapacks or another mod.
+
+## Installation
+
+Install **Fabric API** and the Time Controller jar that matches your Minecraft version. Quilt can load the Fabric build. Builds for Minecraft 26.x also need Fabric Loader 0.20.1+ and Java 25.
+
+<Callout title="Modpacks & videos">
+  You're free to use Time Controller in your modpack. If you feature it in a video, a mention is
+  appreciated!
+</Callout>
+
+## Building from source
+
+Each Minecraft version group lives on its own branch (`1.21.11`, `26.1`, `26.2`, ...):
+
+```sh
+git switch 1.21.11
+./gradlew build
+```
+
+Use JDK 21 for branches up to 1.21.11 and JDK 25 for 26.x branches. The jar lands in `build/libs/`.

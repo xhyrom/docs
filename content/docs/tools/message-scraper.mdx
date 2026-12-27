@@ -1,0 +1,41 @@
+---
+title: Message Scraper
+description: Extract Discord channel messages into HTML, Markdown or TXT
+---
+
+<ProjectHero
+  slug="message-scraper"
+  tagline="A fast and versatile tool for exporting Discord channel messages into HTML, Markdown or plain text."
+  links={[{ label: "GitHub", href: "https://github.com/xhyrom/message-scraper" }]}
+  tags={["TypeScript", "Discord", "Export"]}
+  facts={[
+    { label: "GitHub stars", value: "2" },
+    { label: "Outputs", value: "HTML · MD · TXT" },
+    { label: "Node", value: "16+" },
+  ]}
+/>
+
+**Message Scraper** extracts messages from a Discord channel and saves them as HTML, Markdown or TXT.
+
+<Callout title="Heads up" type="warning">
+  Self-botting violates the Discord Terms of Service. Use this only for education and at your
+  own risk — it is not intended for scraping communities you don't own or have permission to
+  export.
+</Callout>
+
+## Usage
+
+```bash
+git clone https://github.com/xhyrom/message-scraper
+cd message-scraper
+npm ci
+npm run build
+npm run start
+```
+
+Requires Node.js 16 or newer. See the repository for token/configuration details.
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/message-scraper" description="Source code and usage." />
+  <Card title="All developer tools" href="/tools" description="Back to the tools shelf." />
+</Cards>

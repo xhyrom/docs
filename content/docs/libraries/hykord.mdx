@@ -1,0 +1,57 @@
+---
+title: Hykord
+description: Discord client modification with themes and plugins
+---
+
+<ProjectHero
+  slug="hykord"
+  tagline="My Discord client modification — themes, plugins and support for every Discord release channel."
+  links={[{ label: "GitHub", href: "https://github.com/xhyrom/hykord" }]}
+  tags={["TypeScript", "Discord", "Plugins", "Themes"]}
+  facts={[
+    { label: "GitHub stars", value: "12" },
+    { label: "Channels", value: "Stable · Canary · PTB · Dev" },
+    { label: "Status", value: "Rewrite" },
+  ]}
+/>
+
+**Hykord** is a full rewrite of my old Discord client modification. It adds a simple and easy-to-use mod loader to Discord with support for themes, plugins and all Discord release channels (stable, canary, PTB and development).
+
+## Features
+
+- Simple and easy to use Discord client mod.
+- Theme support — including BetterDiscord themes.
+- Plugin support, with BD plugin compatibility in development.
+- Works with all Discord versions: stable, canary, ptb and development.
+
+## Installation
+
+> **Warning:** This is a rewrite of old Hykord, so uninstall the old version first. An automatic installer is in progress.
+
+1. Install [Node.js](https://nodejs.org) (Bun is optional as a package manager).
+2. Clone the repository into any folder.
+3. Install dependencies: `npm install`.
+4. Run the injector: `npm run inject`.
+5. Build the project: `npm run build`.
+
+You can also add `app/index.js` and `app/package.json` to Discord's resources folder:
+
+```js
+// index.js
+require("PATH\\dist\\main");
+require("../app.asar");
+```
+
+```json
+{"name":"discord","main":"index.js"}
+```
+
+<Callout title="Community" type="warning">
+  Hykord is an unofficial client modification. Join the Discord community linked from the
+  repository for support and development updates.
+</Callout>
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/hykord" description="Source code and issues." />
+  <Card title="All libraries" href="/libraries" description="Back to libraries & experiments." />
+</Cards>

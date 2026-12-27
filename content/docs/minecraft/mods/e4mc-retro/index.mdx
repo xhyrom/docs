@@ -1,0 +1,45 @@
+---
+title: e4mc Retro
+description: Open LAN worlds to the internet on older Minecraft versions
+---
+
+<ProjectHero
+  slug="e4mc-retro"
+  icon="/images/projects/e4mc-retro-icon.webp"
+  tagline="A backport of e4mc that lets friends join your LAN world over the internet — even on old Minecraft versions."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/e4mc-retro" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/e4mc-retro" },
+    { label: "GitHub", href: "https://github.com/xhyrom/e4mc-retro" },
+  ]}
+  tags={["Forge", "Fabric", "Legacy Fabric", "Ornithe", "Quilt", "Rift"]}
+  facts={[
+    { label: "Downloads", value: "299k+" },
+    { label: "Supported", value: "1.4 – 1.16" },
+    { label: "License", value: "Open source" },
+  ]}
+/>
+
+**e4mc Retro** is a backport of the [e4mc](https://modrinth.com/mod/e4mc) mod. It lets you open your Minecraft LAN world to anyone over the internet — no port forwarding, no VPN, no server setup — on versions the original mod doesn't support.
+
+## How it works
+
+e4mc is a reverse tunneling proxy for Minecraft. It temporarily exposes your local LAN server through a public address, then hands that address to your friends. Once the world is closed, the tunnel goes away.
+
+## Quick start
+
+1. Install e4mc Retro for your Minecraft version and mod loader.
+2. Start a world and click **Open to LAN**.
+3. A public domain appears in chat next to the local port.
+4. Share the domain with your friends so they can connect.
+
+<Callout title="Minecraft 1.4.7 (Forge)">
+  Put the downloaded `.jar` in the **`coremods`** folder instead of `mods` (create it if it
+  doesn't exist) and launch with Java 8. Players connecting with the default `cloudflared`
+  backend also need the same jar in their `coremods` folder.
+</Callout>
+
+<Cards>
+  <Card title="Usage & version support" href="/minecraft/mods/e4mc-retro/usage" />
+  <Card title="All Minecraft mods" href="/minecraft/mods" />
+</Cards>

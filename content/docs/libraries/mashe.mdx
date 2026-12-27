@@ -1,0 +1,94 @@
+---
+title: Mashe
+description: Simple, fast EventBus for Java
+---
+
+<ProjectHero
+  slug="mashe"
+  tagline="Simple, fast and easy to use event handling for Java."
+  links={[{ label: "GitHub", href: "https://github.com/xhyrom/mashe" }]}
+  tags={["Java", "EventBus", "Library"]}
+  facts={[
+    { label: "GitHub stars", value: "1" },
+    { label: "Language", value: "Java" },
+    { label: "Version", value: "v0.1.1" },
+  ]}
+/>
+
+**Mashe** is a simple, fast and easy-to-use event handling library for Java. You can register listeners with lambdas or annotations and fire events throughout your application.
+
+```java
+import hyro.mashe.Mashe;
+import hyro.mashe.types.Event;
+import hyro.mashe.annotations.Listen;
+
+public class Example {
+    public static void main(String[] args) {
+        Mashe mashe = new Mashe();
+
+        // Register a listener with a lambda
+        mashe.register(ExampleEvent.class, (event) -> {
+            System.out.println("Hello World!");
+        });
+
+        // Register events with the @Listen annotation
+        new ExampleV2().start(mashe);
+
+        // Post an event
+        mashe.fire(new ExampleEvent());
+    }
+}
+
+public class ExampleV2 {
+    public void start(Mashe mashe) {
+        mashe.register(this);
+    }
+
+    @Listen
+    public void onExampleEvent(ExampleEvent event) {
+        System.out.println("Hello World with annotations!");
+    }
+}
+
+public class ExampleEvent extends Event {
+    // ...
+}
+```
+
+## Installation
+
+Available via [JitPack](https://jitpack.io/#xHyroM/mashe) (GitHub Packages also works, but needs a personal token).
+
+**Gradle**
+
+```groovy
+repositories {
+    maven { url 'https://jitpack.io' }
+}
+
+dependencies {
+    implementation 'com.github.xHyroM:mashe:v0.1.1'
+}
+```
+
+**Maven**
+
+```xml
+<repositories>
+    <repository>
+        <id>jitpack.io</id>
+        <url>https://jitpack.io</url>
+    </repository>
+</repositories>
+
+<dependency>
+    <groupId>com.github.xHyroM</groupId>
+    <artifactId>mashe</artifactId>
+    <version>v0.1.1</version>
+</dependency>
+```
+
+<Cards>
+  <Card title="GitHub" href="https://github.com/xhyrom/mashe" description="Source code and issues." />
+  <Card title="JitPack" href="https://jitpack.io/#xHyroM/mashe" description="Build and dependency info." />
+</Cards>

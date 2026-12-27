@@ -1,0 +1,48 @@
+---
+title: Notch's Versioning
+description: Restore classic Minecraft version numbers like 1.22 instead of 26.x
+---
+
+<ProjectHero
+  slug="notchs-versioning"
+  icon="/images/projects/notchs-versioning-icon.webp"
+  tagline="The version numbers you remember: 26.1 becomes 1.22."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/notchs-versioning" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/notchs-versioning" },
+    { label: "GitHub", href: "https://github.com/xhyrom/notchs-versioning" },
+  ]}
+  tags={["Fabric", "NeoForge", "Quilt", "26.x"]}
+  facts={[
+    { label: "Downloads", value: "181" },
+    { label: "Followers", value: "1" },
+    { label: "License", value: "Open source" },
+  ]}
+/>
+
+Minecraft changed its versioning scheme from `<major>.<minor>.<patch>` (like `1.21.1`) to `<year>.<drop>.<hotfix>` (like `26.1.1`). **Notch's Versioning** calculates and displays the classic "legacy" version number by continuing the count from **1.21**, the last version before the switch.
+
+## How the logic works
+
+Every new "drop" counts as a new minor update (1.x):
+
+| Official version | Logic | Legacy version |
+| :--- | :--- | :--- |
+| **26.1** | 1st drop after 1.21 | **1.22** |
+| **26.1.5** | Hotfix stays the same | **1.22.5** |
+| **26.2** | 2nd drop | **1.23** |
+| **26.2 Snapshot 1** | Snapshots are mapped too | **1.23 Snapshot 1** |
+| **27.1** | Carries over drops from '26 | **1.xx** *(calculated dynamically)* |
+
+You get to play the latest updates while keeping the nostalgic version numbers you're used to.
+
+<Figure
+  src="/images/galleries/notchs-versioning/screen.png"
+  alt="Minecraft title screen showing Notch's Versioning mapping 26.1 to 1.22"
+  caption="The legacy version number shown on the Minecraft screen."
+/>
+
+<Cards>
+  <Card title="Modrinth versions" href="https://modrinth.com/mod/notchs-versioning/versions" description="Choose the build for your 26.x version." />
+  <Card title="GitHub" href="https://github.com/xhyrom/notchs-versioning" description="Source code and issues." />
+</Cards>
