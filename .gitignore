@@ -12,6 +12,7 @@
 *.tsbuildinfo
 
 # misc
+/.wrangler
 .DS_Store
 *.pem
 /.pnp

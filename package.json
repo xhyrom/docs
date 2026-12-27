@@ -8,7 +8,9 @@
     "start": "serve out",
     "types:check": "next typegen && tsc --noEmit",
     "lint": "biome check",
-    "format": "biome format --write"
+    "format": "biome format --write",
+    "deploy": "wrangler deploy",
+    "deploy:preview": "wrangler versions upload"
   },
   "dependencies": {
     "fumadocs-core": "17.0.7",
@@ -26,6 +28,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@biomejs/biome": "^2.3.10",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/mdx": "^2.0.13",
     "@types/node": "^24.10.2",
@@ -35,6 +38,6 @@
     "serve": "^14.2.5",
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
-    "@biomejs/biome": "^2.3.10"
+    "wrangler": "4.177.0"
   }
 }

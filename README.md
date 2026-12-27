@@ -26,6 +26,28 @@ bun run build         # static export into ./out
 bun run start         # serve ./out
 ```
 
+## Deployment
+
+The site is a static Cloudflare Worker configured in `wrangler.toml`. Assets are served from `./out` with SPA fallback and the URL redirects in `public/_redirects`.
+
+Build and deploy manually:
+
+```bash
+bun run build
+bun run deploy
+```
+
+For automatic deployments on push, connect the repository in the Cloudflare dashboard under **Workers & Pages → docs → Settings → Build**:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `bun run build` |
+| Deploy command | `bun run deploy` |
+| Preview command | `bun run deploy:preview` (optional) |
+| Production branch | the branch you want live (`develop` while testing, `main` for production) |
+
+Every push to the production branch then builds and deploys automatically. Non-production branches can use the preview command to upload a preview version. If `docs.xhyrom.dev` is not attached yet, add it under **Settings → Domains & Routes**.
+
 ## Writing docs
 
 - Content pages live in `content/docs/` under the `minecraft`, `tools` and `android` folders.
