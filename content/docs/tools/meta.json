@@ -2,7 +2,5 @@
   "title": "Developer tools",
   "icon": "Terminal",
   "pages": ["sniff", "waki", "zed-discord-presence"],
-  "description": "APIs, proxies and editor extensions",
-  "root": true,
-  "pagesIndex": "index"
+  "description": "APIs, proxies and editor extensions"
 }

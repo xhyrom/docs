@@ -2,7 +2,5 @@
   "title": "Minecraft",
   "icon": "Blocks",
   "pages": ["mods"],
-  "description": "Mods for Create and legacy Minecraft versions",
-  "root": true,
-  "pagesIndex": "index"
+  "description": "Mods for Create and legacy Minecraft versions"
 }

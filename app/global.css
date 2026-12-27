@@ -905,6 +905,22 @@ html[data-winter="true"] .pixel-footer .season-summer {
   }
 }
 
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#nd-page {
+  animation: page-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 #nd-sidebar-mobile[data-state="open"] {
   animation: fd-sidebar-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
 }
