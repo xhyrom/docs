@@ -632,6 +632,18 @@ body:has(.not-found) {
   color: #d6d3d1;
 }
 
+@media (min-width: 768px) {
+  .pixel-footer {
+    width: calc(100% - 268px);
+    margin-left: 268px;
+  }
+
+  body:has(#nd-docs-layout[data-sidebar-collapsed="true"]) .pixel-footer {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+
 .pixel-footer__scene {
   display: block;
   background: linear-gradient(180deg, #171411 0%, #0f0d0b 100%);
