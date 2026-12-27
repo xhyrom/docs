@@ -667,7 +667,7 @@ html[data-winter="true"] .pixel-footer .season-summer {
 @media (min-width: 768px) and (max-width: 1279px) {
   .pixel-footer {
     width: calc(100vw - 268px);
-    margin-left: -24px;
+    margin-left: calc(-1 * (24px + max(0px, (100vw - 1168px) / 2)));
   }
 
   .pixel-footer__scene svg {
@@ -677,8 +677,11 @@ html[data-winter="true"] .pixel-footer .season-summer {
 
 @media (min-width: 1280px) {
   .pixel-footer {
-    width: calc(100vw - 268px);
-    margin-left: -34px;
+    width: calc(100vw - max(0px, (100vw - 1552px) / 2) - 268px);
+    margin-left: calc(
+      -1 *
+      (32px + max(0px, (min(1016px, 100vw - 536px) - 900px) / 2))
+    );
   }
 
   .pixel-footer__scene svg {
