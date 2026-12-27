@@ -17,11 +17,11 @@ const mono = Geist_Mono({
 export const metadata = {
   metadataBase: new URL("https://docs.xhyrom.dev"),
   title: {
-    default: "xhyrom docs",
-    template: "%s · xhyrom docs",
+    default: "hyro docs",
+    template: "%s · hyro docs",
   },
   description:
-    "Documentation for xhyrom's Minecraft mods, developer tools and ReVanced patches.",
+    "Documentation for hyro's Minecraft mods, developer tools and ReVanced patches.",
   icons: {
     icon: "/icon.png",
   },

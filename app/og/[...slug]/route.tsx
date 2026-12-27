@@ -17,9 +17,9 @@ export async function GET(
 
   return new ImageResponse(
     <DefaultImage
-      title={isHome ? "xhyrom docs" : page.data.title}
+      title={isHome ? "hyro docs" : page.data.title}
       description={page.data.description}
-      site="xhyrom docs"
+      site={isHome ? "hyro" : "hyro docs"}
       primaryColor="#ffb900"
       primaryTextColor="#fafaf9"
     />,

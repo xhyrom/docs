@@ -290,7 +290,7 @@ export function PixelFooter() {
             target="_blank"
             rel="noreferrer"
           >
-            xhyrom/docs
+            hyro/docs
           </a>
         </span>
       </div>

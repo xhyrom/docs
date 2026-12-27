@@ -46,7 +46,7 @@ export async function generateMetadata(
   if (!page) notFound();
 
   const isHome = slug.length === 0;
-  const title = isHome ? "xhyrom docs" : page.data.title;
+  const title = isHome ? "hyro docs" : page.data.title;
 
   return {
     title: isHome ? { absolute: title } : title,
