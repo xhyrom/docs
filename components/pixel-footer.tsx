@@ -107,7 +107,7 @@ function Hill({
   base: number;
 }) {
   const columns = [];
-  for (let x = 0; x < 180; x += 4) {
+  for (let x = 0; x < 360; x += 4) {
     const top = Math.round(base + Math.sin((x + offset) / period) * amplitude);
     columns.push(
       <rect key={x} x={x} y={top} width={4} height={44 - top} fill={color} />,
@@ -143,7 +143,7 @@ export function PixelFooter() {
     <footer className="pixel-footer">
       <div className="pixel-footer__scene" aria-hidden="true">
         <svg
-          viewBox="0 0 180 44"
+          viewBox="0 0 360 44"
           preserveAspectRatio="xMidYMax meet"
           shapeRendering="crispEdges"
         >
@@ -170,16 +170,16 @@ export function PixelFooter() {
             )}
             {/* pixel moon */}
             <g fill={COLORS.C}>
-              <rect x={150} y={5} width={4} height={1} />
-              <rect x={149} y={6} width={7} height={1} />
-              <rect x={148} y={7} width={9} height={4} />
-              <rect x={149} y={11} width={7} height={1} />
-              <rect x={150} y={12} width={4} height={1} />
+              <rect x={331} y={5} width={4} height={1} />
+              <rect x={330} y={6} width={7} height={1} />
+              <rect x={329} y={7} width={9} height={4} />
+              <rect x={330} y={11} width={7} height={1} />
+              <rect x={331} y={12} width={4} height={1} />
             </g>
             <g fill="#12100e">
-              <rect x={152} y={7} width={4} height={1} />
-              <rect x={154} y={8} width={3} height={3} />
-              <rect x={152} y={11} width={3} height={1} />
+              <rect x={333} y={7} width={4} height={1} />
+              <rect x={335} y={8} width={3} height={3} />
+              <rect x={333} y={11} width={3} height={1} />
             </g>
           </g>
 
@@ -239,27 +239,31 @@ export function PixelFooter() {
                 <rect x={tree.x + 1} y={tree.y + 10} width={8} height={1} />
               </g>
             ))}
-            <Sprite rows={SNOWMAN} x={64} y={25} />
+            <Sprite rows={SNOWMAN} x={112} y={25} />
             <g fill={COLORS.W} opacity={0.85}>
-              <rect x={10} y={34} width={12} height={1} />
-              <rect x={44} y={35} width={8} height={1} />
-              <rect x={84} y={33} width={18} height={1} />
-              <rect x={128} y={36} width={14} height={1} />
-              <rect x={160} y={34} width={9} height={1} />
+              <rect x={12} y={34} width={18} height={1} />
+              <rect x={80} y={35} width={10} height={1} />
+              <rect x={148} y={33} width={22} height={1} />
+              <rect x={182} y={36} width={18} height={1} />
+              <rect x={230} y={34} width={16} height={1} />
+              <rect x={288} y={36} width={18} height={1} />
+              <rect x={332} y={34} width={14} height={1} />
             </g>
             <g fill={COLORS.W} opacity={0.65}>
               <rect x={20} y={8} width={1} height={1} />
               <rect x={56} y={4} width={1} height={1} />
-              <rect x={78} y={11} width={1} height={1} />
-              <rect x={118} y={6} width={1} height={1} />
-              <rect x={138} y={13} width={1} height={1} />
-              <rect x={28} y={15} width={1} height={1} />
-              <rect x={94} y={3} width={1} height={1} />
+              <rect x={98} y={11} width={1} height={1} />
+              <rect x={148} y={6} width={1} height={1} />
+              <rect x={188} y={13} width={1} height={1} />
+              <rect x={238} y={5} width={1} height={1} />
+              <rect x={282} y={12} width={1} height={1} />
+              <rect x={210} y={3} width={1} height={1} />
+              <rect x={310} y={8} width={1} height={1} />
             </g>
           </g>
 
           {/* blobs on the hill */}
-          <g transform="translate(74 25)">
+          <g transform="translate(154 25)">
             <Sprite rows={BLOB} x={0} y={0} />
             <g className="season-winter">
               <Sprite rows={HAT} x={2} y={-4} />
@@ -270,7 +274,7 @@ export function PixelFooter() {
               <rect x={11} y={0} width={1} height={2} />
             </g>
           </g>
-          <g transform="translate(112 28) scale(0.75)">
+          <g transform="translate(204 28) scale(0.75)">
             <Sprite rows={BLOB} x={0} y={0} />
             <g className="season-winter">
               <Sprite rows={HAT} x={2} y={-4} />
@@ -287,8 +291,7 @@ export function PixelFooter() {
             rel="noreferrer"
           >
             xhyrom/docs
-          </a>{" "}
-          · built with Fumadocs
+          </a>
         </span>
       </div>
     </footer>

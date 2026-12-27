@@ -7,7 +7,6 @@ import {
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { PixelFooter } from "@/components/pixel-footer";
 import { getPageImage, source } from "@/lib/source";
 import { getMDXComponents } from "@/mdx-components";
 
@@ -19,11 +18,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   const { body: MDX, toc } = await page.data.load();
 
   return (
-    <DocsPage
-      toc={toc}
-      full={page.data.full}
-      footer={{ children: <PixelFooter /> }}
-    >
+    <DocsPage toc={toc} full={page.data.full}>
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>

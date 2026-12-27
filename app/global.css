@@ -625,10 +625,9 @@ body:has(.not-found) {
 
 /* ------------------------------------------------------- pixel footer */
 .pixel-footer {
-  margin-top: 2.5rem;
+  width: 100%;
   overflow: hidden;
-  border: 1px solid var(--color-fd-border);
-  border-radius: 16px;
+  border-top: 1px solid var(--color-fd-border);
   background: #12100e;
   color: #d6d3d1;
 }
@@ -664,7 +663,7 @@ html[data-winter="true"] .pixel-footer .season-summer {
   align-items: center;
   justify-content: space-between;
   gap: 6px 14px;
-  padding: 10px 14px;
+  padding: 11px clamp(14px, 2.5vw, 32px);
   font-size: 0.76rem;
   color: #a8a29e;
 }
