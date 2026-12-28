@@ -114,6 +114,22 @@ export const projects: ProjectInfo[] = [
     featured: true,
   },
   {
+    href: "/minecraft/antique-atlas-glimpse",
+    title: "Antique Atlas: Glimpse",
+    tagline: "A live north-up minimap HUD for Antique Atlas 4.",
+    category: "minecraft",
+    kind: "Mod",
+    icon: "/images/projects/antique-atlas-glimpse-icon.png",
+    repo: "xhyrom/antique-atlas-glimpse",
+    tags: ["Fabric", "Quilt", "1.21.1"],
+    links: {
+      modrinth: "https://modrinth.com/mod/antique-atlas-glimpse",
+      curseforge:
+        "https://www.curseforge.com/minecraft/mc-mods/antique-atlas-glimpse",
+      github: "https://github.com/xhyrom/antique-atlas-glimpse",
+    },
+  },
+  {
     href: "/minecraft/lan-properties",
     title: "LAN Properties",
     tagline: "Every server.properties option in the Open to LAN screen.",
