@@ -1,0 +1,81 @@
+---
+title: "Antique Atlas: Caverns"
+description: Hand-drawn cave maps for Antique Atlas 4 at your exact Y level
+---
+
+<ProjectHero
+  slug="antique-atlas-caverns"
+  icon="/images/projects/antique-atlas-caverns-icon.png"
+  tagline="Hand-drawn cave maps for Antique Atlas 4 — explore caves at your exact Y level in the same ink-on-parchment atlas book."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/antique-atlas-caverns" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/antique-atlas-caverns" },
+    { label: "GitHub", href: "https://github.com/xhyrom/antique-atlas-caverns" },
+  ]}
+  tags={["Fabric", "Quilt", "NeoForge", "Forge", "1.21.1"]}
+  facts={[
+    { label: "Loaders", value: "Fabric · Quilt" },
+    { label: "Minecraft", value: "1.21.1" },
+    { label: "Requires", value: "Antique Atlas 4 · Surveyor" },
+  ]}
+/>
+
+**Antique Atlas: Caverns** adds hand-drawn cave maps to [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4), drawn in the same dark-brown ink on parchment as the atlas itself.
+
+## What it adds
+
+Antique Atlas 4 maps the surface of each dimension. Caverns adds cave layers to the same book: the parchment stays the background, and caves are outlined in dark-brown ink with patterns for stone, deepslate, water, lava, lush caves, dripstone and deep dark.
+
+- **Caves at Y** follows your feet Y automatically. Caves near your level are drawn in full ink and farther levels fade out, so a single slice does not break into disconnected fragments.
+- **All caves** shows every scanned cave in your explored chunks at once as a single ink map.
+- **Shallow caves** (Y 1–61) and **Deep caves** (Y -63–0) are overview bands for those depth ranges.
+- Only chunks you have explored on the Antique Atlas surface map are drawn. No server plugin or network protocol is needed.
+- Cave maps are pre-baked in the background while you play, so opening the atlas or moving to another cave level is instant.
+
+<Figure
+  wide
+  src="/images/galleries/antique-atlas-caverns/cycle.gif"
+  alt="Cycling through Caves at Y, All caves, Shallow caves, Deep caves and Surface in the Antique Atlas book"
+  caption="Cycle through the cave modes with the cave bookmark or the C key."
+/>
+
+## How do I use it?
+
+Open the Antique Atlas (default `M`), then click the **cave bookmark** on the right or press `C` to cycle the modes. Each mode has its own bookmark icon. `C` can be rebound under **Controls → Antique Atlas: Caverns**.
+
+The cycle order is **Surface → Caves at Y → All caves → Shallow caves (Y 1–61) → Deep caves (Y -63–0) → Surface**.
+
+- **Caves at Y** shows a badge like `Caves at Y -31 · ±8`. The ± range is how many blocks above and below your feet Y are included; the nearest cave level is drawn in full ink and levels farther away fade to lighter ink. When your Y changes to another bucket, the map crossfades to the new slice.
+- **All caves** shows every scanned cave in your explored chunks projected into one map.
+- Shallow and Deep show their Y ranges in the badge.
+- Waypoints, player pins, zooming, panning and the book frame keep working in cave modes.
+- Cave layers work in the Overworld by default; in dimensions that are not enabled, the cave bookmark is hidden completely.
+
+When you are on the surface, **Caves at Y** is mostly blank parchment with sparse rock flecks. Dig or fly down into a cave and the ink layout appears at your level.
+
+<Gallery
+  columns={2}
+  items={[
+    { src: "/images/galleries/antique-atlas-caverns/caves-at-y.png", alt: "Caves at Y -31 with a ±8 block range", caption: "Caves at Y — the slice follows your feet Y." },
+    { src: "/images/galleries/antique-atlas-caverns/all-caves.png", alt: "All caves map showing every scanned cave in explored chunks", caption: "All caves — every scanned cave in explored chunks." },
+    { src: "/images/galleries/antique-atlas-caverns/shallow-caves.png", alt: "Shallow caves overview for Y 1 to 61", caption: "Shallow caves — overview band for Y 1–61." },
+    { src: "/images/galleries/antique-atlas-caverns/deep-caves.png", alt: "Deep caves overview for Y -63 to 0", caption: "Deep caves — overview band for Y -63–0." },
+  ]}
+/>
+
+## Installation
+
+1. Install [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4), [Surveyor](https://modrinth.com/mod/surveyor) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21.1.
+2. Drop the Antique Atlas: Caverns jar into your `mods` folder.
+3. Launch the game and open the atlas with `M`.
+
+<DocNote title="Client-side">
+  Caverns runs on the client for chunks you have loaded, so it works on normal servers without
+  installing anything server-side. On NeoForge and Forge, use Connector and Forgified Fabric API
+  with the Fabric jar, exactly as you would for Antique Atlas 4.
+</DocNote>
+
+<Cards>
+  <Card title="Modrinth" href="https://modrinth.com/mod/antique-atlas-caverns" description="Download the latest release and see supported versions." />
+  <Card title="Source code" href="https://github.com/xhyrom/antique-atlas-caverns" description="Issues, pull requests and development branches." />
+</Cards>
