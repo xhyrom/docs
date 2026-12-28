@@ -1,0 +1,54 @@
+---
+title: Cave modes
+description: What Caves at Y, All caves, Shallow caves and Deep caves each show
+---
+
+The book has four cave layers on top of the original Surface layer. Cycle through them with the **cave bookmark** on the right side of the atlas or with `C`. The badge in the top-left corner of the book always shows the active mode and its Y information.
+
+<Gallery
+  columns={2}
+  items={[
+    { src: "/images/galleries/antique-atlas-caverns/caves-at-y.png", alt: "Caves at Y -31 with a ±8 block range", caption: "Caves at Y — the slice follows your feet Y." },
+    { src: "/images/galleries/antique-atlas-caverns/all-caves.png", alt: "All caves map showing every scanned cave in explored chunks", caption: "All caves — every scanned cave in explored chunks." },
+    { src: "/images/galleries/antique-atlas-caverns/shallow-caves.png", alt: "Shallow caves overview for Y 1 to 61", caption: "Shallow caves — overview band for Y 1–61." },
+    { src: "/images/galleries/antique-atlas-caverns/deep-caves.png", alt: "Deep caves overview for Y -63 to 0", caption: "Deep caves — overview band for Y -63–0." },
+  ]}
+/>
+
+## Caves at Y
+
+**Caves at Y** is the default cave mode and follows your feet Y automatically. Its badge looks like `Caves at Y -31 · ±8`: the first number is your real feet Y, and the second is the vertical window included above and below you.
+
+The slice shows a small window around your level instead of a single flat cut. The nearest cave level is drawn in full ink, and levels slightly above or below it fade into lighter ink so a slice does not break into disconnected fragments. A column shows the nearest cave floor whose standable feet level is within the configured `playerYRange` of your feet Y; open sky and 1-block gaps are ignored.
+
+- **Surface is mostly blank:** when you are above ground, `Caves at Y` is mostly parchment with sparse rock flecks because there is no cave at your level. Dig or fly down into a cave and the ink layout appears.
+- **4-block snapshots:** the map is rendered in 4-block Y buckets, keeping it within 2 blocks of your exact feet Y while the badge still shows your real Y.
+- **Crossfades:** when your Y changes to another bucket, the old map fades out while the new one fades in over about 0.35 seconds instead of popping.
+- **Background pre-baking:** while you play, the current bucket and its neighbours are prepared ahead of time so opening the atlas or dropping a few blocks is instant.
+
+See [Cave data & limits](/minecraft/antique-atlas-caverns/how-it-works) for how Y buckets, pre-baking and scanning work in detail.
+
+## All caves
+
+**All caves** projects every scanned cave span in your explored chunks into one ink map, so you can see the whole cave network at once. The badge reads `All caves · every depth`.
+
+Because it is a 2D projection, each column shows the material and depth pattern of its tallest scanned cave span. Vertically stacked caves in the same column merge into one footprint.
+
+## Shallow caves (Y 1–61)
+
+**Shallow caves** is an overview band for caves between Y 1 and 61, built from Surveyor's existing summary layers. Use it to look for near-surface cave systems without changing your Y.
+
+In the shallow band, surface ocean and lake water is drawn as rock. Higher caves below the surface are not stored as a separate band; only the shallow and deep bands are available.
+
+## Deep caves (Y -63–0)
+
+**Deep caves** is an overview band for caves between Y -63 and 0, also built from Surveyor's summary data. Deep cave water gets the wave pattern, and deepslate areas use the deepslate hatching so deep systems stand out from stone.
+
+## Ink and material patterns
+
+Every cave layer uses Antique Atlas 4's monochrome ink (`#330000`) on transparent parchment, so it blends into the rest of the book:
+
+- Rock stays parchment with sparse flecks; cave cells get a 1px ink outline and a shaded inner ring.
+- Material patterns distinguish stone stipple, deepslate hatching, water waves, lava bubbles, lush cave dots, dripstone ticks and deep dark hatching.
+- Outlines are only drawn against known solid cells, so unexplored boundaries stay open-ended.
+- Cells outside your explored chunks stay transparent — the cave map has the same footprint as your Antique Atlas surface map.
