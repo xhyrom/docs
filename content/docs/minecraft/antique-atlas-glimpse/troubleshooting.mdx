@@ -1,0 +1,69 @@
+---
+title: Troubleshooting
+description: Fix missing HUD, blank maps, cave switching and config issues in Glimpse
+---
+
+## The HUD is not visible
+
+Check these in order:
+
+1. **Is the HUD enabled?** `enabled` must be `true` in `config/antique-atlas-glimpse.toml`, and you may have toggled it off with `G`. Press `G` again or set it to `true`.
+2. **Are you in gameplay with no screen open?** The HUD hides while any GUI is open (inventory, chat, pause menu, atlas book), while the debug screen (`F3`) is open and while the HUD is hidden with `F1`. It also does not render on the title screen or before a world and player exist.
+3. **Did the mod load?** Check the log for `[Antique Atlas: Glimpse] Initialized minimap HUD.` and verify dependencies: Minecraft 1.21.1, Java 17+, Fabric Loader 0.16.14+, Fabric API, Antique Atlas 4 3.1.2+ and Surveyor 1.1.2+.
+4. **Is it off-screen?** `mapSize` (48 to 192) plus 16 pixels of frame, plus `margin` (0 to 64), must fit your window at the current GUI scale. Lower `mapSize` or `margin` on small windows or high GUI scale.
+5. **Wrong loader?** Glimpse is a Fabric client mod. On NeoForge or Forge use Connector and Forgified Fabric API with the Fabric jar; that route has not been separately tested.
+
+## The map is blank parchment
+
+Glimpse shows only chunks you have explored with Antique Atlas 4. New worlds, unvisited areas and chunks not yet explored on the atlas stay blank parchment. Open the atlas book, explore the area so the surface map records it, and the HUD fills in. Glimpse never scans chunks on its own.
+
+## The HUD does not show other players
+
+- `showPlayers` must be `true`.
+- The other player must be online, must share position data through Surveyor with you and must be in the same dimension.
+- Offline players and players in other dimensions are intentionally hidden.
+- Your own player is always the centre arrow, not drawn as a friend marker.
+
+## Waypoints or structure markers are missing
+
+- `showMarkers` must be `true`.
+- Markers must have a single block position. Area landmarks without a position are skipped.
+- Structure markers are hidden on the Caverns cave layer; editable waypoints stay visible.
+- Markers outside the visible HUD area clamp to the edge of the frame and fade to about 65% opacity. If a marker is at the edge, it may be a real marker that is out of view.
+
+## Cave HUD does not switch underground
+
+Check every condition:
+
+1. Antique Atlas: Caverns is installed and loaded.
+2. The current dimension is enabled in Caverns' `dimensions` config (Overworld by default; the Nether and End are off by default).
+3. `autoCaves = true` in Glimpse's config.
+4. A Caves at Y snapshot is ready for your feet Y. Move around a little in an explored area so Caverns has data.
+5. You are under a solid roof: all 9 columns in a 3x3 footprint have a solid, non-leaf block above your eye and at least 3 blocks above your feet.
+
+Open ravines, tree canopies, underwater areas and roofs with holes or leaves fail the roof test and stay on the surface map. A player-built roof counts as underground; set `autoCaves = false` if you want the surface map there. If the log shows `Installed Antique Atlas: Caverns has no compatible HUD bridge`, update Caverns to a version with the HUD bridge.
+
+## HUD overlaps status effect icons
+
+Glimpse moves the HUD down when beneficial or harmful status effect icons are shown: the top is at least 27 px for beneficial icons and 53 px for harmful icons, or your `margin` if it is larger. If your `margin` is large and pushes the HUD lower than you want, reduce `margin`. If the HUD still overlaps, lower `mapSize`.
+
+## Config changes do not seem to apply
+
+- Edit `config/antique-atlas-glimpse.toml` while Minecraft is closed; manual edits are read at startup.
+- Pressing `G`, `[` or `]` writes `enabled` and `zoom` to the file immediately and overrides what you typed for those two values.
+- Check you are editing the config folder of the instance you launched.
+- Out-of-range values are clamped silently (see [Configuration](/minecraft/antique-atlas-glimpse/configuration)).
+
+## Map rotation feels wrong
+
+With `rotate = false` (default), the map stays north-up and the player arrow turns in 22.5 degree steps. With `rotate = true`, the map and compass letters rotate with your facing direction and the arrow stays pointing up. Set `rotate` back to `false` if you expected north-up behaviour.
+
+## Performance
+
+Version 0.1.1 reduces per-frame work by caching the parchment backdrop, frame, visible tile batches, marker snapshots and rotation math, and by culling cave regions outside the HUD bounds. If you still want lower overhead, reduce `mapSize` or lower `zoom` to show fewer tiles at once.
+
+<Cards>
+  <Card title="Configuration" href="/minecraft/antique-atlas-glimpse/configuration" description="Review every option and the keybinds." />
+  <Card title="Features" href="/minecraft/antique-atlas-glimpse/features" description="Understand visibility, rotation and markers." />
+  <Card title="Report an issue" href="https://github.com/xhyrom/antique-atlas-glimpse/issues" description="Share logs and steps on GitHub." />
+</Cards>

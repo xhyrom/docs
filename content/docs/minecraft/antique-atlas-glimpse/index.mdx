@@ -14,7 +14,7 @@ description: A live north-up minimap HUD for Antique Atlas 4 in the atlas's ink-
   ]}
   tags={["Fabric", "Quilt", "1.21.1"]}
   facts={[
-    { label: "Requires", value: "Antique Atlas 4 + Surveyor" },
+    { label: "Requires", value: "Antique Atlas 4 · Surveyor · Fabric API" },
     { label: "Minecraft", value: "1.21.1" },
     { label: "Config", value: "config/antique-atlas-glimpse.toml" },
   ]}
@@ -32,17 +32,35 @@ description: A live north-up minimap HUD for Antique Atlas 4 in the atlas's ink-
 
 ## What it does
 
-- **North-up minimap** — the map stays locked with north at the top while the player arrow turns. `rotate = true` turns the map around you instead.
-- **The atlas's own map** — Glimpse draws Antique Atlas 4's explored tiles, waypoints and structure markers. It does not scan the world itself, so unexplored ground stays blank parchment.
-- **Players and markers** — other online players in your dimension show up, and out-of-view markers stick to the edge of the frame.
-- **Cave HUD** — with [Antique Atlas: Caverns](https://modrinth.com/mod/antique-atlas-caverns) installed, the HUD switches to **Caves at Y** while you are under a solid roof underground.
-- **Small details** — a fixed N/E/S/W compass, an `x, y, z` tag under the frame, and hiding while screens are open, with `F3` or with `F1`.
+- **North-up minimap:** the map stays locked with north at the top while the player arrow turns in 22.5 degree steps. Set `rotate = true` to turn the map around you instead.
+- **The atlas's own map:** Glimpse draws Antique Atlas 4's explored surface tiles, waypoints and structure markers. It does not scan the world itself, so unexplored ground stays blank parchment.
+- **Players and markers:** other online players in your dimension show up, and markers outside the visible area stick to the edge of the frame with a fade.
+- **Cave HUD:** with [Antique Atlas: Caverns](https://modrinth.com/mod/antique-atlas-caverns) installed, the HUD switches to **Caves at Y** while you are under a solid roof underground.
+- **Small details:** a N/E/S/W compass, an `x, y, z` tag under the frame, and automatic hiding while screens are open, with `F3` or with `F1`.
+- **Configurable size:** map size, zoom, margin, rotation, compass, coordinates, markers, players and cave switching can be changed in `config/antique-atlas-glimpse.toml` or with the keybinds.
+
+## Requirements and versions
+
+Glimpse needs:
+
+- **Minecraft 1.21.1**, **Java 17 or newer**, **Fabric Loader 0.16.14 or newer** and **Fabric API**.
+- **Antique Atlas 4** 3.1.2 or newer.
+- **Surveyor** 1.1.2 or newer.
+- Optionally **Antique Atlas: Caverns** for the automatic cave layer.
+
+| Minecraft | Fabric | Quilt | NeoForge / Forge |
+| :--- | :---: | :---: | :---: |
+| 1.21.1 | Yes | Yes | via Connector |
+| 1.20.1 | planned | planned | planned |
+
+Glimpse is a client-only Fabric mod. Quilt can load the Fabric jar. On NeoForge and Forge, install [Connector](https://modrinth.com/mod/connector) and [Forgified Fabric API](https://modrinth.com/mod/forgified-fabric-api) with the Fabric jar; that route has not been separately tested. No server install is needed.
 
 ## Quick start
 
 1. Install [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4), [Surveyor](https://modrinth.com/mod/surveyor) and [Fabric API](https://modrinth.com/mod/fabric-api).
 2. Optionally install [Antique Atlas: Caverns](https://modrinth.com/mod/antique-atlas-caverns) for the automatic cave layer.
-3. Drop `antique_atlas_glimpse-0.1.0+1.21.1.jar` into your client's `mods` folder and join a world.
+3. Drop `antique_atlas_glimpse-0.1.1+1.21.1.jar` into your client's `mods` folder and join a world.
+4. The minimap appears in the top-right corner. Use the keybinds or edit `config/antique-atlas-glimpse.toml` to adjust it.
 
 | Key | Action |
 | :--- | :--- |
@@ -50,15 +68,24 @@ description: A live north-up minimap HUD for Antique Atlas 4 in the atlas's ink-
 | `]` | Zoom in |
 | `[` | Zoom out |
 
-All three can be rebound under **Controls → Antique Atlas: Glimpse**.
+All three can be rebound under **Controls -> Antique Atlas: Glimpse**.
 
-## More
+## Explore the guide
 
 <Cards>
   <Card title="Features" href="/minecraft/antique-atlas-glimpse/features" description="Map modes, markers, players, compass and how the HUD behaves." />
   <Card title="Caves at Y with Caverns" href="/minecraft/antique-atlas-glimpse/caves" description="How the automatic cave HUD works and when it switches." />
   <Card title="Configuration" href="/minecraft/antique-atlas-glimpse/configuration" description="Every option in config/antique-atlas-glimpse.toml and the keybinds." />
-  <Card title="All Minecraft mods" href="/minecraft" />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-glimpse/troubleshooting" description="Fix missing HUD, blank maps, cave switching and config issues." />
+  <Card title="Development" href="/minecraft/antique-atlas-glimpse/development" description="Layout, HUD rendering, tests, building and publishing." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
 </Cards>
 
-Glimpse is a Fabric mod and works on Fabric and Quilt. On NeoForge and Forge, use [Connector](https://modrinth.com/mod/connector) and [Forgified Fabric API](https://modrinth.com/mod/forgified-fabric-api) with the Fabric jar; that route has not been separately tested. No server install is needed.
+## Credits and license
+
+Code is licensed under **LGPL-3.0-or-later**. Original textures and visual assets are licensed under **CC BY-NC-SA 4.0**. Match these licenses for add-ons or resource packs that adapt the project.
+
+- [Antique Atlas 4](https://github.com/sisby-folk/antique-atlas) by Hunternif, tyra314, Sisby folk and contributors: the map, tiles, markers and ink-on-parchment art style this add-on builds on.
+- [Surveyor](https://github.com/sisby-folk/surveyor) by Sisby folk and contributors: the terrain and landmark backend.
+
+Glimpse is an unofficial add-on and is not affiliated with the Antique Atlas or Surveyor maintainers.

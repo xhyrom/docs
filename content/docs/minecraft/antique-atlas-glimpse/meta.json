@@ -1,4 +1,10 @@
 {
   "title": "Antique Atlas: Glimpse",
-  "pages": ["features", "caves", "configuration"]
+  "pages": [
+    "features",
+    "caves",
+    "configuration",
+    "troubleshooting",
+    "development"
+  ]
 }
