@@ -2,6 +2,7 @@
 @import "fumadocs-ui/css/neutral.css";
 @import "fumadocs-ui/css/preset.css";
 @import "fumadocs-twoslash/twoslash.css";
+@import "fumadocs-openapi/css/preset.css";
 
 /* Warm neutral + amber palette */
 :root {
@@ -584,6 +585,52 @@ html[data-winter="true"] .winter-banner {
 
 .pixel-figure--wide .pixel-figure__frame {
   background: #0c0a09;
+}
+
+/* ----------------------------------------------------------- mc recipe */
+.mc-recipe {
+  max-width: 480px;
+  margin: 1.5rem 0 2rem;
+}
+
+.mc-recipe__panel {
+  overflow: hidden;
+  border: 1px solid var(--color-fd-border);
+  border-radius: 12px;
+  background: var(--color-fd-muted);
+}
+
+.mc-recipe__canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+}
+
+.mc-recipe__canvas image {
+  image-rendering: pixelated;
+}
+
+.mc-recipe__count {
+  fill: #ffffff;
+  stroke: #3f3f3f;
+  stroke-width: 2px;
+  paint-order: stroke;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.mc-recipe__caption {
+  margin-top: 8px;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--color-fd-muted-foreground);
+}
+
+.mc-recipe__caption strong {
+  font-weight: 600;
+  color: var(--color-fd-foreground);
 }
 
 /* ------------------------------------------------------------ not found */

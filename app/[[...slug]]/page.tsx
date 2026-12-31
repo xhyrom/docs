@@ -1,3 +1,4 @@
+import type { TOCItemType } from "fumadocs-core/toc";
 import {
   DocsBody,
   DocsDescription,
@@ -7,6 +8,8 @@ import {
 import { createRelativeLink } from "fumadocs-ui/mdx";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import type { ReactNode } from "react";
+import { OpenAPIPage } from "@/components/api-page";
 import { PixelFooter } from "@/components/pixel-footer";
 import { getPageImage, source } from "@/lib/source";
 import { getMDXComponents } from "@/mdx-components";
@@ -16,7 +19,24 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
   const page = source.getPage(params.slug ?? []);
   if (!page) notFound();
 
-  const { body: MDX, toc } = await page.data.load();
+  let toc: TOCItemType[];
+  let body: ReactNode;
+
+  if ("getOpenAPIPageProps" in page.data) {
+    toc = page.data.toc;
+    body = <OpenAPIPage {...page.data.getOpenAPIPageProps()} />;
+  } else {
+    const loaded = await page.data.load();
+    toc = loaded.toc;
+    body = (
+      <loaded.body
+        components={getMDXComponents({
+          // this allows you to link to other pages with relative file paths
+          a: createRelativeLink(source, page),
+        })}
+      />
+    );
+  }
 
   return (
     <DocsPage
@@ -27,14 +47,7 @@ export default async function Page(props: PageProps<"/[[...slug]]">) {
     >
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
-      <DocsBody>
-        <MDX
-          components={getMDXComponents({
-            // this allows you to link to other pages with relative file paths
-            a: createRelativeLink(source, page),
-          })}
-        />
-      </DocsBody>
+      <DocsBody>{body}</DocsBody>
     </DocsPage>
   );
 }

@@ -9,7 +9,7 @@ Most e4mc Retro problems fall into one of a few categories: the tunnel could not
 
 ### cloudflared download fails
 
-e4mc Retro checks your `PATH` for cloudflared first. If none is found, it downloads a pinned cloudflared build and verifies its SHA-256 checksum. A blocked download, a missing `tar` on macOS, a proxy or an unexpected checksum all cause initialization to fail.
+e4mc Retro checks your `PATH` for [cloudflared](https://github.com/cloudflare/cloudflared/releases) first. If none is found, it downloads a pinned cloudflared build and verifies its SHA-256 checksum. A blocked download, a missing `tar` on macOS, a proxy or an unexpected checksum all cause initialization to fail.
 
 When that happens e4mc Retro logs:
 
@@ -34,11 +34,11 @@ A `cloudflared://` address only works for players who also have e4mc Retro insta
 
 ## TLS and certificate errors
 
-Older Java 8 runtimes, especially on older macOS installs, can fail to validate the relay certificate. The recommended fix is to install the **Azul Zulu 8 JDK**, which includes an up-to-date certificate store.
+Older Java 8 runtimes, especially on older macOS installs, can fail to validate the relay certificate. The recommended fix is to install the [**Azul Zulu 8 JDK**](https://www.azul.com/downloads/?version=java-8-lts&package=jdk), which includes an up-to-date certificate store.
 
 For the broker request, e4mc Retro first uses the system trust store. If that fails, it retries with a bundled certificate for `broker.e4mc.xhyrom.dev`. If you still see SSL errors:
 
-1. Install Azul Zulu 8 and point your launcher at it.
+1. Install [Azul Zulu 8](https://www.azul.com/downloads/?version=java-8-lts&package=jdk) and point your launcher at it.
 2. Or import the relay certificate into your Java trust store manually. The e4mc Retro issue tracker has step-by-step instructions in [issue #2](https://github.com/xhyrom/e4mc-retro/issues/2#issuecomment-3102506009).
 3. Use `useInsecureTLS = true` only as a last resort. It disables certificate validation for relay and broker connections and logs a warning when used.
 
@@ -50,7 +50,7 @@ If the game crashes on startup with:
 org.spongepowered.asm.service.ServiceInitialisationException: ModLauncher is not available
 ```
 
-another mod is loading a conflicting Mixin version. Install the [Mixin 0.7-0.8 Compatibility](https://modrinth.com/mod/mixincompat) mod. The e4mc Retro README calls out JustEnoughIDs and SevPatches as common causes of this conflict.
+another mod is loading a conflicting Mixin version. Install the [Mixin 0.7-0.8 Compatibility](https://modrinth.com/mod/mixincompat) mod. The e4mc Retro README calls out [JustEnoughIDs](https://modrinth.com/mod/justenoughids) and [SevPatches](https://modrinth.com/mod/sevpatches) as common causes of this conflict.
 
 ## Host cannot join or commands are missing
 
@@ -60,7 +60,7 @@ another mod is loading a conflicting Mixin version. Install the [Mixin 0.7-0.8 C
 
 ## Wrong Java version on old versions
 
-- Minecraft **1.4.7 (Forge)** and **1.6.x** must run on **Java 8**. Newer Java versions can crash the old game before e4mc Retro loads.
+- Minecraft **1.4.7 (Forge)** and **1.6.x** must run on **Java 8**. Newer Java versions can crash the old game before e4mc Retro loads. If you need a Java 8 runtime, use [Azul Zulu 8](https://www.azul.com/downloads/?version=java-8-lts&package=jdk) or another Java 8 distribution.
 - On 1.4.7, the jar must be in the `coremods` folder. A jar in `mods` is ignored by Forge 1.4.7.
 
 ## Reloading after a config change

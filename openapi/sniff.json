@@ -1,0 +1,744 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "API Reference",
+    "description": "Sniff is a self-hosted Cloudflare Worker API for Google Play Store app details and download links across stable, beta and alpha channels. Every endpoint returns JSON in a `{ success, data, error }` envelope. On error, `success` is `false`, `data` is `null` and `error` describes the failure.",
+    "version": "1.0.0",
+    "contact": {
+      "name": "Sniff on GitHub",
+      "url": "https://github.com/xhyrom/sniff"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://your-worker.workers.dev",
+      "description": "Your deployed Sniff Worker URL"
+    }
+  ],
+  "tags": [
+    {
+      "name": "App Details",
+      "description": "Retrieve Google Play Store app details and store listing data."
+    },
+    {
+      "name": "Downloads",
+      "description": "Retrieve download URLs for APKs, split APKs and additional files."
+    }
+  ],
+  "paths": {
+    "/v1/details/{package_name}": {
+      "get": {
+        "operationId": "getDetailsMulti",
+        "summary": "Get app details for all configured channels",
+        "description": "Returns details for the stable channel plus beta and alpha for packages enabled for those channels.\n\nStable is always fetched first. If stable returns no details or the Play login fails, the endpoint responds with HTTP 500 and `success: false`, including when the package does not exist. Beta and alpha are attempted only when the package is in the Worker's beta and alpha allowlists (`BETA_PACKAGES` and `ALPHA_PACKAGES` in `src/google_play_client.rs`; currently both contain `com.discord`). Errors on beta or alpha are logged and skipped, so the response can still succeed with only the channels that returned data.\n\nThe `X-Available-Channels` response header is built from the keys actually present in `data`.",
+        "tags": ["App Details"],
+        "parameters": [
+          {
+            "name": "package_name",
+            "in": "path",
+            "required": true,
+            "description": "Android package identifier, for example `com.discord`.",
+            "schema": {
+              "type": "string",
+              "example": "com.discord"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details for every channel that returned data.",
+            "headers": {
+              "X-Available-Channels": {
+                "description": "Comma-separated list of channels included in `data`, for example `stable,beta`.",
+                "schema": {
+                  "type": "string",
+                  "example": "stable,beta"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MultiChannelDetailsResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "stable": {
+                      "item": {
+                        "id": "com.discord",
+                        "title": "Discord - Talk, Play, Hang Out",
+                        "creator": "Discord Inc."
+                      }
+                    },
+                    "beta": {
+                      "item": {
+                        "id": "com.discord",
+                        "title": "Discord - Talk, Play, Hang Out",
+                        "creator": "Discord Inc."
+                      }
+                    }
+                  },
+                  "error": null
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Stable lookup failed, the package was not found, or an upstream Play API error occurred. Error responses use the same envelope with HTTP 500.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "error": "App 'com.example.missing' not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/details/{package_name}/{channel}": {
+      "get": {
+        "operationId": "getDetailsSingle",
+        "summary": "Get app details for one channel",
+        "description": "Returns details for a single release channel. The channel path is case-insensitive and accepts `stable`, `beta` or `alpha`.\n\nStable is allowed for every package. Beta and alpha are only allowed for packages in the Worker's allowlists; requesting an allowlisted-for-other-packages channel returns HTTP 500 with an error such as `Channel 'beta' is not available for package 'com.example'`.",
+        "tags": ["App Details"],
+        "parameters": [
+          {
+            "name": "package_name",
+            "in": "path",
+            "required": true,
+            "description": "Android package identifier, for example `com.discord`.",
+            "schema": {
+              "type": "string",
+              "example": "com.discord"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "description": "Release channel. Accepted values are `stable`, `beta` and `alpha` in any letter case. Any other value returns HTTP 400.",
+            "schema": {
+              "type": "string",
+              "enum": ["stable", "beta", "alpha"],
+              "example": "stable"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Details for the selected channel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DetailsResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "item": {
+                      "id": "com.discord",
+                      "title": "Discord - Talk, Play, Hang Out",
+                      "creator": "Discord Inc."
+                    },
+                    "footer_html": "All prices include VAT.",
+                    "enable_reviews": true
+                  },
+                  "error": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The channel path is not `stable`, `beta` or `alpha`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "error": "Invalid Channel: canary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "The channel lookup returned no details for the package.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "error": "App 'com.example.missing' not found"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "The channel is not available for the package in the allowlist, or Play login/API failed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "error": "Channel 'beta' is not available for package 'com.example'"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/download/{package_name}/{channel}/{version_code}": {
+      "get": {
+        "operationId": "getDownloadInfo",
+        "summary": "Get download information for a version",
+        "description": "Returns download URLs for a specific version code of an app from a particular channel.\n\nThe current handler returns HTTP 500 for missing packages and versions because upstream Play lookup errors are returned as strings. Treat any non-200 status as an error and read `error` for the message.",
+        "tags": ["Downloads"],
+        "parameters": [
+          {
+            "name": "package_name",
+            "in": "path",
+            "required": true,
+            "description": "Android package identifier, for example `com.discord`.",
+            "schema": {
+              "type": "string",
+              "example": "com.discord"
+            }
+          },
+          {
+            "name": "channel",
+            "in": "path",
+            "required": true,
+            "description": "Release channel. Accepted values are `stable`, `beta` and `alpha` in any letter case.",
+            "schema": {
+              "type": "string",
+              "enum": ["stable", "beta", "alpha"],
+              "example": "stable"
+            }
+          },
+          {
+            "name": "version_code",
+            "in": "path",
+            "required": true,
+            "description": "Android version code as an integer, from `app_details.version_code`. Non-numeric values are parsed as `0` and fail the Play lookup.",
+            "schema": {
+              "type": "integer",
+              "format": "int64",
+              "example": 289020
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Download information for the requested version.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DownloadResponse"
+                },
+                "example": {
+                  "success": true,
+                  "data": {
+                    "main_apk_url": "https://play.googleapis.com/download/by-token/download?token=...",
+                    "splits": [
+                      {
+                        "name": "config.arm64_v8a",
+                        "download_url": "https://play.googleapis.com/download/by-token/download?token=..."
+                      },
+                      {
+                        "name": "config.xxhdpi",
+                        "download_url": "https://play.googleapis.com/download/by-token/download?token=..."
+                      }
+                    ],
+                    "additional_files": [
+                      {
+                        "filename": "main.1234.com.example.obb",
+                        "download_url": "https://play.googleapis.com/download/by-token/download?token=..."
+                      }
+                    ],
+                    "dex_metadata_url": "https://play.googleapis.com/download/by-token/download?token=..."
+                  },
+                  "error": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The channel path is not `stable`, `beta` or `alpha`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "error": "Invalid Channel: canary"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Package or version not found, channel unavailable, or an upstream Play API failure.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                },
+                "example": {
+                  "success": false,
+                  "data": null,
+                  "error": "App 'com.example.missing' not found"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorEnvelope": {
+        "type": "object",
+        "description": "Error response envelope used by every endpoint.",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": false
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "example": null
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "example": "Invalid Channel: canary"
+          }
+        }
+      },
+      "MultiChannelDetailsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SerializableDetailsResponse"
+            }
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "DetailsResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SerializableDetailsResponse"
+              }
+            ],
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "DownloadResponse": {
+        "type": "object",
+        "properties": {
+          "success": {
+            "type": "boolean",
+            "example": true
+          },
+          "data": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DownloadInfo"
+              }
+            ],
+            "nullable": true
+          },
+          "error": {
+            "type": "string",
+            "nullable": true,
+            "example": null
+          }
+        }
+      },
+      "SerializableDetailsResponse": {
+        "type": "object",
+        "description": "Cleaned-up details response from the Google Play API. Missing optional fields are omitted.",
+        "properties": {
+          "item": {
+            "$ref": "#/components/schemas/Item"
+          },
+          "footer_html": {
+            "type": "string",
+            "nullable": true
+          },
+          "discovery_badge": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiscoveryBadge"
+            }
+          },
+          "enable_reviews": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "features": {
+            "type": "object",
+            "nullable": true,
+            "description": "Feature metadata returned by the Play API."
+          }
+        }
+      },
+      "Item": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "com.discord"
+          },
+          "sub_id": {
+            "type": "string",
+            "example": "com.discord"
+          },
+          "type": {
+            "type": "integer",
+            "example": 1
+          },
+          "category_id": {
+            "type": "integer",
+            "example": 3
+          },
+          "title": {
+            "type": "string",
+            "example": "Discord - Talk, Play, Hang Out"
+          },
+          "creator": {
+            "type": "string",
+            "example": "Discord Inc."
+          },
+          "description_html": {
+            "type": "string"
+          },
+          "offer": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Offer"
+            }
+          },
+          "details": {
+            "$ref": "#/components/schemas/DocumentDetails"
+          },
+          "subtitle": {
+            "type": "string",
+            "nullable": true
+          },
+          "app_info": {
+            "$ref": "#/components/schemas/AppInfo"
+          },
+          "mature": {
+            "type": "boolean",
+            "example": false
+          },
+          "promotional_description": {
+            "type": "string",
+            "example": "Group Chat That's Fun & Games"
+          },
+          "available_for_preregistration": {
+            "type": "boolean",
+            "example": false
+          },
+          "force_shareability": {
+            "type": "boolean",
+            "example": false
+          }
+        }
+      },
+      "DocumentDetails": {
+        "type": "object",
+        "properties": {
+          "app_details": {
+            "$ref": "#/components/schemas/AppDetails"
+          }
+        }
+      },
+      "AppDetails": {
+        "type": "object",
+        "properties": {
+          "developer_name": {
+            "type": "string",
+            "example": "Discord Inc."
+          },
+          "major_version_number": {
+            "type": "integer",
+            "nullable": true
+          },
+          "version_code": {
+            "type": "integer",
+            "example": 289020
+          },
+          "version_string": {
+            "type": "string",
+            "example": "289.20 - Stable"
+          },
+          "title": {
+            "type": "string",
+            "nullable": true
+          },
+          "info_download_size": {
+            "type": "integer",
+            "format": "int64",
+            "example": 180070862
+          },
+          "developer_email": {
+            "type": "string",
+            "example": "support@discord.com"
+          },
+          "developer_website": {
+            "type": "string",
+            "example": "https://dis.gd/contact"
+          },
+          "info_download": {
+            "type": "string",
+            "example": "500,000,000+ downloads"
+          },
+          "package_name": {
+            "type": "string",
+            "example": "com.discord"
+          },
+          "recent_changes_html": {
+            "type": "string"
+          },
+          "info_updated_on": {
+            "type": "string",
+            "example": "Jul 21, 2025"
+          },
+          "app_type": {
+            "type": "integer",
+            "nullable": true
+          },
+          "target_sdk_version": {
+            "type": "integer",
+            "example": 35
+          }
+        }
+      },
+      "Offer": {
+        "type": "object",
+        "properties": {
+          "micros": {
+            "type": "integer",
+            "format": "int64",
+            "example": 0
+          },
+          "currency_code": {
+            "type": "string",
+            "example": "EUR"
+          },
+          "formatted_amount": {
+            "type": "string",
+            "example": ""
+          },
+          "converted_price": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "checkout_flow_required": {
+            "type": "boolean",
+            "example": false
+          },
+          "full_price_micros": {
+            "type": "integer",
+            "format": "int64",
+            "nullable": true
+          },
+          "formatted_full_amount": {
+            "type": "string",
+            "nullable": true
+          },
+          "offer_type": {
+            "type": "integer",
+            "example": 1
+          },
+          "sale": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "instant_purchase_enabled": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "offer_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "formatted_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "formatted_description": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "AppInfo": {
+        "type": "object",
+        "properties": {
+          "section": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AppInfoSection"
+            }
+          }
+        }
+      },
+      "AppInfoSection": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "example": "In-app purchases"
+          },
+          "container": {
+            "$ref": "#/components/schemas/AppInfoContainer"
+          }
+        }
+      },
+      "AppInfoContainer": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "example": "€1.99 - €274.99 if billed through Play"
+          },
+          "image": {
+            "type": "object",
+            "nullable": true
+          }
+        }
+      },
+      "DiscoveryBadge": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string",
+            "nullable": true
+          },
+          "background_color": {
+            "type": "integer",
+            "nullable": true
+          },
+          "content_description": {
+            "type": "string",
+            "nullable": true
+          },
+          "download_count": {
+            "type": "string",
+            "nullable": true
+          },
+          "download_units": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DownloadInfo": {
+        "type": "object",
+        "properties": {
+          "main_apk_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://play.googleapis.com/download/by-token/download?token=AOTCm0Q..."
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SplitFile"
+            }
+          },
+          "additional_files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AdditionalFile"
+            }
+          },
+          "dex_metadata_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://play.googleapis.com/download/by-token/download?token=AOTCm0Q..."
+          }
+        }
+      },
+      "SplitFile": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "nullable": true,
+            "example": "config.arm64_v8a"
+          },
+          "download_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://play.googleapis.com/download/by-token/download?token=AOTCm0R..."
+          }
+        }
+      },
+      "AdditionalFile": {
+        "type": "object",
+        "properties": {
+          "filename": {
+            "type": "string",
+            "nullable": true,
+            "example": "main.1234.com.example.obb"
+          },
+          "download_url": {
+            "type": "string",
+            "nullable": true,
+            "example": "https://play.googleapis.com/download/by-token/download?token=AOTCm0T..."
+          }
+        }
+      }
+    }
+  }
+}
