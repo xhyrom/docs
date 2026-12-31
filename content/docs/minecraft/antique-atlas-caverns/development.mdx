@@ -1,0 +1,90 @@
+---
+title: Development
+description: Project layout, tests, building Caverns from source and publishing
+---
+
+Antique Atlas: Caverns is a Fabric client mod targeting Minecraft 1.21.1 with Java 17. The default branch in the repository is `develop`.
+
+## Project layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `src/main/java/dev/xhyrom/caverns/CavernsConfig.java` | Kaleido TOML config: dimensions, chunk tick limit, player Y range |
+| `CavernsClient.java` | Client initializer, key binding, scanner tick, atlas tick and join/disconnect reset |
+| `CavernsAtlas.java` | Mode cycle, snapshot cache, pre-baking, view radius and dimension handling |
+| `CaveProfileScanner.java` | Chunk-load scan queue and per-tick scan budgets |
+| `CaveSliceStore.java` | Static facade over the region store and background IO |
+| `CaveMapRenderer.java` | Dynamic region textures, ink drawing, material patterns, fade and crossfade |
+| `CaveOverlay.java` | Cave bookmark, cycle handling, badge rendering |
+| `CavernsHud.java` | Public HUD bridge used by Antique Atlas: Glimpse, including the roof test |
+| `CavernsKeybindings.java` | `C` key binding for cycling cave layers |
+| `core/` | Pure logic: modes, layers, scan policy, tick policy, codec, region store, work queue, dirty rect |
+| `mixin/` | `AtlasScreen` key handling and `WorldAtlasData` tile/loading hooks |
+| `src/test/java/` | JUnit 5 tests for pure logic and atlas data |
+
+## How the pieces fit
+
+- `CavernsAtlas.toggle` advances `AtlasModeCycle` through Surface, Caves at Y, All caves, Shallow and Deep. `CaveOverlay` draws the bookmark and listens for clicks; `AtlasScreenMixin` handles the configurable `C` key.
+- `CaveProfileScanner` registers a `ClientChunkEvents.CHUNK_LOAD` callback and queues scans. Each client tick it consumes up to 2 (atlas closed) or 4 (atlas open) chunks, scanning columns down to the surface heightmap and storing spans. Profiles are written through `CaveSliceStore` to gzipped region files on a background thread.
+- `CavernsAtlas.tick` decides what to bake based on the current screen and HUD demand. `CaveTickPolicy.shouldMaintainPlayerY` gates Caves at Y work to the atlas open on that layer or an active Glimpse HUD view.
+- `CaveMapRenderer` bakes explored chunks into 512x512 region textures per dimension, layer and Y bucket. It uploads only dirty sub-rectangles and crossfades between Y snapshots over 350 ms.
+- `CavernsHud` exposes `isActive`, `render`, `renderInBounds` and `badge` to Glimpse through reflection, so Glimpse builds and runs without Caverns installed.
+
+## Building from source
+
+Requirements: JDK 17. The project uses Fabric Loom 1.13.6 and Gradle wrapper.
+
+```sh
+git clone https://github.com/xhyrom/antique-atlas-caverns
+cd antique-atlas-caverns
+./gradlew build
+```
+
+The remapped mod jar is written to `build/libs/` as `antique_atlas_caverns-<version>+1.21.1.jar`. Version information comes from `gradle.properties` (`mod_version`).
+
+Development dependencies are declared in `build.gradle.kts`:
+
+- Minecraft 1.21.1 with Yarn mappings `1.21.1+build.3`
+- Fabric Loader `0.16.14` and Fabric API `0.115.6+1.21.1`
+- Antique Atlas `3.1.2+1.21`
+- Surveyor `1.1.2+1.21`
+- Kaleido Config `0.3.3+1.3.2`
+
+The `fabric.mod.json` requires Fabric Loader 0.16.14 or newer, Minecraft `~1.21.1`, Java 17 or newer, Fabric API, Antique Atlas 3.1.2 or newer and Surveyor 1.1.2 or newer. Its environment is `client`.
+
+## Tests
+
+```sh
+./gradlew test
+```
+
+The JUnit 5 test suite covers:
+
+- `AtlasModeCycleTest` for mode order and wrapping;
+- `CaveSliceCodecTest` and `CaveRegionStoreTest` for profile encoding and region cache behavior;
+- `CaveScanPolicyTest` for surface heightmap limits and cache skip decisions;
+- `CaveTickPolicyTest` for gating Caves at Y pre-baking;
+- `CaveWorkQueueTest`, `DirtyRectTest`, `RefreshGateTest`, `CurrentBindingTest`;
+- `CaveAtlasDataTest` for explored chunk tracking and layer loading.
+
+Tests are pure Java and do not require launching Minecraft.
+
+## Publishing
+
+The build applies `me.modmuss50.mod-publish-plugin` and publishes the remapped jar to:
+
+- Modrinth (`AWP04rBQ`), with Fabric and Quilt loaders and required dependencies Antique Atlas 4, Surveyor and Fabric API,
+- CurseForge (`1910448`), client-required and server-optional,
+- GitHub releases on the `develop` branch (`v<mod_version>` tag).
+
+Publishing expects `MODRINTH_TOKEN`, `CURSEFORGE_TOKEN` and `GITHUB_TOKEN` environment variables or Gradle properties. The changelog block for the release is read from `CHANGELOG.md`.
+
+## License and credits
+
+Code is licensed under LGPL-3.0-or-later; original textures and visual assets are CC BY-NC-SA 4.0. Credits for Antique Atlas 4, Surveyor and Hoofprint are in the README. Caverns is an unofficial add-on and is not affiliated with the Antique Atlas or Surveyor maintainers.
+
+<Cards>
+  <Card title="Overview" href="/minecraft/antique-atlas-caverns" description="What Caverns is and how to install it." />
+  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="How scanning and pre-baking work at runtime." />
+  <Card title="Source code" href="https://github.com/xhyrom/antique-atlas-caverns" description="Branches, issues and pull requests on GitHub." />
+</Cards>

@@ -1,0 +1,63 @@
+---
+title: Troubleshooting
+description: Fix blank cave maps, hidden bookmarks, lag and Glimpse HUD issues
+---
+
+## The cave bookmark is missing or does nothing
+
+- **Wrong dimension:** cave layers are only available in dimensions listed in `dimensions`. The Overworld is enabled by default; the Nether and End are not. Add their ids to the [config](/minecraft/antique-atlas-caverns/configuration) and restart.
+- **Mod did not load:** make sure Minecraft is 1.21.1, Fabric Loader 0.16.14 or newer, Java 17 or newer, Fabric API, Antique Atlas 4 3.1.2 or newer and Surveyor 1.1.2 or newer are installed. Check the log for `[Antique Atlas: Caverns] Initialized cave view.` or dependency errors.
+- **On NeoForge or Forge:** Caverns is a Fabric mod. Install Connector and Forgified Fabric API with the Fabric jar, matching how you run Antique Atlas 4. That route has not been separately tested.
+- **Bookmark clipped away:** in unsupported dimensions the bookmark is intentionally clipped. Switch to an enabled dimension or add the dimension to the config.
+
+## Caves at Y is mostly blank parchment
+
+That is expected above ground. Caves at Y shows caves whose standable feet level is within `playerYRange` (default 8) blocks of your feet Y. On the surface there is no cave at your level, so only sparse rock flecks appear. Dig or fly down into a cave and the layout appears. Increase `playerYRange` if you want a wider vertical window.
+
+## Explored surface areas stay blank in cave modes
+
+- Caves at Y and All caves only show chunks the client has loaded and scanned while Caverns was active. Chunks explored in an earlier session without Caverns, or never loaded on this client, stay blank until visited again.
+- The cave map footprint matches the Antique Atlas surface map: only chunks you have explored on the surface are drawn.
+- Shallow and Deep use Surveyor's summary bands, so they may show data for chunks whose detailed cave profiles have not been scanned yet.
+- Edits such as dug shafts are picked up when their chunk reloads and is scanned. Opening the atlas near an already-cached chunk skips its profile, so it may show the older scan until the chunk reloads.
+
+## The cave map is slow to fill in or the game stutters
+
+- Lower `caveChunkTickLimit` in `config/antique-atlas-caverns.toml`. The default in 0.1.1 is `16`; larger values bake more chunks per tick while the atlas is open.
+- Huge explored maps can hit the cache caps: up to 5 ready Caves at Y snapshots and 24 Player-Y region textures are kept in memory. Surfaces and buckets are re-baked as needed.
+- Background scanning is limited to 2 chunks per tick with the atlas closed and 4 with an atlas screen open. Pre-baking only runs while Caves at Y is actually shown in the book or on the Glimpse HUD.
+- Use the Shallow or Deep overview for a quick look at large areas instead of Caves at Y.
+
+## Switching between Y levels looks jumpy or granular
+
+Caves at Y uses 4-block Y buckets. The map can be up to 2 blocks away from your exact feet Y, while the badge still shows your real Y. When you cross into another bucket, the old map crossfades to the new one over about 0.35 seconds. If the new bucket is still baking, the previous complete bucket stays visible instead of flashing blank.
+
+## All caves merges vertically stacked caves
+
+All caves is a 2D projection. Each column shows its tallest scanned cave span, so stacked cave systems in the same column merge into one footprint. Use Caves at Y to inspect individual levels.
+
+## Wrong tab or Y level when viewing another dimension
+
+In Caves at Y, the slice for another dimension is centred on your current feet Y, not on a Y saved for that dimension. That is intentional. Switch dimensions with the atlas tabs while standing at the Y you want to inspect, or use All caves for that dimension.
+
+## Glimpse cave HUD does not switch underground
+
+The HUD only switches from the surface map when all of these are true:
+
+- Antique Atlas: Glimpse is installed.
+- Antique Atlas: Caverns is installed and the current dimension is enabled in Caverns' config.
+- `autoCaves` is `true` in `config/antique-atlas-glimpse.toml`.
+- A Caves at Y snapshot is ready for your feet Y.
+- All 9 columns in a 3x3 footprint have a solid, non-leaf block above your eye and at least 3 blocks above your feet.
+
+Open ravines, surface caves without a roof, tree canopies and underwater areas fail the roof test and stay on the surface map. A player-built roof counts as underground; set `autoCaves = false` in Glimpse's config to keep the surface map there.
+
+## Config edits do nothing
+
+Caverns reads `config/antique-atlas-caverns.toml` at startup. Close Minecraft completely, edit the file and launch again. Check that the file is in the instance's `config` folder, not another instance's folder.
+
+<Cards>
+  <Card title="Configuration" href="/minecraft/antique-atlas-caverns/configuration" description="Dimensions, chunk budget and Y range." />
+  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="Scanning, storage and pre-baking details." />
+  <Card title="Report an issue" href="https://github.com/xhyrom/antique-atlas-caverns/issues" description="Share logs and steps on GitHub." />
+</Cards>
