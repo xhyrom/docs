@@ -3,11 +3,16 @@ title: Cave data & limits
 description: Client-side cave scanning, storage, background pre-baking and current limitations
 ---
 
-Caverns is a client-side add-on. It does not add blocks, items or packets, and it does not need a server plugin — it reads the chunks your client already loads and draws cave layers from that data.
+Caverns is a client-side add-on. It does not add blocks, items or packets, and it does not need a server plugin. It reads the chunks your client already loads and draws cave layers from that data.
 
 ## Scanning and storage
 
-Loaded chunks are scanned on the client into compact vertical cave profiles: open floor and ceiling spans with their floor block, biome and fluid type. Scanning is queued with a small per-tick budget, so exploring does not stall the game.
+Loaded chunks are scanned on the client into compact vertical cave profiles: open floor and ceiling spans with their floor block, biome and fluid type. Scanning is queued with a small per-tick budget, so exploring does not stall the game:
+
+- 2 chunks per client tick while no atlas screen is open.
+- 4 chunks per client tick while an Antique Atlas screen is open.
+
+The scanner stops at each column's world-surface heightmap, ignoring open sky and any ceiling within 2 blocks of the surface. This keeps tree canopies, surface ice, open ravines and surface dips from masquerading as caves. Only open spans at least 2 blocks high with a solid floor and a qualifying ceiling are stored.
 
 Profiles are saved as gzipped region files on your game directory:
 
@@ -15,30 +20,56 @@ Profiles are saved as gzipped region files on your game directory:
 <gameDir>/data/antique-atlas-caverns/<worldKey>/<dimension>/r.x.z.bin
 ```
 
-That means the exact-Y view survives relogging, and it works on normal servers for chunks the client has loaded. Only chunks you have explored on the Antique Atlas surface map are drawn, so the cave map has the same footprint as your book.
+- `<worldKey>` is a short hash derived from the singleplayer save path or the multiplayer server address, so singleplayer saves and servers keep separate data.
+- `<dimension>` is the sanitized dimension id, for example `minecraft_overworld`.
+- File reads, gzip writes and cache maintenance run on a single background IO thread, so the render thread does not block on disk IO.
+- The exact-Y view survives relogging and works on normal servers for chunks the client has loaded.
+
+Only chunks you have explored on the Antique Atlas surface map are drawn, so the cave map has the same footprint as your book. Profiles are collected from chunks as they load. When you join a world or open the atlas on Caves at Y, a 5x5 chunk area around you is queued for scanning, but profiles already cached in the region store are skipped. Freshly dug shafts are picked up when their chunk reloads on the client.
 
 ## Background pre-baking
 
+Caves at Y snapshots are only maintained while something actually displays that slice:
+
+- the Antique Atlas book is open on **Caves at Y**, or
+- the underground **Antique Atlas: Glimpse** HUD has requested the cave layer.
+
+Neither case active means no Caves at Y pre-baking. This was tightened in 0.1.1 so an idle game does not keep baking slices for an atlas that is not showing them.
+
+How the snapshots are built:
+
 - **4-block Y buckets:** the snapshot centre is `floorDiv(feetY, 4) * 4 + 2`, so the map is within 2 blocks of your exact feet Y while the badge shows your real Y.
-- **Neighbour prefetch:** while you are in a supported dimension (atlas open or closed), the current bucket is kept ready and the four neighbouring buckets (±4 and ±8 blocks) are lightly pre-baked.
-- **Budgets:** the current bucket uses 16 chunks per tick while the atlas is closed, and neighbouring buckets use 4 chunks per tick each. While the atlas is open on **Caves at Y**, the current bucket speeds up to `caveChunkTickLimit`.
-- **Cache:** up to 5 ready buckets are kept in memory for the session, capped at 24 Player-Y region textures, so very large explored maps keep fewer.
+- **Visible atlas view:** while the book is open on Caves at Y, the current bucket bakes with up to `caveChunkTickLimit` chunks per tick (default 16) within the visible atlas view area. The view radius scales with zoom and is capped at 48 chunks.
+- **Neighbour prefetch:** while the book is open on Caves at Y and the current bucket is ready, four neighbouring buckets (4 and 8 blocks away) are lightly pre-baked with 4 chunks per tick each, limited to a 4 chunk radius around the view.
+- **HUD view:** while the Glimpse HUD is showing the cave layer, the current bucket bakes with a fixed budget of 16 chunks per tick within the HUD radius. Neighbour prefetch is not performed for the HUD alone.
+- **Cache:** up to 5 ready snapshots are kept in memory for the session, capped at 24 Player-Y region textures, so very large explored maps keep fewer. Textures upload only dirty sub-rectangles instead of full 512x512 regions.
 - **Instant switches and crossfades:** switching to a ready bucket is instant. If a bucket is still baking, the previous complete bucket stays on screen rather than blanking. When the displayed bucket changes, the old map fades out while the new one fades in over about 0.35 seconds.
-- **Other layers:** Shallow, Deep and All caves bake only while an `AtlasScreen` is open.
+- **Other layers:** Shallow, Deep and All caves bake only while an `AtlasScreen` is open on that layer, with the `caveChunkTickLimit` budget.
 
 ## Scanner rules
 
-The scanner ignores open-sky runs and runs whose ceiling is within 2 blocks of the column's world-surface heightmap. That keeps tree canopies, surface ice and open ravines from masquerading as caves.
+The scanner skips open-sky runs and runs whose ceiling is within 2 blocks of the column's world-surface heightmap. In **Caves at Y**, each column shows the nearest cave floor whose standable feet level is within `playerYRange` blocks of your feet Y. Full ink is used near your level and farther levels fade down to about 55% opacity; 1-block gaps and open sky are ignored.
 
-In **Caves at Y**, each column shows the nearest cave floor whose standable feet level is within `playerYRange` blocks of your feet Y. Full ink is used near your level and farther levels fade to about 55% opacity; 1-block gaps and open sky are ignored.
-
-Opening the atlas rescans the 3×3 chunks around you, so freshly dug shafts near you appear. Edits far from you are picked up when that chunk is reloaded or you open the atlas near them.
+Because cached profiles are reused, opening the atlas near an already-scanned chunk does not rescan it. A chunk reload or joining the world again queues profiles that are missing; existing profiles stay until the chunk is reloaded and scanned.
 
 ## Current limitations
 
-- **Caves at Y** and **All caves** only have data for chunks the client has loaded and scanned at least once. Chunks explored in an earlier session without Caverns installed, or never loaded on this client, stay blank parchment in those modes until visited. Shallow and Deep bands can still show Surveyor's summary data for them.
+- **Caves at Y** and **All caves** only have data for chunks the client has loaded and scanned while Caverns was active. Chunks explored in an earlier session without Caverns installed, or never loaded on this client, stay blank parchment in those modes until visited. Shallow and Deep bands can still show Surveyor's summary data for them.
 - **All caves** is a 2D projection: each column shows the material and depth pattern of its tallest scanned cave span, so vertically stacked caves merge into one footprint.
-- **Shallow and Deep** come from Surveyor's existing summary bands: Y 1–61 and Y -63–0. Higher caves below the surface are not stored as a separate band. In the shallow band, surface ocean and lake water is drawn as rock; deep cave water gets the wave pattern.
-- **Surface overlays:** surface structure overlay tiles and markers are hidden in cave modes; waypoints and player pins stay visible.
-- **Dimensions:** the Nether and End are not enabled by default — add them to `dimensions` in the [config](/minecraft/antique-atlas-caverns/configuration).
-- **Loaders:** Fabric only. Use Connector and FFAPI on NeoForge and Forge; no native Forge or NeoForge jar is published.
+- **Shallow and Deep** come from Surveyor's existing summary bands: Y 1 to 61 and Y -63 to 0. Higher caves below the surface are not stored as a separate band. In the shallow band, surface ocean and lake water is drawn as rock; deep cave water gets the wave pattern.
+- **Cave tiles replace surface terrain tiles** only while Antique Atlas or a held atlas is rendering a cave layer. Waypoints and player pins stay visible, and other atlas data readers still see the surface tiles.
+- **Dimensions:** the Nether and End are not enabled by default; add them to `dimensions` in the [config](/minecraft/antique-atlas-caverns/configuration).
+- **Loaders:** Fabric only. Use Connector and FFAPI on NeoForge and Forge; that combination has not been separately tested.
+- **Singleplayer and server worlds** share the same storage layout but use different `<worldKey>` names, so the same area on a server is stored separately from a local save.
+
+<DocNote title="Version 0.1.1 changes">
+  0.1.1 moved cache IO to a background thread, scoped pre-baking to the visible atlas or HUD,
+  switched texture uploads to dirty sub-rectangles, reduced scan work by stopping at the surface,
+  and lowered the default `caveChunkTickLimit` from 64 to 16.
+</DocNote>
+
+<Cards>
+  <Card title="Configuration" href="/minecraft/antique-atlas-caverns/configuration" description="Tune dimensions, range and chunk budget." />
+  <Card title="Glimpse HUD" href="/minecraft/antique-atlas-caverns/glimpse" description="Automatic cave HUD while underground." />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-caverns/troubleshooting" description="Fix blank maps, performance and config issues." />
+</Cards>

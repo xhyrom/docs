@@ -6,17 +6,17 @@ description: Hand-drawn cave maps for Antique Atlas 4 at your exact Y level
 <ProjectHero
   slug="antique-atlas-caverns"
   icon="/images/projects/antique-atlas-caverns-icon.png"
-  tagline="Hand-drawn cave maps for Antique Atlas 4 — explore caves at your exact Y level in the same ink-on-parchment atlas book."
+  tagline="Hand-drawn cave maps for Antique Atlas 4, showing caves at your exact Y level in the same ink-on-parchment atlas book."
   links={[
     { label: "Modrinth", href: "https://modrinth.com/mod/antique-atlas-caverns" },
     { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/antique-atlas-caverns" },
     { label: "GitHub", href: "https://github.com/xhyrom/antique-atlas-caverns" },
   ]}
-  tags={["Fabric", "Quilt", "NeoForge", "Forge", "1.21.1"]}
+  tags={["Fabric", "Quilt", "1.21.1"]}
   facts={[
     { label: "Loaders", value: "Fabric · Quilt" },
     { label: "Minecraft", value: "1.21.1" },
-    { label: "Requires", value: "Antique Atlas 4 · Surveyor" },
+    { label: "Requires", value: "Antique Atlas 4 · Surveyor · Fabric API" },
   ]}
 />
 
@@ -31,35 +31,63 @@ Antique Atlas 4 maps the surface of each dimension. Caverns adds cave layers to 
   caption="Cycle through the cave modes with the cave bookmark or the C key."
 />
 
-## Explore the guide
+## How it fits into the atlas
 
-<Cards>
-  <Card title="Cave modes" href="/minecraft/antique-atlas-caverns/cave-modes" description="Caves at Y, All caves, Shallow caves and Deep caves — what each layer shows and how the ink is drawn." />
-  <Card title="Using the atlas" href="/minecraft/antique-atlas-caverns/using-the-atlas" description="Bookmark icons, the C keybind, badges, dimensions and waypoints." />
-  <Card title="Configuration" href="/minecraft/antique-atlas-caverns/configuration" description="Dimensions, pre-baking budget and the Caves at Y ± range." />
-  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="Client-side scanning, background pre-baking, storage and current limitations." />
-  <Card title="Glimpse HUD" href="/minecraft/antique-atlas-caverns/glimpse" description="Automatic Caves at Y minimap HUD underground with Antique Atlas: Glimpse." />
-</Cards>
+Caverns is a client-side add-on for Antique Atlas 4. It reads the chunks your client already loads, scans their cave spans into compact vertical profiles and draws them over the atlas parchment. It does not add blocks, items, packets or server plugins.
+
+- **Caves at Y** follows your feet Y automatically and draws a slice around your level.
+- **All caves** projects all scanned cave spans in explored chunks into one map.
+- **Shallow caves** (Y 1 to 61) and **Deep caves** (Y -63 to 0) are overview bands built from Surveyor's summary data.
+- Cave scanning and pre-baking happen on the client in the background, and profiles are cached in gzipped region files so exact-Y views survive relogging.
+
+## Requirements and versions
+
+Caverns needs:
+
+- **Minecraft 1.21.1**, **Java 17 or newer**, **Fabric Loader 0.16.14 or newer** and **Fabric API**.
+- **Antique Atlas 4** 3.1.2 or newer.
+- **Surveyor** 1.1.2 or newer.
+
+| Minecraft | Fabric | Quilt | NeoForge / Forge |
+| :--- | :---: | :---: | :---: |
+| 1.21.1 | Yes | Yes | via Connector |
+| 1.20.1 | planned | planned | planned |
+
+Antique Atlas 4 is a Fabric mod, so Caverns is Fabric-only too. On NeoForge and Forge, use [Connector](https://modrinth.com/mod/connector) and [Forgified Fabric API](https://modrinth.com/mod/forgified-fabric-api) with the Fabric jar, exactly as you would for Antique Atlas 4. That route has not been separately tested by the author.
 
 ## Installation
 
 1. Install [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4), [Surveyor](https://modrinth.com/mod/surveyor) and [Fabric API](https://modrinth.com/mod/fabric-api) for Minecraft 1.21.1.
-2. Drop the Antique Atlas: Caverns jar into your `mods` folder.
-3. Launch the game and open the atlas with `M`.
+2. Drop the Antique Atlas: Caverns jar into your client's `mods` folder.
+3. Launch the game and open the atlas with `M` (the Antique Atlas default key). Click the cave bookmark on the right side of the book or press `C` to cycle layers.
+4. Optionally install [Antique Atlas: Glimpse](https://github.com/xhyrom/antique-atlas-glimpse) for the automatic cave HUD underground.
 
-| Minecraft | Fabric | Quilt | NeoForge / Forge |
-| --- | :---: | :---: | :---: |
-| 1.21.1 | ✅ | ✅ | via Connector |
-| 1.20.1 | planned | planned | planned |
-
-Antique Atlas 4 is a Fabric mod, so Caverns is **Fabric-only** too. On NeoForge and Forge, use [Connector](https://modrinth.com/mod/connector) and [Forgified Fabric API](https://modrinth.com/mod/forgified-fabric-api) with the Fabric jar, exactly as you would for Antique Atlas 4.
-
-<DocNote title="Client-side">
+<DocNote title="Client-side only">
   Caverns runs on the client for chunks you have loaded, so it works on normal servers without
-  installing anything server-side.
+  installing anything server-side. See [Cave data & limits](/minecraft/antique-atlas-caverns/how-it-works)
+  for the exact scanning and storage behavior.
 </DocNote>
 
+## Explore the guide
+
 <Cards>
+  <Card title="Cave modes" href="/minecraft/antique-atlas-caverns/cave-modes" description="Caves at Y, All caves, Shallow caves and Deep caves: what each layer shows and how the ink is drawn." />
+  <Card title="Using the atlas" href="/minecraft/antique-atlas-caverns/using-the-atlas" description="Bookmark icons, the C keybind, badges, dimensions and waypoints." />
+  <Card title="Configuration" href="/minecraft/antique-atlas-caverns/configuration" description="Dimensions, atlas baking budget and the Caves at Y range." />
+  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="Client-side scanning, storage, background pre-baking and current limitations." />
+  <Card title="Glimpse HUD" href="/minecraft/antique-atlas-caverns/glimpse" description="Automatic Caves at Y minimap HUD underground with Antique Atlas: Glimpse." />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-caverns/troubleshooting" description="Fix blank cave maps, hidden bookmarks, lag and Glimpse HUD switching." />
+  <Card title="Development" href="/minecraft/antique-atlas-caverns/development" description="Project layout, tests, building from source and publishing." />
   <Card title="Modrinth" href="https://modrinth.com/mod/antique-atlas-caverns" description="Download the latest release and see supported versions." />
   <Card title="Source code" href="https://github.com/xhyrom/antique-atlas-caverns" description="Issues, pull requests and development branches." />
 </Cards>
+
+## Credits and license
+
+Code is licensed under **LGPL-3.0-or-later**. Original textures and visual assets are licensed under **CC BY-NC-SA 4.0**. Match these licenses for add-ons or resource packs that adapt the project.
+
+- [Antique Atlas 4](https://github.com/sisby-folk/antique-atlas) by Hunternif, tyra314, Sisby folk and contributors: the map frontend, book UI and ink-on-parchment art style this add-on matches.
+- [Surveyor](https://github.com/sisby-folk/surveyor) by Sisby folk and contributors: the terrain layer backend and summary bands.
+- [Hoofprint](https://github.com/HestiMae/hoofprint): prior art for rendering Surveyor layers into dynamic region textures.
+
+Caverns is an unofficial add-on and is not affiliated with the Antique Atlas or Surveyor maintainers.

@@ -3,19 +3,21 @@ title: Using the atlas
 description: Bookmarks, controls, badges, dimensions and waypoints in cave modes
 ---
 
-Cave modes live inside the normal Antique Atlas book screen. Open the atlas as usual (default `M`) and everything you already use — zooming, panning, waypoints and player pins — works the same way.
+Cave modes live inside the normal Antique Atlas book screen. Open the atlas as usual (default `M`). Zooming, panning, waypoints and player pins keep working while a cave layer is active.
 
 ## Cycling modes
 
 Click the **cave bookmark** on the right side of the atlas, or press `C` while the atlas is open, to cycle:
 
-**Surface → Caves at Y → All caves → Shallow caves (Y 1–61) → Deep caves (Y -63–0) → Surface**
+**Surface, Caves at Y, All caves, Shallow caves (Y 1 to 61), Deep caves (Y -63 to 0), Surface**
 
-The selected layer lasts for the current game session and resets to Surface when you disconnect. `C` is a normal key binding under **Controls → Antique Atlas: Caverns**, so you can rebind it.
+The `C` key is handled by a key binding under **Controls -> Antique Atlas: Caverns**, so you can rebind it. The key is ignored while the atlas marker editor modal is open.
+
+The selected layer lasts for the current game session and resets to Surface when you disconnect. The cycle also plays the book page-turn sound when it changes modes.
 
 ## Bookmark icons
 
-The cave bookmark changes its icon to match the current mode and is highlighted whenever a cave layer is active:
+The cave bookmark changes its icon to match the current mode and is highlighted whenever an effective cave layer is active:
 
 | Mode | Bookmark icon |
 | :--- | :--- |
@@ -25,23 +27,38 @@ The cave bookmark changes its icon to match the current mode and is highlighted 
 | Shallow caves | Grass arch with sun |
 | Deep caves | Deepslate arch with lava and crystal |
 
+In a dimension that is not enabled in the config, the bookmark is clipped away and cave layers are unavailable there.
+
 ## Badges
 
 The top-left badge tells you what the map is showing:
 
-- `Caves at Y -31 · ±8` — your feet Y and the vertical window around it.
-- `All caves · every depth` — every scanned cave in the explored area.
-- `Shallow caves · Y 1–61` and `Deep caves · Y -63–0` — the band shown.
+- `Caves at Y -31 · ±8`: your feet Y and the vertical window around it.
+- `All caves · every depth`: every scanned cave in the explored area.
+- `Shallow caves · Y 1–61` and `Deep caves · Y -63–0`: the band shown.
+
+The badge is drawn inside the map border with a dark translucent background and warm yellow text.
 
 ## Dimensions and tabs
 
 Cave layers are available in the Overworld by default. The `dimensions` option in the [config](/minecraft/antique-atlas-caverns/configuration) lets you add more dimensions.
 
-- In a dimension that is not enabled, the **cave bookmark is hidden completely** — there is no unavailable tooltip.
-- The atlas dimension tabs work while you stand anywhere: **Caves at Y** and **All caves** work there on the first click using that dimension's scanned cave data and your current feet Y.
+- In a dimension that is not enabled, the cave bookmark is clipped away; there is no unavailable tooltip.
+- The atlas dimension tabs work while you stand anywhere. In an enabled dimension, **Caves at Y** and **All caves** use that dimension's scanned cave data and your current feet Y on the first click.
 - When you view another dimension in **Caves at Y**, the slice is centred on your current feet Y, not a saved Y from the viewed dimension.
-- Snapshots are keyed per dimension, so viewing another dimension does not collide with the cave buckets pre-baked for your own dimension. Your own dimension keeps pre-baking in the background while you view another tab.
+- Snapshots are keyed per dimension, so viewing another dimension does not collide with the cave buckets used for your own dimension. While the atlas is open on another dimension, baking work focuses on the viewed dimension.
 
 ## Waypoints and pins
 
-Antique Atlas waypoints, player pins, zooming, panning and the book frame keep working in cave modes. Surface structure overlay tiles and markers are hidden in cave modes, while waypoints and player pins stay visible.
+Antique Atlas waypoints, player pins, zooming, panning and the book frame keep working in cave modes. Cave tiles replace the surface terrain tiles while a cave layer is active in the book or a held atlas; other readers of the atlas data, such as the Glimpse minimap HUD, still see the explored surface tiles.
+
+<DocNote title="Multiplayer servers">
+  Caverns only uses chunks your client has loaded. It works on servers without any server-side
+  plugin, but the cave map can only show areas you have visited while Caverns was installed.
+</DocNote>
+
+<Cards>
+  <Card title="Cave modes" href="/minecraft/antique-atlas-caverns/cave-modes" description="What each cave layer shows." />
+  <Card title="Configuration" href="/minecraft/antique-atlas-caverns/configuration" description="Dimensions, range and baking budget." />
+  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="Scanning, storage and limitations." />
+</Cards>

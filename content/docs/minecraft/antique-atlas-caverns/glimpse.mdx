@@ -14,10 +14,25 @@ When Glimpse is installed alongside Caverns, its minimap HUD switches to **Caves
 />
 
 - This works whichever layer the Antique Atlas book is showing, so you can leave the book on Surface or All caves and still get a cave slice on the HUD.
+- The HUD always uses **Caves at Y**, never All caves, Shallow or Deep. Those layers are only shown in the atlas book.
 - To turn the automatic switch off, set `autoCaves = false` in Glimpse's config.
 - Caverns does not require Glimpse, and Glimpse works without Caverns for the surface HUD.
+- While the cave HUD is active, Caverns requests cave snapshots for the HUD view radius and bakes them at 16 chunks per tick. When you close the HUD or surface, that demand expires and background baking stops.
+
+## Roof test
+
+Glimpse asks Caverns whether the player is underground. Caverns checks a 3x3 footprint around your feet: each of the 9 columns must have a solid, non-leaf block above your eye and at least 3 blocks above your feet. The check uses the column's motion-blocking heightmap as a fast path and falls back to a vertical scan. It is a heuristic, not a raycast.
+
+This keeps the surface map visible when you are outside, in an open ravine, under a tree canopy or underwater. A player-built roof also counts as underground, so set `autoCaves = false` if you want the surface map on a covered base.
+
+<DocNote title="Caverns settings">
+  Caverns' own config controls which dimensions have cave layers and how many blocks above and below
+  your feet Y are included in Caves at Y (`playerYRange`, default `8`). The HUD uses the same
+  settings as the atlas book.
+</DocNote>
 
 <Cards>
   <Card title="Antique Atlas: Glimpse" href="https://github.com/xhyrom/antique-atlas-glimpse" description="Source code and releases for the minimap HUD companion." />
   <Card title="Using the atlas" href="/minecraft/antique-atlas-caverns/using-the-atlas" description="Cave bookmarks, keybind, badges and dimensions in the book." />
+  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="How HUD demand and pre-baking work." />
 </Cards>

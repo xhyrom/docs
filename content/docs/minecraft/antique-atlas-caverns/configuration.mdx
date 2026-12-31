@@ -3,31 +3,43 @@ title: Configuration
 description: Configuring Caverns dimensions, chunk budget and Caves at Y range
 ---
 
-Caverns creates `config/antique-atlas-caverns.toml` on first launch. Edit it and restart the game for changes to apply.
+Caverns creates `config/antique-atlas-caverns.toml` on first launch. Edit it while the game is closed and restart Minecraft for changes to apply.
 
 ## Options
 
 | Option | Default | Range | What it does |
 | :--- | :--- | :--- | :--- |
-| `dimensions` | `["minecraft:overworld"]` | list of dimension IDs | Dimensions where cave layers are available. In other dimensions the cave bookmark is hidden. |
-| `caveChunkTickLimit` | `64` | `1`–`1000` | Maximum cave chunks baked per client tick while the atlas is open. |
-| `playerYRange` | `8` | `0`–`24` | How many blocks above and below your feet Y are included in **Caves at Y**. `0` shows only the exact slice. |
+| `dimensions` | `["minecraft:overworld"]` | list of dimension IDs | Dimensions where cave layers are available. In other dimensions the cave bookmark is unavailable. |
+| `caveChunkTickLimit` | `16` | `1` to `1000` | Maximum cave chunks baked per client tick while the atlas is open on a cave mode. |
+| `playerYRange` | `8` | `0` to `24` | How many blocks above and below your feet Y are included in **Caves at Y**. `0` shows only the exact slice. |
+
+<DocNote title="Changed in 0.1.1">
+  The default `caveChunkTickLimit` was lowered from `64` to `16` for smoother frame pacing. If you
+  have an existing config with `64`, Caverns keeps your value; lower it to `16` if opening the atlas
+  causes frame drops on a large explored map.
+</DocNote>
 
 ## Example
 
 ```toml
 dimensions = ["minecraft:overworld", "minecraft:the_nether"]
-caveChunkTickLimit = 64
+caveChunkTickLimit = 16
 playerYRange = 8
 ```
 
 ## What the options mean
 
-- **`dimensions`** — add any dimension registry key, for example `minecraft:overworld`, `minecraft:the_nether` or `minecraft:the_end`. Each enabled dimension gets its own cave snapshots and data.
-- **`caveChunkTickLimit`** — controls how much work the atlas may do per tick while open on a cave mode. Raise it if you want cave maps to fill in faster on a strong machine, or lower it to reduce per-tick work. Background pre-baking while the atlas is closed uses its own smaller budget; see [Cave data & limits](/minecraft/antique-atlas-caverns/how-it-works).
-- **`playerYRange`** — the ± window shown by **Caves at Y**. A larger range shows more cave levels above and below you, with farther levels fading to lighter ink. `0` shows only the exact slice at your feet Y.
+- **`dimensions`**: add any dimension registry key, for example `minecraft:overworld`, `minecraft:the_nether` or `minecraft:the_end`. Each enabled dimension gets its own cave snapshots and cache data. Unsupported dimensions are never scanned or pre-baked.
+- **`caveChunkTickLimit`**: controls how much work the atlas may do per tick while open on a cave mode (Caves at Y, All caves, Shallow caves or Deep caves). Raise it if you want cave maps to fill in faster on a strong machine, or lower it to reduce per-tick work. Values are clamped to 1 through 1000. While the atlas is closed, the underground Glimpse HUD uses a separate fixed budget of 16 chunks per tick; see [Cave data & limits](/minecraft/antique-atlas-caverns/how-it-works).
+- **`playerYRange`**: the ± window shown by **Caves at Y**. A larger range shows more cave levels above and below you, with farther levels fading to lighter ink. `0` shows only the exact slice at your feet Y. Values are clamped to 0 through 24.
 
 <DocNote title="Glimpse setting">
   If you use Antique Atlas: Glimpse, its automatic underground cave HUD is controlled by
   `autoCaves` in Glimpse's own config. See [Glimpse HUD](/minecraft/antique-atlas-caverns/glimpse).
 </DocNote>
+
+<Cards>
+  <Card title="Cave data & limits" href="/minecraft/antique-atlas-caverns/how-it-works" description="Understand how the budgets are used." />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-caverns/troubleshooting" description="Fix blank maps, performance and config issues." />
+  <Card title="Using the atlas" href="/minecraft/antique-atlas-caverns/using-the-atlas" description="Bookmarks, keybind, badges and dimensions." />
+</Cards>
