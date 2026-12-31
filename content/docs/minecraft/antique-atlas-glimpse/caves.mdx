@@ -1,0 +1,57 @@
+---
+title: Caves at Y with Caverns
+description: How Glimpse shows the Antique Atlas Caverns cave layer on the HUD underground
+---
+
+If [Antique Atlas: Caverns](https://modrinth.com/mod/antique-atlas-caverns) is installed, Glimpse can show Caverns' **Caves at Y** slice on the minimap HUD while you are underground.
+
+No extra configuration is needed: install both mods and `autoCaves` defaults to `true`.
+
+## When the HUD switches
+
+Glimpse switches from the surface map to the cave layer when all of these are true:
+
+- Antique Atlas: Caverns is installed and the current dimension is enabled in Caverns' config (the Overworld by default).
+- `autoCaves` is `true` in Glimpse's config.
+- A Caves at Y snapshot is ready for your feet Y.
+- You are under a **solid roof**: every one of the 9 columns in a 3x3 footprint around you has a solid, non-leaf block above your eye and at least 3 blocks above your feet.
+
+The roof test uses the column's motion-blocking heightmap as a fast path and falls back to a vertical scan. It keeps the surface map while you are outside, in an open ravine, under a tree canopy or underwater. A tall player-built roof at the surface also counts as underground, so set `autoCaves = false` if you want the surface map there.
+
+The roof state is rechecked a few times per second (every 150 ms). When you are back outside, the HUD returns to the surface map on the next recheck. If a cave snapshot is still baking, the surface map stays visible until it is ready.
+
+## What it shows
+
+- Caverns' **Caves at Y** ink drawing at your feet Y on the same parchment background.
+- The `Caves at Y <y>` badge at the top-left of the map.
+- The frame, compass, player arrow and coordinates tag stay as usual.
+- The HUD always uses **Caves at Y**, whichever cave layer the atlas book is showing.
+- Structure markers are hidden on the cave layer; editable waypoints and other online players stay visible.
+
+When the cave HUD is active, Glimpse requests cave snapshots for the HUD's visible radius from Caverns. Caverns bakes them at 16 chunks per tick while the demand is active and stops when the HUD is not showing the cave layer. When your Y crosses a 4-block bucket, the HUD crossfades from the previous slice to the new one over about 0.35 seconds.
+
+<DocNote title="Caverns settings">
+  Caverns' own config controls which dimensions have cave layers and how many blocks above and below
+  your feet Y are included in Caves at Y (`playerYRange`, default `8`). The HUD uses the same
+  settings as the atlas book.
+</DocNote>
+
+## Turning it off
+
+Set `autoCaves = false` in `config/antique-atlas-glimpse.toml` and restart the game. The HUD then always shows the surface map, even with Caverns installed.
+
+If Caverns is not installed, `autoCaves` is ignored and the surface map is shown normally.
+
+## Limitations
+
+- Cave data only exists for chunks the client has loaded and Caverns has scanned. Chunks explored on the atlas without ever being scanned stay blank parchment in cave view.
+- Teleporting far before Caverns has baked the new area keeps the previous complete slice visible until the new one is ready.
+- The cave HUD always shows Caves at Y; the **All caves**, **Shallow** and **Deep** layers are only shown in the atlas book.
+- The roof check is a heuristic: it looks for a solid, non-leaf roof over a 3x3 footprint and does not raycast.
+- Glimpse talks to Caverns through a reflection bridge. If an installed Caverns version does not expose the HUD bridge, Glimpse logs a warning and stays on the surface map.
+
+<Cards>
+  <Card title="Antique Atlas: Caverns" href="https://modrinth.com/mod/antique-atlas-caverns" description="Hand-drawn cave layers for the Antique Atlas book." />
+  <Card title="Glimpse configuration" href="/minecraft/antique-atlas-glimpse/configuration" description="The autoCaves option and every other setting." />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-glimpse/troubleshooting" description="Fix cave HUD switching problems." />
+</Cards>

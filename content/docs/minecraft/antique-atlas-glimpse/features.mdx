@@ -1,0 +1,80 @@
+---
+title: Features
+description: What the Glimpse HUD draws, how it rotates, and what it leaves out
+---
+
+Glimpse shows the minimap in the top-right corner of the screen whenever you are in a world with no screen open.
+
+## North-up by default
+
+The map stays locked with north at the top. The N/E/S/W letters stay in place and the player arrow turns to show your facing direction, snapping to 22.5 degree steps (16 directions).
+
+If you prefer the map to turn around you, set `rotate = true` in the config:
+
+- The direction you are facing points up.
+- The map tiles, waypoints, markers and compass letters rotate with you.
+- The player arrow stays at the centre pointing up.
+
+## The map itself
+
+Glimpse uses [Antique Atlas 4](https://modrinth.com/mod/antique-atlas-4)'s own map data:
+
+- Explored surface tiles, with the same biome, structure and terrain art as the atlas book.
+- Only chunks you have explored on the atlas are drawn. Unexplored ground is blank parchment.
+- Only the dimension you are currently in is shown.
+- Glimpse never scans chunks or creates its own map data, so a marker or tile in your atlas book shows up on the HUD too.
+- Visible tiles are batched from a cache that refreshes at most once per second for newly surveyed chunks.
+
+## Markers and players
+
+- **Waypoints and structure markers** from the atlas are drawn over the map. A marker outside the visible area sticks to the edge of the frame and fades to about 65% opacity.
+- **Area landmarks without a single position** are skipped.
+- **Other online players** whose position Surveyor shares with you in the current dimension are drawn with a light blue tinted player icon. Offline players and players in other dimensions are left out.
+- **Your own player** is always the arrow at the centre of the map.
+- Marker and player icons clamp inside the map frame with a small inset so they stay visible when they are far away.
+
+There is no mob, item or entity radar. The HUD only shows atlas markers and Surveyor players.
+
+## Frame, compass and coordinates
+
+- The map sits inside a parchment page with a small pixel-art frame. Both are cached as composed textures for fast rendering.
+- The **N/E/S/W compass** letters sit around the frame. They are fixed in north-up mode and orbit the frame in rotating mode.
+- Your block coordinates `x, y, z` are drawn on a parchment tag under the frame.
+- When the cave layer is active, a `Caves at Y <y>` badge sits at the top-left inside the map.
+- The HUD moves down below status effect icons when they would overlap: beneficial icons push the top to at least 27 px, harmful icons to at least 53 px, or your configured `margin` if it is larger.
+
+## Visibility
+
+The HUD hides itself when:
+
+- `enabled` is `false` or you press `G`
+- a screen is open: inventory, chat, pause menu, the atlas book or any other GUI
+- the debug screen is open (`F3`)
+- the HUD is hidden with `F1`
+- there is no player or world (title screen, menus)
+
+## Rendering order
+
+Each frame, Glimpse:
+
+1. Computes the HUD layout from the map size, margin, frame border and status effect offset.
+2. Draws the cached parchment backdrop.
+3. Dispatches the active HUD layer: the surface atlas layer, or the Caverns layer when `autoCaves` is on and Caverns says the cave HUD is active.
+4. Draws atlas markers and online Surveyor players inside the clipped map area.
+5. Draws your player arrow at the centre.
+6. Draws the frame, compass, active layer badge and coordinates tag outside the clipped map area.
+
+## Current limitations
+
+- Only explored atlas tiles are drawn; unexplored areas stay parchment.
+- Markers must have a single position; waypoint editing is done in the atlas book, not on the HUD.
+- Only the current dimension is shown, and there is no mob radar.
+- The HUD position is fixed to the top-right corner; it is not draggable. Use `margin` and `mapSize` to move or resize it.
+- The HUD always uses the **Caves at Y** layer when the cave layer is active; All caves, Shallow and Deep are only in the atlas book.
+- Minecraft 1.21.1 is supported; a 1.20.1 build is planned.
+
+<Cards>
+  <Card title="Caves at Y with Caverns" href="/minecraft/antique-atlas-glimpse/caves" description="Automatic cave HUD while underground." />
+  <Card title="Configuration" href="/minecraft/antique-atlas-glimpse/configuration" description="Options and keybinds." />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-glimpse/troubleshooting" description="Fix display and behavior issues." />
+</Cards>

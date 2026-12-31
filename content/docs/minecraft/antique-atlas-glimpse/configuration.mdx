@@ -1,0 +1,95 @@
+---
+title: Configuration
+description: Every option in config/antique-atlas-glimpse.toml and the Glimpse keybinds
+---
+
+Glimpse creates `config/antique-atlas-glimpse.toml` in your game's config folder on first launch.
+
+Edit the file while the game is closed, or toggle the values specifically listed below with the keybinds. Manual edits are read at startup. Out-of-range numbers are clamped when read, so a typo cannot break the HUD.
+
+## Keybinds
+
+| Key | Action |
+| :--- | :--- |
+| `G` | Toggle the minimap HUD |
+| `]` | Zoom in one step (multiply by 1.25) |
+| `[` | Zoom out one step (divide by 1.25) |
+
+All three can be rebound under **Controls -> Antique Atlas: Glimpse**. Toggling the HUD and zooming write `enabled` and `zoom` back to the config file immediately. Other options are only read from the file.
+
+## Options
+
+| Option | Default | Range | What it does |
+| :--- | :--- | :--- | :--- |
+| `enabled` | `true` | `true` / `false` | Whether the minimap HUD is shown. Pressing `G` flips this and saves it. |
+| `mapSize` | `96` | 48 to 192 | Side length of the inner map in GUI-scaled pixels. The frame adds 8 pixels on each side. |
+| `zoom` | `1.0` | 0.5 to 3.0 | GUI-scaled pixels per block. Higher values show a closer, smaller area. Zoom keys multiply or divide by 1.25 and clamp to this range. |
+| `margin` | `8` | 0 to 64 | Distance from the top and right screen edges in GUI-scaled pixels. The HUD moves lower when status effect icons would overlap it. |
+| `rotate` | `false` | `true` / `false` | `false` keeps the map north-up and turns the player arrow. `true` turns the map with your facing direction and keeps the arrow pointing up. |
+| `showCompass` | `true` | `true` / `false` | Draw the N/E/S/W compass letters around the frame. |
+| `showCoordinates` | `true` | `true` / `false` | Draw the `x, y, z` block coordinates tag under the frame. |
+| `showMarkers` | `true` | `true` / `false` | Draw Antique Atlas waypoint and structure markers over the map. |
+| `showPlayers` | `true` | `true` / `false` | Draw other online Surveyor players in the current dimension. |
+| `autoCaves` | `true` | `true` / `false` | With Antique Atlas: Caverns installed, show its Caves at Y layer while you are under a solid roof underground. Ignored when Caverns is not installed. |
+
+## Example config
+
+```toml
+# Whether the minimap HUD is shown.
+enabled = true
+
+# Side length of the inner map in GUI-scaled pixels (48 - 192).
+mapSize = 96
+
+# Zoom in GUI-scaled pixels per block (0.5 = wider view, 3.0 = closer).
+zoom = 1.0
+
+# Distance from the top and right screen edges in GUI-scaled pixels (0 - 64).
+margin = 8
+
+# Rotate the map with the player's facing direction.
+# False keeps the map north-up and turns the player arrow instead.
+rotate = false
+
+# Draw the N/E/S/W compass letters around the frame.
+showCompass = true
+
+# Draw the x, y, z coordinates tag under the frame.
+showCoordinates = true
+
+# Draw Antique Atlas waypoint and structure markers on the HUD.
+showMarkers = true
+
+# Draw other online players in the current dimension.
+showPlayers = true
+
+# Show Antique Atlas: Caverns' Caves at Y layer on the HUD while underground.
+# Requires the Antique Atlas: Caverns mod; ignored when it is not installed.
+autoCaves = true
+```
+
+<DocNote title="Upgrading an older config">
+  Glimpse 0.1.x defaults to north-up (`rotate = false`). If an old development build wrote
+  `rotate = true` into your config, change it to `false` or delete the file to let Glimpse recreate
+  it with defaults.
+</DocNote>
+
+## Clamping and invalid values
+
+Glimpse clamps layout values before using them:
+
+- `mapSize`: clamped to 48 through 192, default 96.
+- `zoom`: clamped to 0.5 through 3.0; a `NaN` value falls back to 1.0.
+- `margin`: clamped to 0 through 64, default 8.
+
+If a value is badly malformed and cannot be loaded, fix or delete the config file; Glimpse recreates it with defaults on next launch.
+
+## Cave options
+
+`autoCaves` only switches whether Glimpse shows the cave layer. The cave slice itself comes from Antique Atlas: Caverns and uses Caverns' own config for enabled dimensions and the `playerYRange` window. See [Caves at Y with Caverns](/minecraft/antique-atlas-glimpse/caves) for when the switch happens.
+
+<Cards>
+  <Card title="Features" href="/minecraft/antique-atlas-glimpse/features" description="What the HUD draws and how it behaves." />
+  <Card title="Caves at Y with Caverns" href="/minecraft/antique-atlas-glimpse/caves" description="Automatic cave HUD while underground." />
+  <Card title="Troubleshooting" href="/minecraft/antique-atlas-glimpse/troubleshooting" description="Fix display and config issues." />
+</Cards>
