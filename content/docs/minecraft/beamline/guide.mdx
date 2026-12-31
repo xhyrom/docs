@@ -1,0 +1,118 @@
+---
+title: Guide
+description: Craft a Smart Display Link, connect targets and configure every connection
+---
+
+This guide walks through a complete Beamline setup, from the crafting table to a working wall of displays.
+
+## Crafting the Smart Display Link
+
+The recipe is shaped and uses Create materials:
+
+<CraftingRecipe recipe="smart-display-link" caption="Shaped recipe using Create materials" />
+
+## Understanding the source side
+
+A Smart Display Link is directional. It reads display sources from the block it is attached to, just like Create's own Display Link. When you place the link against a source block, the face touching that block becomes its source side.
+
+Every connection on the link reads from that same source block. What can differ between connections is:
+
+- which display source exposed by that block you read (for example, a block that offers both a name and a status), if the block offers more than one;
+- the source's own settings, such as which item or channel to show;
+- which target block receives the data;
+- which line of a multi-line target is written;
+- the name shown in the link's connection list.
+
+If you need to read from a different source block, place another Smart Display Link against that block.
+
+## Selecting target blocks
+
+You link targets with the Smart Display Link item itself before placing the block.
+
+1. Hold the **Smart Display Link**.
+2. Right-click a block that Create recognises as a display target. Common examples are Display Boards, Nixie Tubes, signs and other blocks that accept display data.
+3. The selected block gets a coloured outline, and chat reports `Targeted position selected (#1)`.
+4. Keep right-clicking targets to add them to the selection. The counter increases for each new target.
+5. To start over, hold **Shift** and right-click. Chat reports `Cleared position selection`.
+
+Selection rules:
+
+- Only blocks with a valid display target can be selected.
+- Selecting the same target twice is rejected with `This target is already selected`.
+- Targets must be in the same dimension as the other selections. Mixing dimensions gives `Targeted position is in a different dimension`.
+- Multi-block display targets are compared by their target bounds, so clicking a different part of the same multiblock target counts as the same selection.
+
+## Placing the link
+
+There are two ways to create connections.
+
+### Place a new Smart Display Link
+
+With at least one target selected, right-click the face of the block that provides the display source. Beamline places the Smart Display Link against that block and creates one connection for each selected target. The source block is the block you clicked.
+
+If any selected target is farther from the placement position than Create's configured display link range, Beamline refuses the placement and reports `Targeted position is too far from here`. Raise the display link range in Create's server config if you need longer connections.
+
+### Add targets to an existing link
+
+With targets selected, right-click an existing Smart Display Link. Beamline appends new connections for targets that are not already represented on the block and reports how many were added. If every selected target is already linked, you get `All selected targets are already linked`.
+
+The selection is cleared after a successful placement or addition. Clicking a block that is not a valid target while you have no selection reports `Link has no valid target, try placing it again`.
+
+## Opening the connection list
+
+Right-click a placed Smart Display Link without holding the item (or with an empty selection). The **Select Display Link** screen opens.
+
+- If the link has no connections yet, the screen shows `No Targets Linked`.
+- Each connection appears as a card with the target block's icon and either its custom name or a default like `1. Display Board`.
+- Scroll with the mouse wheel when the list is longer than the window.
+- Click a card to open its configuration screen.
+- The confirm button closes the screen.
+
+## Configuring a connection
+
+The connection screen has the same layout as Create's display link configuration, with a connection index in the title.
+
+### Source
+
+At the top is the source block beamline reads from. Click the source icon to open Create's list of compatible display sources. If the attached block exposes more than one display source, a selector lets you choose which one this connection uses. The settings below the selector belong to that source and are saved per connection.
+
+### Target
+
+Below the source settings is the target block. If the target has more than one line (for example, a multi-line Display Board), a selector lets you choose which line this connection writes to.
+
+### Name
+
+At the bottom is the name field. The name appears in the connection list so you can tell similar targets apart. Leave it empty to use the target block's default name and index.
+
+Pressing the confirm button saves the connection and returns to the connection list. Closing the screen with Escape also saves the current values.
+
+## Screen reference
+
+| Screen | What it shows | What you can do |
+| :--- | :--- | :--- |
+| Select Display Link | All connections on the block | Scroll, open a connection, close |
+| Display Link configuration | Source block, source type, source options, target block, target line, name | Edit one connection and save |
+
+## Troubleshooting
+
+| Message | Meaning | What to do |
+| :--- | :--- | :--- |
+| `Targeted position selected (#n)` | Target added to the item selection | Keep selecting or place the link |
+| `This target is already selected` | You clicked a target that is already in the selection | Pick a different target or place the link |
+| `Targeted position is in a different dimension` | Selection contains targets from another dimension | Clear the selection and choose targets in one dimension |
+| `Targeted position is too far from here` | Target is outside Create's display link range from the placement position | Move the link closer or raise Create's display link range |
+| `Link has no valid target, try placing it again` | You clicked a block that is not a valid target and had nothing selected | Select a display target first |
+| `Nothing selected to add as targets` | You right-clicked an existing link with no targets selected | Select target blocks with the item first |
+| `All selected targets are already linked` | The selected targets already have connections on that link | Open the link screen to edit the existing connections |
+| The source type or target line is missing | The attached block does not expose that display source, or the target no longer exists | Check the source block and reopen the screen |
+
+<DocNote title="Create compatibility">
+  Beamline uses Create's own display source and target registries. If another Create addon adds a
+  display source or target, it works with Smart Display Links without Beamline needing special
+  support.
+</DocNote>
+
+<Cards>
+  <Card title="Overview" href="/minecraft/beamline" description="What Beamline is and what the Smart Display Link adds." />
+  <Card title="Development" href="/minecraft/beamline/development" description="How connections are stored and how to build the project." />
+</Cards>

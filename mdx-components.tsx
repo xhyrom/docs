@@ -2,6 +2,7 @@ import * as Twoslash from "fumadocs-twoslash/ui";
 import { Step, Steps } from "fumadocs-ui/components/steps";
 import defaultMdxComponents from "fumadocs-ui/mdx";
 import type { MDXComponents } from "mdx/types";
+import { CraftingRecipe } from "@/components/crafting-recipe";
 import { DocNote } from "@/components/doc-note";
 import { Figure, Gallery } from "@/components/gallery";
 import { PixelDivider } from "@/components/pixel-art";
@@ -17,6 +18,7 @@ export function getMDXComponents(components?: MDXComponents): MDXComponents {
     Steps,
     Figure,
     Gallery,
+    CraftingRecipe,
     ProjectCard,
     ProjectGrid,
     ProjectHero,

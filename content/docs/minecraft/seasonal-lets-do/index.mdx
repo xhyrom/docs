@@ -1,0 +1,85 @@
+---
+title: Seasonal Let's Do
+description: Compatibility between Let's Do mods and seasonal systems
+---
+
+<ProjectHero
+  slug="seasonal-lets-do"
+  icon="/images/projects/seasonal-lets-do-icon.webp"
+  tagline="Teach Serene Seasons, Fabric Seasons and Forge Seasons about Let's Do crops, bushes and saplings."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/seasonal-lets-do" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/seasonal-lets-do" },
+    { label: "GitHub", href: "https://github.com/xhyrom/seasonal-letsdo" },
+  ]}
+  tags={["Fabric", "Forge", "NeoForge", "Quilt", "1.20 – 1.21.x"]}
+  facts={[
+    { label: "Season mods", value: "Serene · Fabric · Forge Seasons" },
+    { label: "Crop profiles", value: "45 across 9 Let's Do mods" },
+    { label: "License", value: "Apache-2.0" },
+  ]}
+/>
+
+**Seasonal Let's Do** is a compatibility mod that connects [Let's Do mods](https://modrinth.com/mods?q=Let%27s+Do) with seasonal systems: [Serene Seasons](https://modrinth.com/mod/serene-seasons), [Fabric Seasons](https://modrinth.com/mod/fabric-seasons) and [Forge Seasons](https://modrinth.com/mod/forge-seasons).
+
+Seasonal mods change growth, temperature and fertility based on the time of year, but they only know about vanilla crops by default. Seasonal Let's Do adds the missing season data for Let's Do plants so they follow the same rules.
+
+## What it adds
+
+- **Season crop profiles** for 45 Let's Do plants in 9 mods, using the `seasons/crop` JSON format with spring, summer, autumn and winter growth values.
+- **Serene Seasons block and item tags** for spring, summer, autumn and winter crops.
+- **Fertility metadata** for crops that should not grow in infertile soil: currently Farm & Charm's onion crop is added to `unbreakable_infertile_crops`.
+- **No configuration**: everything is data-driven. Install it next to a seasonal mod and the matching Let's Do mods and the rules load automatically.
+
+<Figure
+  wide
+  src="/images/galleries/seasonal-lets-do/compatibility.webp"
+  alt="Diagram: Serene Seasons, Fabric Seasons and Forge Seasons connect through Seasonal Let's Do to Vinery, Nether Vinery, Meadow, Herbalbrews, Farm and Charm, Candlelight, Brewery, Bakery and Blooming Nature"
+  caption="Seasonal systems on one side, supported Let's Do mods on the other."
+/>
+
+## Supported seasonal mods
+
+| Seasonal mod | How Seasonal Let's Do integrates |
+| :--- | :--- |
+| **Serene Seasons** | Adds spring, summer, autumn and winter crop tags for blocks and items, plus infertility metadata. |
+| **Fabric Seasons** | Provides per-plant growth profiles in the `seasons/crop` data format. |
+| **Forge Seasons** | Uses the same seasonal crop data as Fabric Seasons. |
+| **Quilt** | Can load the Fabric build; the mod itself is data-only. |
+
+## Supported Let's Do mods
+
+| Let's Do mod | Plants covered |
+| :--- | :---: |
+| **Vinery** | 10 |
+| **Nether Vinery** | 2 |
+| **Meadow** | 1 |
+| **Herbalbrews** | 9 |
+| **Farm & Charm** | 7 |
+| **Candlelight** | 2 |
+| **Brewery** | 3 |
+| **Bakery** | 3 |
+| **Blooming Nature** | 8 |
+
+The full plant list, season tags and growth values are on the [Supported mods](/minecraft/seasonal-lets-do/supported-mods) page. A Beachparty palm sapling tag is also present in the summer tag; see the notes there.
+
+## Installation
+
+1. Install your seasonal mod of choice: Serene Seasons, Fabric Seasons or Forge Seasons.
+2. Install the Let's Do mods you want to use.
+3. Add the Seasonal Let's Do jar matching your Minecraft version and loader, and install its loader dependencies if your loader needs them.
+4. Launch the game. The season data loads with the world; no config screen or command is needed.
+
+<DocNote title="Credits">
+  The original Serene Seasons compatibility datapacks were made by
+  [NobodyH3e](https://modrinth.com/user/NobodyH3re). This mod packages and extends that work.
+</DocNote>
+
+## Explore the guide
+
+<Cards>
+  <Card title="Supported mods" href="/minecraft/seasonal-lets-do/supported-mods" description="Every covered plant, its season values and its Serene Seasons tags." />
+  <Card title="How it works" href="/minecraft/seasonal-lets-do/how-it-works" description="Data formats, season growth values, tags and what the mod does not change." />
+  <Card title="Development" href="/minecraft/seasonal-lets-do/development" description="Repository layout, building from source and adding new plants." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

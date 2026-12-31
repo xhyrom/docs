@@ -3,6 +3,8 @@ title: Usage & configuration
 description: How to use e4mc Retro, configure its backends and which Minecraft versions are supported
 ---
 
+This page covers hosting a world, connecting to someone else's world, the commands and every option in the config file.
+
 <ProjectHero
   slug="e4mc-retro"
   icon="/images/projects/e4mc-retro-icon.webp"
@@ -13,60 +15,127 @@ description: How to use e4mc Retro, configure its backends and which Minecraft v
   ]}
 />
 
-## How to use
+## Hosting a world
 
-1. **Install the mod** into your Minecraft instance.
-2. Start your world and click **Open to LAN**.
-3. A **public domain** is generated and shown in chat alongside your local port.
-4. Share that domain with your friends — they can connect directly to your LAN world.
+1. Install e4mc Retro into your Minecraft instance for the version and loader you play.
+2. Start your singleplayer world.
+3. Press Escape and click **Open to LAN**. Pick your game mode and cheats setting as usual, then start the LAN server.
+4. e4mc Retro starts a tunnel in the background. When it is ready, chat prints `Local game hosted on domain [...]`.
+5. Share that domain with the players who should join. The local port shown by vanilla is still useful for players on the same network.
 
-When the host uses the default **cloudflared** backend, connecting players need e4mc Retro
-installed as well. The **quiclime** backend does not require it.
+The tunnel stops when you stop the LAN server, close the world or quit the game. You can also stop it manually with `/e4mc stop`.
+
+## Joining a hosted world
+
+How a friend connects depends on the host's backend:
+
+| Host backend | Address shown | What connecting players need |
+| :--- | :--- | :--- |
+| `CLOUDFLARED` | `cloudflared://...` | e4mc Retro installed in the same Minecraft version and loader |
+| `QUICLIME` | Public relay domain | Vanilla Minecraft, or any modpack. No e4mc Retro needed |
+
+For a `cloudflared://` address, the client-side copy of e4mc Retro intercepts the address when you add the server, starts a local cloudflared proxy for that tunnel and connects Minecraft to the local proxy. The host sees a yellow warning in chat whenever the cloudflared address is shown, because players without the mod cannot resolve those addresses.
+
+## Commands
+
+The `/e4mc` command is available to the host of the LAN world.
+
+| Command | What it does |
+| :--- | :--- |
+| `/e4mc stop` | Stops the active tunnel without closing the world. |
+| `/e4mc restart` | Stops the active tunnel and starts a new one, which assigns a new domain. |
+| `/e4mc offline` | Switches the integrated server to offline mode for the current session. |
+
+If the tunnel is not running, `/e4mc stop` and `/e4mc restart` report that the local game is not publicly hosted.
+
+When `restoreDedicatedCommands` is enabled (the default), e4mc Retro also registers the dedicated server commands `/ban`, `/banlist`, `/pardon` and `/whitelist` for LAN worlds. The host is allowed to run them even though integrated servers normally restrict them to server operators. The command set is only restored on the client; a dedicated server build still provides its normal commands.
 
 ## Backends
 
-| Backend | Notes |
+### cloudflared
+
+`CLOUDFLARED` is the default backend. e4mc Retro looks for a [`cloudflared`](https://github.com/cloudflare/cloudflared/releases) executable on your `PATH` first. If it cannot find one, it downloads a pinned cloudflared release for your operating system and architecture, verifies its SHA-256 checksum and caches it in a per-user cache directory:
+
+| Platform | Cache location |
 | :--- | :--- |
-| `CLOUDFLARED` | Default. Uses Cloudflare quick tunnels (`cloudflared://`). Connecting players must have e4mc Retro installed. |
-| `QUICLIME` | Relay-based tunnel. Falls back automatically if cloudflared is unavailable, or select it manually in the config. |
+| Linux | `$XDG_CACHE_HOME/e4mc-retro` or `~/.cache/e4mc-retro` |
+| macOS | `~/Library/Caches/e4mc-retro` |
+| Windows | `%LOCALAPPDATA%\e4mc-retro` |
+
+It starts a quick tunnel with `cloudflared tunnel --url tcp://127.0.0.1:<local-port>` and reads the assigned `*.trycloudflare.com` hostname from the process output. The address shown in chat is `cloudflared://<hostname>`.
+
+Cloudflare quick tunnels do not require a Cloudflare account. They also require the connecting client to understand `cloudflared://`, which is why the connecting player needs e4mc Retro.
+
+### quiclime
+
+`QUICLIME` uses a QUIC relay instead of a local cloudflared process. The mod asks a broker for the closest relay, opens a QUIC connection and requests a public domain. The relay forwards Minecraft traffic between the public domain and your local LAN port. Because the relay returns a normal public domain, connecting players do not need e4mc Retro.
+
+If cloudflared fails to initialize at startup, for example because the download is blocked or checksum verification fails, e4mc Retro logs the error and falls back to quiclime automatically. You can also select quiclime explicitly in the config.
 
 ## Configuration
 
-e4mc Retro creates its config in the `e4mc-retro` folder inside your game's config directory
-(`e4mc-retro.toml`).
+On first launch e4mc Retro creates:
 
-| Option | Default | Description |
+```text
+config/e4mc-retro/e4mc-retro.toml
+```
+
+| Option | Default | What it does |
 | :--- | :--- | :--- |
-| `backend` | `CLOUDFLARED` | Tunnel backend: `CLOUDFLARED` or `QUICLIME`. |
-| `useBroker` | `true` | Ask the broker for the best relay based on your location instead of using a fixed relay. |
-| `brokerUrl` | `https://broker.e4mc.xhyrom.dev/getBestRelay` | Broker endpoint used when `useBroker` is enabled. |
-| `relayHost` / `relayPort` | `ch-zh1.rl.e4mc.xhyrom.dev` / `25575` | Relay used when the broker is disabled. |
-| `useInsecureTLS` | `false` | Disables TLS certificate validation for relay connections. Only use it if you hit SSL certificate errors — it is insecure. Installing the Azul Zulu 8 JDK is the recommended fix. |
-| `restoreDedicatedCommands` | `true` | Re-enables some dedicated-server commands such as `/ban` and `/whitelist` on LAN worlds. |
-| `useWhiteList` | `false` | Use `whitelist.json` on LAN worlds. |
+| `backend` | `CLOUDFLARED` | Tunnel backend. Valid values are `CLOUDFLARED` and `QUICLIME`. |
+| `useBroker` | `true` | When `true`, quiclime asks the broker for the best relay based on your location. When `false`, it connects directly to `relayHost` and `relayPort`. |
+| `brokerUrl` | `https://broker.e4mc.xhyrom.dev/getBestRelay` | Broker endpoint used by quiclime when `useBroker` is enabled. It returns JSON with `id`, `host` and `port`. |
+| `relayHost` | `ch-zh1.rl.e4mc.xhyrom.dev` | Relay hostname used when the broker is disabled. |
+| `relayPort` | `25575` | Relay port used when the broker is disabled. |
+| `useInsecureTLS` | `false` | Disables TLS certificate validation for relay connections and broker requests. Insecure; only use it as a last resort for certificate errors. See [Troubleshooting](/minecraft/e4mc-retro/troubleshooting). |
+| `restoreDedicatedCommands` | `true` | Registers `/ban`, `/banlist`, `/pardon` and `/whitelist` for LAN hosting. Set to `false` if another mod provides those commands or they conflict. |
+| `useWhiteList` | `false` | Enables LAN whitelist handling where the build supports it. |
+
+Example config using a fixed relay and disabling the dedicated command restore:
+
+```toml
+backend = "QUICLIME"
+useBroker = false
+brokerUrl = "https://broker.e4mc.xhyrom.dev/getBestRelay"
+relayHost = "ch-zh1.rl.e4mc.xhyrom.dev"
+relayPort = 25575
+useInsecureTLS = false
+restoreDedicatedCommands = false
+useWhiteList = false
+```
+
+Changes to the config are read when the game starts. Restart Minecraft after editing the file.
 
 ## Version support
 
-| Version | e4mc Retro | e4mc (original) |
-| :--- | :---: | :---: |
-| 1.2.x – 1.3.x | ❌ | ❌ |
-| 1.4.x | ✅² *(Forge)* | ❌ |
-| 1.5.x | ❌ | ❌ |
-| 1.6.x | ✅² | ❌ |
-| 1.7.x | ✅ *(Forge, Legacy Fabric, Ornithe)* | ❌ |
-| 1.8.x | ✅ *(Forge, Legacy Fabric, Ornithe)* | ❌ |
-| 1.9.x | ✅ *(Forge, Legacy Fabric, Ornithe)* | ❌ |
-| 1.10.x | ✅ *(Forge, Legacy Fabric, Ornithe)* | ❌ |
-| 1.11.x | ✅ *(Forge, Legacy Fabric, Ornithe)* | ❌ |
-| 1.12.x | ✅ *(Forge, Legacy Fabric, Ornithe)* | ❌ |
-| 1.13.x | ✅ *(Forge, Legacy Fabric, Ornithe, Rift)* | ❌ |
-| 1.14.x | ✅ *(Forge, Fabric, Ornithe, Quilt)* | ❌ |
-| 1.15.x | ✅ *(Forge, Fabric, Quilt)* | ❌ |
-| 1.16.x | ✅ *(Forge, Fabric, Quilt)* | ❌ |
-| 1.17.x – 1.21.x | ❌ | ✅ *(Forge, Fabric, Quilt)* |
+e4mc Retro is split across branches for each Minecraft version group. Supported loaders differ by version:
 
-> **Notes**
->
-> ² Must launch with Java 8.
->
-> On 1.4.7 (Forge), place the jar in `coremods` rather than `mods`. Connecting players also need the jar in `coremods` when the host uses the `cloudflared` backend.
+| Minecraft | e4mc Retro loaders | e4mc (original) |
+| :--- | :--- | :--- |
+| 1.2.x – 1.3.x | Not supported | Not supported |
+| 1.4.x | Forge on 1.4.7 (Java 8, `coremods`) | Not supported |
+| 1.5.x | Not supported | Not supported |
+| 1.6.x | Forge, Legacy Fabric, Ornithe (Java 8) | Not supported |
+| 1.7.x | Forge, Legacy Fabric, Ornithe | Not supported |
+| 1.8.x | Forge, Legacy Fabric, Ornithe | Not supported |
+| 1.9.x – 1.12.x | Forge, Legacy Fabric, Ornithe | Not supported |
+| 1.13.x | Forge, Legacy Fabric, Ornithe, Rift | Not supported |
+| 1.14.x | Forge, Fabric, Ornithe, Quilt | Not supported |
+| 1.15.x | Forge, Fabric, Quilt | Not supported |
+| 1.16.x | Forge, Fabric, Quilt | Not supported |
+| 1.17.x – 1.21.x | Not supported | Forge, Fabric, Quilt |
+
+<DocNote title="Choose the right jar">
+  Pick the jar whose filename contains your Minecraft version group and loader. On 1.4.7, put the
+  Forge jar in `coremods`, not `mods`. On 1.6.x, launch with Java 8.
+</DocNote>
+
+## Public server address after restart
+
+Every time the tunnel starts, it can receive a new public address. A world restart or `/e4mc restart` means you need to share the new address. If you want a stable address, configure quiclime with your own relay or host the relay infrastructure yourself; see [Development](/minecraft/e4mc-retro/development).
+
+<Cards>
+  <Card title="Overview" href="/minecraft/e4mc-retro" description="What e4mc Retro is and how it works." />
+  <Card title="Troubleshooting" href="/minecraft/e4mc-retro/troubleshooting" description="Fix common tunnel, TLS and Mixin issues." />
+  <Card title="Development" href="/minecraft/e4mc-retro/development" description="Build the mod and run the broker and relay services." />
+</Cards>

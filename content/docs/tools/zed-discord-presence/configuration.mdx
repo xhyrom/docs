@@ -1,11 +1,24 @@
 ---
 title: Configuration
-description: Customize your presence
+description: Customize presence text, images, placeholders, idle settings, rules and workspace overrides
 ---
 
-You can customize the presence appearance, state, and behavior by modifying your Zed settings. Open settings via `zed: open settings` (JSON).
+You configure the extension through Zed's settings. Open settings with `zed: open settings` (JSON) and add options under `lsp.discord_presence.initialization_options`.
 
-The configuration lives under `lsp.discord_presence.initialization_options`. Settings are sent to the language server when it starts and when you save changes.
+```json
+{
+  "lsp": {
+    "discord_presence": {
+      "initialization_options": {
+        "state": "Working on {filename}",
+        "details": "In {workspace}"
+      }
+    }
+  }
+}
+```
+
+Zed sends these values to the language server as `initialization_options` when it starts the server for a workspace. If you edit settings and the presence does not change, reload or restart the language server (or reopen the project) so a new server instance initializes with the new options.
 
 ## Basic options
 
@@ -19,43 +32,52 @@ The configuration lives under `lsp.discord_presence.initialization_options`. Set
 | `large_text` | `{language:u}` | Tooltip shown when hovering the large image. |
 | `small_image` | `{base_icons_url}/zed.png` | Small image URL. |
 | `small_text` | `Zed` | Tooltip shown when hovering the small image. |
-| `git_integration` | `true` | Show a "View Repository" button in Discord. |
+| `git_integration` | `true` | Show a **View Repository** button in Discord when the workspace is a Git repository. |
 | `git_host_overrides` | `{}` | Map SSH host aliases to real Git hostnames used in repository links. |
 | `rules` | `{"mode":"blacklist","paths":[]}` | Enable or disable presence for specific workspace paths. |
 | `languages` | `{}` | Per-language overrides for activity fields. |
 | `idle` | `timeout: 300, action: "change_activity"` | What to show when you are inactive. |
+| `overrides` | `[]` | Per-workspace overrides for activity fields, git integration and hidden details. |
+
+The six activity text and image fields (`state`, `details`, `large_image`, `large_text`, `small_image`, `small_text`) can be set to `null` to remove that line or image. `base_icons_url`, `rules` and `git_integration` cannot be unset with `null`; set them to an explicit value instead.
 
 ## Placeholders
 
-Placeholders can be used in `state`, `details`, `large_image`, `large_text`, `small_image`, `small_text` and all idle/language fields:
+Placeholders can be used in `state`, `details`, `large_image`, `large_text`, `small_image`, `small_text` and all idle and language fields:
 
 | Placeholder | Example | Meaning |
 | :--- | :--- | :--- |
 | `{filename}` | `main.rs` | Current file name. |
 | `{workspace}` | `my-project` | Current workspace name. |
-| `{language}` | `rust` | Programming language. |
-| `{base_icons_url}` | `https://…/icons/` | The configured icon base URL. |
-| `{relative_file_path}` | `src/main.rs` | File path relative to the workspace root. |
-| `{folder_and_file}` | `src/main.rs` | Parent directory and file name. |
+| `{language}` | `rust` | Programming language detected from the file name, extension or patterns. |
+| `{base_icons_url}` | `https://.../icons/` | The configured icon base URL. |
+| `{relative_file_path}` | `src/main.rs` | File path relative to the workspace root. Empty when the file is outside the workspace. |
+| `{folder_and_file}` | `src/main.rs` | Parent directory name and file name. |
 | `{directory_name}` | `src` | Name of the parent directory. |
 | `{full_directory_name}` | `/home/user/project/src` | Full path of the parent directory. |
-| `{line_number}` | `42` | Current line number. It may not always be accurate or update instantly due to LSP limits. |
-| `{git_branch}` | `main` | Current Git branch. |
-| `{file_size}` | `1.2 KB` | Size of the current file. |
+| `{line_number}` | `42` | Current line number (1-based). Accuracy depends on LSP cursor update events. |
+| `{git_branch}` | `main` | Current Git branch. For a detached HEAD, a short commit hash. |
+| `{file_size}` | `1.2 KB` | Size of the current file, or `unknown` if it cannot be read. |
 
 Modifiers can be applied to any placeholder except `{line_number}`:
 
-- `:u` — capitalizes the first letter (`{language:u}` → `Rust`).
-- `:lo` — converts to lowercase (`{language:lo}` → `rust`).
+- `:u` capitalizes the first letter (`{language:u}` becomes `Rust`).
+- `:lo` converts to lowercase (`{language:lo}` becomes `rust`).
 
-Example: `"Working on {filename} in {directory_name:u}"`
+Example: `"Working on {filename} in {directory_name:u}"`.
+
+When no document is active, some placeholders fall back to the placeholder name, for example `{filename}`. In practice presence updates happen when a document is opened, changed, saved or highlighted.
 
 ## Idle settings
 
-The `idle` block controls what happens when you're inactive. `timeout` is in seconds (300 = 5 minutes). `action` can be:
+The `idle` block controls what happens when you are inactive. `timeout` is in seconds (300 is 5 minutes). `action` can be:
 
-- `change_activity` — replaces the activity with the idle text and images.
-- `clear_activity` — hides the activity completely.
+- `change_activity`: replaces the activity with the idle text and images.
+- `clear_activity`: hides the activity completely.
+
+An unknown `action` falls back to `change_activity`.
+
+Idle fields can be placed directly inside `idle` or inside a nested `activity` object; both forms are accepted. The idle activity defaults are `Idling` / `In Zed` with the Zed logo and an `idle.png` small icon.
 
 ```json
 "idle": {
@@ -72,7 +94,7 @@ The `idle` block controls what happens when you're inactive. `timeout` is in sec
 
 ## Workspace rules
 
-Disable presence in specific paths, or switch to a whitelist so presence only runs in the paths you list. Paths must be absolute workspace paths.
+Disable presence in specific workspaces, or switch to a whitelist so presence only runs in the paths you list. Paths must be exact absolute workspace paths, not prefixes.
 
 ```json
 "rules": {
@@ -81,11 +103,13 @@ Disable presence in specific paths, or switch to a whitelist so presence only ru
 }
 ```
 
-`mode` can be `blacklist` (default) or `whitelist`.
+`mode` can be `blacklist` (default) or `whitelist`. An unknown mode falls back to `blacklist`. The rule is checked when the language server initializes; if the workspace is not suitable, the helper exits and shows no presence there.
 
 ## Per-language overrides
 
-The `languages` map lets you override activity fields for a language. Keys are lowercase language names. Any field can be set to `null` to unset the default.
+The `languages` map overrides activity fields for a language. Keys must be lowercase language names, such as `rust`, `python`, `typescript` or `markdown`.
+
+A language entry starts from the built-in activity defaults (`Working on {filename}`, `In {workspace}`, `{base_icons_url}/{language:lo}.png`, `{language:u}`, `{base_icons_url}/zed.png`, `Zed`), **not** from your top-level activity values. Set every field you want to differ, or use `null` to remove a field.
 
 ```json
 "languages": {
@@ -93,20 +117,80 @@ The `languages` map lets you override activity fields for a language. Keys are l
     "state": "Hacking on {filename}",
     "details": "Rustacean at work",
     "large_text": "RUST !!!!"
+  },
+  "python": {
+    "state": "Scripting in {workspace}",
+    "details": null
   }
 }
 ```
 
+If a language has no entry in `languages`, the top-level activity settings are used. The language name comes from the extension's `assets/languages.json` table and falls back to `text` for unknown file types.
+
 ## Git host overrides
 
-If your Git remotes use SSH aliases, map the alias to the real hostname so the "Open Repository" link works:
+If your Git remotes use SSH host aliases, map the alias to the real hostname so the **View Repository** link points somewhere valid:
 
 ```json
 "git_host_overrides": {
-  "github-b": "github.example.com",
-  "gitlab-work": "gitlab.corporation.com"
+  "github-b": "github.com",
+  "gitlab-work": "gitlab.example.com"
 }
 ```
+
+The helper reads the workspace repository's `origin` remote (or the first remote if `origin` is missing), applies the host replacements, and converts SSH, SCP-style and git URLs to an `https://` URL. Trailing `.git` is removed. If `git_integration` is false, the button is omitted even when a repository URL exists.
+
+## Per-workspace overrides
+
+The `overrides` array lets you change text, images, git integration or hide specific details for workspaces that match a path prefix or repository name. Entries are evaluated in order and the first match wins.
+
+```json
+"overrides": [
+  {
+    "match": {
+      "paths": ["/home/user/work"],
+      "repo_names": ["private-api"]
+    },
+    "state": "Doing work on {filename}",
+    "details": "In {workspace}",
+    "git_integration": false,
+    "hide": {
+      "filename": false,
+      "repo_name": true,
+      "file_path": true,
+      "line_number": true
+    }
+  }
+]
+```
+
+How matching works:
+
+- `match.paths` is a list of path prefixes. A workspace matches when its path starts with any listed prefix.
+- `match.repo_names` is a list of exact repository names. The name is the last segment of the remote URL with `.git` removed.
+- All non-empty conditions must match (logical AND). An empty or missing condition matches anything.
+- An override with no `match` (or empty `paths` and `repo_names`) matches every workspace.
+
+Fields:
+
+| Field | Behavior |
+| :--- | :--- |
+| `state`, `details`, `large_image`, `large_text`, `small_image`, `small_text` | A string sets the field. `null` removes the field. Omit the key to inherit the language or global value. |
+| `git_integration` | Overrides the global git integration setting for this workspace. |
+| `hide.filename` | Replaces `{filename}` with an empty string. |
+| `hide.file_path` | Replaces `{relative_file_path}`, `{folder_and_file}`, `{directory_name}` and `{full_directory_name}` with empty strings. |
+| `hide.line_number` | Makes `{line_number}` empty. |
+| `hide.repo_name` | Disables git integration unless `git_integration` is set explicitly in the same override. |
+
+## Precedence
+
+Presence fields are built in this order:
+
+1. Choose the base activity: the language entry for the current file, or the top-level activity if the language has no entry.
+2. Apply the first matching workspace override: set strings replace fields, `null` clears fields.
+3. Resolve placeholders, with any `hide` flags applied first.
+
+So the effective precedence is **workspace override > language override > global activity**. Workspace rules (`rules`) are checked separately and can disable the presence entirely for a workspace.
 
 ## Example configuration
 
@@ -144,11 +228,21 @@ If your Git remotes use SSH aliases, map the alias to the real hostname so the "
             "state": "Fighting the borrow checker",
             "details": "In {workspace}"
           }
-        }
+        },
+        "overrides": [
+          {
+            "match": { "paths": ["/home/user/work"] },
+            "hide": { "file_path": true, "line_number": true }
+          }
+        ]
       }
     }
   }
 }
 ```
 
-Any option other than `base_icons_url`, `rules` and `git_integration` can be set to `null` to unset it.
+<Cards>
+  <Card title="How it works" href="/tools/zed-discord-presence/how-it-works" description="Understand ownership, throttling and the LSP bridge." />
+  <Card title="Troubleshooting" href="/tools/zed-discord-presence/troubleshooting" description="Fix common configuration and display issues." />
+  <Card title="Overview" href="/tools/zed-discord-presence" description="What the extension does." />
+</Cards>

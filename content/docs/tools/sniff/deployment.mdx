@@ -1,31 +1,33 @@
 ---
 title: Deployment
-description: Deploying Sniff to Cloudflare Workers
+description: Get Google Play AAS tokens, configure secrets and deploy Sniff to Cloudflare Workers
 ---
 
-Sniff is a **Cloudflare Worker** written in Rust, providing global distribution and low-latency access to the API. The repository includes a `wrangler.toml` with the Worker build command.
+Sniff is a **Cloudflare Worker** written in Rust. The repository's `wrangler.toml` tells Wrangler how to build and upload the Worker.
 
 ## Requirements
 
-- [Rust](https://rustup.rs) with the `wasm32-unknown-unknown` target (installed by `worker-build`)
-- A [Cloudflare](https://cloudflare.com) account
-- A [Wrangler](https://developers.cloudflare.com/workers/wrangler/) login (`wrangler login`)
+- [Rust](https://rustup.rs) and Cargo. The build uses `worker-build`, which needs the `wasm32-unknown-unknown` target; `worker-build` installs the toolchain pieces it needs.
+- A [Cloudflare](https://cloudflare.com) account.
+- A [Wrangler](https://developers.cloudflare.com/workers/wrangler/) login (`wrangler login`).
 
 ## Environment variables
 
-Configure these in your Cloudflare Worker. The track credentials are needed so Sniff can request Play Store data for each channel, and the device name identifies the Android device profile it presents.
+Sniff reads its configuration from Worker variables and secrets. The track credentials are required so Sniff can log in to the Google Play API for each channel, and the device name selects the Android device profile it presents.
 
-| Variable | Description |
-| :--- | :--- |
-| `DEVICE_NAME` | Device identifier used for the Google Play API (the default `wrangler.toml` uses `sm_a13_5g`). |
-| `STABLE_EMAIL` | Google account email used for the stable track. |
-| `STABLE_AAS_TOKEN` | Authentication token (AAS) for the stable track account. |
-| `BETA_EMAIL` | Google account email enrolled in beta programs. |
-| `BETA_AAS_TOKEN` | Authentication token for the beta track account. |
-| `ALPHA_EMAIL` | Google account email enrolled in alpha programs. |
-| `ALPHA_AAS_TOKEN` | Authentication token for the alpha track account. |
+| Variable | Kind | Description |
+| :--- | :--- | :--- |
+| `DEVICE_NAME` | plain variable | Device codename from Sniff's `gpapi` device profiles. The default `wrangler.toml` uses `sm_a13_5g`. |
+| `STABLE_EMAIL` | secret | Google account email used for the stable track. |
+| `STABLE_AAS_TOKEN` | secret | AAS authentication token for the stable track account. |
+| `BETA_EMAIL` | secret | Google account email enrolled in beta programs. |
+| `BETA_AAS_TOKEN` | secret | AAS token for the beta track account. |
+| `ALPHA_EMAIL` | secret | Google account email enrolled in alpha programs. |
+| `ALPHA_AAS_TOKEN` | secret | AAS token for the alpha track account. |
 
-`DEVICE_NAME` can stay in `wrangler.toml` under `[vars]`. Keep the tokens secret and set them with Wrangler or the dashboard:
+`DEVICE_NAME` stays in `wrangler.toml` under `[vars]` by default. It must match a device codename embedded in `gpapi/src/device_properties.bin`; an unknown value panics during startup with `Invalid device codename`. Keep the default unless you have a matching device profile.
+
+Keep the tokens secret and set them with Wrangler or the Cloudflare dashboard:
 
 ```sh
 wrangler secret put STABLE_EMAIL
@@ -36,6 +38,42 @@ wrangler secret put ALPHA_EMAIL
 wrangler secret put ALPHA_AAS_TOKEN
 ```
 
+Stable is always needed. Beta and alpha credentials are only used when a request targets a package in the beta or alpha allowlist (currently `com.discord`), but you should set them all so the Worker does not fail on a missing variable later.
+
+## Getting AAS tokens
+
+Sniff's `gpapi` crate needs an **AAS token** for each Google account. An AAS token is obtained from a one-time OAuth token.
+
+### 1. Get an OAuth token
+
+Follow the Google Embedded Setup flow:
+
+1. Open the [Google Embedded Setup page](https://accounts.google.com/EmbeddedSetup/identifier?flowName=EmbeddedSetupAndroid) in a browser.
+2. Log in with the Google account you want to use for the channel.
+3. Open the browser developer tools.
+4. Find the `oauth_token` value. The `gpapi` docs describe looking for the `oauth_token` cookie in the last requests; the `oauth2aas` README describes copying the `oauth2` token from Local Storage. Look for a value beginning with `oauth2_4/`.
+
+The OAuth token can only be used once, and it is consumed when you exchange it for an AAS token.
+
+### 2. Exchange it with `oauth2aas`
+
+The repository includes the `oauth2aas` binary crate:
+
+```sh
+git clone https://github.com/xhyrom/sniff
+cd sniff
+cargo run --package oauth2aas <your-email@gmail.com> <oauth2-token>
+```
+
+The tool prints the token response and then the resulting AAS token. Store that value as the channel's `<CHANNEL>_AAS_TOKEN` secret. Repeat the flow for each Google account you want to use for stable, beta and alpha.
+
+<DocNote title="Account enrollment">
+  The beta account must be enrolled in the app's beta program to receive beta app
+  details, and the alpha account must be enrolled in its alpha program. A beta or
+  alpha account that is not enrolled gets a normal error from the Play API, which
+  Sniff logs and skips for the all-channels endpoint.
+</DocNote>
+
 ## Deploy
 
 ```sh
@@ -44,9 +82,41 @@ cd sniff
 wrangler deploy
 ```
 
-Wrangler runs the repository's build command (`cargo install -q worker-build && worker-build --release`) and uploads the Worker. For local development, `wrangler dev` runs the Worker locally with your configured variables.
+Wrangler runs the build command from `wrangler.toml`:
+
+```text
+cargo install -q worker-build && worker-build --release
+```
+
+and uploads `build/worker/shim.mjs` as the Worker entrypoint. The first deploy takes a few minutes because it installs `worker-build` and compiles the Rust workspace for WebAssembly.
+
+Test the deployment:
+
+```sh
+curl -i "https://<your-worker>.workers.dev/v1/details/com.discord"
+curl "https://<your-worker>.workers.dev/openapi.json"
+```
+
+## Local development
+
+```sh
+wrangler dev
+```
+
+`wrangler dev` runs the Worker locally with your configured variables. For local secrets, create a `.dev.vars` file in the repository root with the same keys you set with `wrangler secret put`. The build still needs Rust and the `worker-build` command, which Wrangler runs automatically using the build command in `wrangler.toml`.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+| :--- | :--- | :--- |
+| Worker panics on request with `called Option::unwrap()` | One of the required email/token variables is missing | Set all six secrets and the `DEVICE_NAME` variable |
+| `Login error for stable channel` | Bad email/AAS token, expired token or account check-in failure | Generate a new AAS token for that account and update the secret |
+| `Invalid device codename` panic | `DEVICE_NAME` is not in the gpapi device profiles | Use `sm_a13_5g` or another codename present in `gpapi/src/device_properties.bin` |
+| Beta or alpha channel missing from the all-channels response | Package is not in the allowlist, account is not enrolled, or the channel lookup failed | Add the package to `BETA_PACKAGES` or `ALPHA_PACKAGES`, enroll the account, and check Worker logs |
+| `Invalid Channel` error | Channel path is not stable, beta or alpha | Use `stable`, `beta` or `alpha` |
 
 <Cards>
-  <Card title="Back to Sniff" href="/tools/sniff" description="Overview, features and quick start." />
-  <Card title="API reference" href="/tools/sniff/api" description="Endpoints and response shapes." />
+  <Card title="API reference" href="/tools/sniff/api" description="Endpoints, parameters and response shapes." />
+  <Card title="Development" href="/tools/sniff/development" description="Workspace crates and extending the allowlists." />
+  <Card title="Back to Sniff" href="/tools/sniff" description="Overview and quick start." />
 </Cards>

@@ -1,0 +1,100 @@
+---
+title: Development
+description: Extension and LSP crate layout, tests, logging and release binaries
+---
+
+The repository is a Rust workspace with a Zed extension crate at the root and the helper language server in `lsp/`.
+
+## Workspace layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `Cargo.toml` | Root workspace and `zed-discord-presence` extension crate (cdylib) |
+| `src/discord_presence.rs` | Zed extension implementation: binary resolution, download, command |
+| `extension.toml` | Zed extension manifest, language server entry and supported languages |
+| `lsp/Cargo.toml` | `discord-presence-lsp` crate |
+| `lsp/src/main.rs` | LSP server setup and document event handlers |
+| `lsp/src/config/` | Configuration types: activity, idle, rules, workspace overrides, presence throttle |
+| `lsp/src/activity/` | Builds and resolves activity fields from config, document and placeholders |
+| `lsp/src/document.rs` | File metadata: filename, extension, relative path, directory, size |
+| `lsp/src/git.rs` | Git remote URL and branch lookup, SSH/HTTPS URL normalization |
+| `lsp/src/languages.rs` | Filename and extension to language detection from `assets/languages.json` |
+| `lsp/src/discord.rs` | Discord IPC connection, activity sending, throttling, heartbeat, reconnect |
+| `lsp/src/idle.rs` | Idle timeout handling |
+| `lsp/src/service/` | Presence service, workspace service and multi-window ownership record |
+| `lsp/src/logger.rs` | Tracing setup for stderr or daily rolling files |
+| `lsp/src/util/placeholders.rs` | Placeholder replacement and modifiers |
+| `assets/icons/` | Language and editor icons served through `base_icons_url` |
+| `assets/languages.json` | Language detection map used by the helper |
+
+## Building and testing
+
+The helper crate and extension crate are built with Cargo:
+
+```sh
+# Run all workspace tests
+cargo test
+
+# Check the workspace
+cargo check
+
+# Build the helper binary
+cargo build --release -p discord-presence-lsp
+```
+
+The helper has extensive unit and async tests, including:
+
+- configuration parsing for activity, idle, rules and workspace overrides;
+- placeholder replacement and capitalization/lowercase modifiers;
+- language detection from filenames and extensions;
+- Git URL normalization and host overrides;
+- throttling, send-gate deduplication, reconnection and heartbeat behavior in `discord.rs`;
+- ownership record parsing, claiming, takeover and session sharing;
+- document and workspace path helpers.
+
+Tests that do not require Discord use mocks or in-memory state. The `service` tests create temporary ownership records; on Linux they may use temp files under `discord-presence-lsp-tests`.
+
+## Local development with Zed
+
+1. Build or place a `discord-presence-lsp` binary on your `PATH` if you want Zed to use your local build instead of downloading a release.
+2. Run `cargo test` to verify changes.
+3. In Zed, run `zed: install dev extension` and select this repository.
+4. Open a project and set `DISCORD_PRESENCE_LOG_LEVEL=debug` before launching Zed to see helper logs.
+
+Because the extension resolves `worktree.which("discord-presence-lsp")` first, you can test a local LSP build without publishing a release.
+
+## Release binary naming
+
+The extension downloads release assets using exact names based on Zed's platform and architecture:
+
+| Platform | Architecture | Asset name |
+| :--- | :--- | :--- |
+| macOS | x86_64 | `discord-presence-lsp-x86_64-apple-darwin.tar.gz` |
+| macOS | aarch64 | `discord-presence-lsp-aarch64-apple-darwin.tar.gz` |
+| Linux | x86_64 | `discord-presence-lsp-x86_64-unknown-linux-gnu.tar.gz` |
+| Linux | aarch64 | `discord-presence-lsp-aarch64-unknown-linux-gnu.tar.gz` |
+| Windows | x86_64 | `discord-presence-lsp-x86_64-pc-windows-msvc.zip` |
+
+The archive must contain the `discord-presence-lsp` binary (or `discord-presence-lsp.exe` on Windows). The extension extracts into a directory named after the release version, marks the binary executable on Unix, and copies it to the fallback binary name in its working directory.
+
+The current manifest versions are 0.2.5 for the Zed extension and 0.13.1 for the helper crate.
+
+## Logging internals
+
+`logger::init_logger` reads:
+
+- `DISCORD_PRESENCE_LOG_LEVEL`: defaults to `info`, supports `trace`, `debug`, `info`, `warn` and `error`.
+- `DISCORD_PRESENCE_LOG_TO_FILE`: when `true`, writes to a daily rolling file `discord-presence-lsp.log`.
+- `DISCORD_PRESENCE_LOG_DIR`: overrides the default log directory.
+
+Logs reduce noise from `tower_lsp`, `discord_rich_presence` and `discord_presence_lsp` to the chosen level. On file logging failure, the helper prints an error to stderr and returns without initializing logging.
+
+## License
+
+The extension is licensed under GPL-3.0. The `assets/` folder contains its own license and NOTICE files for bundled icons; keep them when redistributing.
+
+<Cards>
+  <Card title="Overview" href="/tools/zed-discord-presence" description="What the extension does." />
+  <Card title="Configuration" href="/tools/zed-discord-presence/configuration" description="All options and precedence." />
+  <Card title="Source code" href="https://github.com/xhyrom/zed-discord-presence" description="Issues, releases and source on GitHub." />
+</Cards>

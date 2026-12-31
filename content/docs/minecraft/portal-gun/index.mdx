@@ -1,0 +1,71 @@
+---
+title: Immersive Portal Gun for Forge
+description: Forge reimplementation of the Portal Gun mod with Immersive Portals
+---
+
+<ProjectHero
+  slug="portal-gun"
+  icon="/images/projects/immersive-portal-gun-for-forge-icon.webp"
+  tagline="A reimplementation of the classic Portal Gun mod for Forge and NeoForge, powered by Immersive Portals."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/immersive-portal-gun-for-forge" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/immersive-portal-gun-for-forge" },
+    { label: "GitHub", href: "https://github.com/xhyrom/portal-gun-mod" },
+  ]}
+  tags={["Forge", "NeoForge", "1.20.1", "1.21.1"]}
+  facts={[
+    { label: "Requires", value: "GeckoLib + Immersive Portals" },
+    { label: "Portal colors", value: "Blue + orange, customisable" },
+    { label: "License", value: "MIT" },
+  ]}
+/>
+
+This is a reimplementation of [iPortalTeam's Portal Gun Mod](https://modrinth.com/mod/portal-gun) for modern Forge and NeoForge versions. It brings back the handheld dual-portal device: shoot two linked round portals into walls and floors, then walk through them with [Immersive Portals](https://modrinth.com/mod/immersive-portals-neoforge) rendering and teleportation.
+
+## Features
+
+- Shoot two linked **round 2x1 portals** with the Portal Gun: one blue and one orange.
+- Portals use Immersive Portals for portal rendering and teleportation; the gun's ray trace can pass through an existing portal and place the new portal on the far side.
+- Animated gun model, claw and shooting animation powered by [GeckoLib](https://modrinth.com/mod/geckolib).
+- Original Portal sounds for shooting, opening and closing portals.
+- Server-side portal records saved with the world and a **Clear Portals** keybind so you can remove your portal pair without breaking blocks.
+- Custom portal colours per gun and per side through the `/portalgun customportalcolors` command.
+- An End restriction: the gun refuses to place portals in The End until the Ender Dragon has been defeated at least once.
+
+## Supported versions
+
+| Minecraft | Loader | Notes |
+| :--- | :--- | :--- |
+| 1.20.1 | Forge | Also listed for 1.20 on Modrinth |
+| 1.21.1 | NeoForge | Built with NeoForge ModDevGradle |
+
+## Requirements
+
+- [GeckoLib](https://modrinth.com/mod/geckolib) for gun, claw and portal animations.
+- [Immersive Portals](https://modrinth.com/mod/immersive-portals-neoforge) for Forge or NeoForge, which also brings its core library dependencies.
+
+Install both dependencies before adding the Portal Gun jar to your `mods` folder.
+
+## Quick start
+
+1. Install GeckoLib, Immersive Portals and the Portal Gun jar for your Minecraft version.
+2. Craft a **Portal Device Body** and a **Portal Device Claw**, then combine them into the **Portal Gun**. You can also grab all three items from the **Portal Gun** creative tab.
+3. Right-click to shoot the **orange** portal at a wall or floor. Left-click to shoot the **blue** portal.
+4. Walk into either portal to teleport to the other side.
+
+<Gallery
+  columns={2}
+  items={[
+    { src: "/images/galleries/portal-gun/portal-gun.png", alt: "The Portal Gun item in game", caption: "The Portal Gun in action." },
+    { src: "/images/galleries/portal-gun/recipe.png", alt: "Portal Gun crafting recipe", caption: "Crafting recipe." },
+  ]}
+/>
+
+## Explore the guide
+
+<Cards>
+  <Card title="Guide" href="/minecraft/portal-gun/guide" description="Crafting, shooting mechanics, controls, clearing portals and tips." />
+  <Card title="Custom colors" href="/minecraft/portal-gun/custom-colors" description="Change portal colors per gun using dye, team, integer or clear commands." />
+  <Card title="Development" href="/minecraft/portal-gun/development" description="Branches, build systems, source layout and building from source." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

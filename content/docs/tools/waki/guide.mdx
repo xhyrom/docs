@@ -1,0 +1,101 @@
+---
+title: Guide
+description: Understand how Waki authenticates, forwards and responds to requests
+---
+
+Waki is intentionally small. This page explains exactly what happens to a request so you can debug auth, provider or response issues.
+
+## Request lifecycle
+
+For every incoming request, `src/index.ts` does the following:
+
+1. **Verify the token.** Waki reads the `Authorization` header, splits it on the first space and compares the second part with `btoa(env.API_TOKEN)`.
+   - If verification fails and the request's `User-Agent` does not start with `wakatime`, Waki returns a redirect to the GitHub repository.
+   - If verification fails and the User-Agent does start with `wakatime`, Waki returns `401 Unauthorized` as plain text.
+2. **Parse providers.** `env.PROVIDERS` is parsed as JSON. If it is not an array or parsing fails, or the resulting list is empty, Waki returns `400 Invalid providers`.
+3. **Pick the main provider.** Waki finds the provider with `name === env.MAIN_PROVIDER`. If no provider has that name, it uses the first provider in the array.
+4. **Order providers.** Providers are sorted so the main provider is processed last. Its response becomes the response returned to the client.
+5. **Read the body once.** If the request has a body, Waki parses it based on `Content-Type`:
+   - `multipart/form-data` and `application/x-www-form-urlencoded`: `request.formData()` is read and cloned for each provider.
+   - `application/json`: parsed and re-serialized for each provider.
+   - anything else: read as text.
+6. **Forward sequentially.** For each provider, Waki builds a URL from the provider's `url`, appends the incoming request pathname and adds the provider's `token` as the `api_key` query parameter. It copies the original headers except `Authorization` and sends the method and cloned body.
+7. **Return the last response.** The response from the last provider (the main provider) is returned as-is.
+
+## Authentication details
+
+WakaTime clients send `Authorization: Basic <base64(api_key)>`. Waki expects the decoded value to be a base64 encoding of `API_TOKEN`, which is what WakaTime clients produce when `api_key` is set to `API_TOKEN` in `~/.wakatime.cfg`.
+
+The comparison is performed against `btoa(env.API_TOKEN)`, so:
+
+- `API_TOKEN` itself can be any string, for example a UUID v4.
+- The client `api_key` must be exactly the same string.
+- If you test with `curl`, send `-H "Authorization: Basic $(printf '%s' "$API_TOKEN" | base64)"` or the WakaTime-style Authorization header.
+
+## What is forwarded
+
+| Part of request | How Waki handles it |
+| :--- | :--- |
+| Method | Preserved (`GET`, `POST`, etc.) |
+| Path | Appended to the provider's base `url` |
+| Query parameters | Not copied from the original URL; only `api_key=<provider token>` is added |
+| Headers | All copied except `Authorization` |
+| JSON body | Parsed and re-serialized |
+| Form or multipart body | `FormData` parsed and cloned for each provider |
+| Text or other body | Read as text and sent as-is |
+| Response | The last provider's response, body and status |
+
+<DocNote title="Query parameters">
+  Waki forwards the incoming path and body but not the incoming query string. If a WakaTime endpoint
+  depends on query parameters such as a date range, those parameters are not passed through in the
+  current implementation.
+</DocNote>
+
+## Error behavior
+
+| Condition | Response |
+| :--- | :--- |
+| Missing or invalid token, WakaTime user agent | `401 Unauthorized` |
+| Missing or invalid token, browser or other user agent | Redirect to `https://github.com/xhyrom/waki` |
+| `PROVIDERS` invalid JSON, not an array, or empty | `400 Invalid providers` with plain text |
+| A provider returns an error status | Waki still continues; only the main provider's final response is returned |
+| A provider fetch throws a network error | The Worker request fails with an error because there is no per-provider retry or catch |
+
+Every provider receives every request, including read-only stats requests. Only the main provider's response is visible to your WakaTime client; errors or bodies from mirrored providers are discarded.
+
+## Example requests
+
+JSON heartbeat:
+
+```sh
+curl -X POST "https://waki.your-subdomain.workers.dev/users/current/heartbeats" \
+  -H "Authorization: Basic $(printf '%s' "$API_TOKEN" | base64)" \
+  -H "Content-Type: application/json" \
+  -H "User-Agent: wakatime/1.100.0" \
+  -d '{"entity":"/home/user/project/main.rs","time":1735689600,"is_write":true}'
+```
+
+Form heartbeat:
+
+```sh
+curl -X POST "https://waki.your-subdomain.workers.dev/users/current/heartbeats" \
+  -H "Authorization: Basic $(printf '%s' "$API_TOKEN" | base64)" \
+  -H "User-Agent: wakatime/1.100.0" \
+  -d "entity=/home/user/project/main.rs&time=1735689600&is_write=true"
+```
+
+Both requests reach every configured provider. The JSON body is re-serialized for each provider, and the WakaTime client's `api_key` is replaced by each provider's own token in the query string.
+
+## Limitations
+
+- Incoming query parameters are not forwarded.
+- Providers are called sequentially, not in parallel, and there is no retry on network errors.
+- Every provider must be reachable; a network error from any provider aborts the request.
+- The Worker has no cache or rate limiting beyond Cloudflare's defaults.
+- Responses from non-main providers are discarded, including their status codes.
+
+<Cards>
+  <Card title="Configuration" href="/tools/waki/configuration" description="Set up providers, main provider and WakaTime client." />
+  <Card title="Deployment" href="/tools/waki/deployment" description="Deploy and run locally." />
+  <Card title="Overview" href="/tools/waki" description="What Waki is and why to use it." />
+</Cards>

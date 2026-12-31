@@ -1,0 +1,92 @@
+---
+title: Custom colors
+description: Change your Portal Gun portal colors with the customportalcolors command
+---
+
+The Portal Gun supports custom colours for each side of a gun. Colours are stored on the item stack you are holding, so two Portal Guns can have different colours. The gun's tooltip lists the custom colour for each side after you set one.
+
+You need to hold the Portal Gun when running the command. The command is registered under the `portalgun` root.
+
+## Command syntax
+
+```text
+/portalgun customportalcolors set <side> dye <color> <texture|material|firework|text>
+/portalgun customportalcolors set <side> team <color>
+/portalgun customportalcolors set <side> integer <value>
+/portalgun customportalcolors clear <side>
+/portalgun customportalcolors clear all
+```
+
+| Part | Accepted values |
+| :--- | :--- |
+| `<side>` | `blue` or `orange` |
+| `<color>` for `dye` | A Minecraft dye colour name such as `red`, `lime`, `light_blue` or `purple` |
+| `<texture\|material\|firework\|text>` | Which shade of the dye to use |
+| `<color>` for `team` | A Minecraft chat/team colour name such as `aqua`, `gold` or `red` |
+| `<value>` for `integer` | A raw RGB integer |
+
+### Dye shades
+
+The `dye` form takes one extra argument that picks which colour value of the dye to use:
+
+| Shade | Which colour value is used |
+| :--- | :--- |
+| `texture` | The dye's texture diffuse colour |
+| `material` | The dye's map colour |
+| `firework` | The dye's firework colour |
+| `text` | The dye's chat text colour |
+
+For example, `red` looks slightly different depending on whether you pick `texture`, `material`, `firework` or `text`.
+
+### Team colours
+
+The `team` form uses Minecraft's chat colour names and converts them to an RGB value. It is not tied to a scoreboard team name; the argument is a colour such as `aqua` or `gold`.
+
+### Integer colours
+
+The `integer` form takes a decimal RGB integer. Values are stored as an int and applied directly to the portal overlay.
+
+## Examples
+
+```sh
+# Orange side uses the red dye texture shade
+/portalgun customportalcolors set orange dye red texture
+
+# Blue side uses the aqua chat colour
+/portalgun customportalcolors set blue team aqua
+
+# Orange side uses a raw RGB integer
+/portalgun customportalcolors set orange integer 16711680
+
+# Reset the blue side to its default colour
+/portalgun customportalcolors clear blue
+
+# Reset both sides
+/portalgun customportalcolors clear all
+```
+
+Default colours when nothing is customised:
+
+| Side | Default colour |
+| :--- | :--- |
+| Orange | `#EE7F1B` |
+| Blue | `#005DDF` |
+
+## When colours apply
+
+The colour is applied to the portal entity when you shoot that side of the pair. Existing portals keep their current colour until you shoot that side again. Clearing a custom colour resets that side to the default and shows the default colour the next time you shoot it.
+
+The command only works for players; the server replies with `You need to be holding a portal gun` if you run it without holding one.
+
+## Messages
+
+Successful commands send feedback:
+
+- `Set custom <side> portal color to <colour> for <item name>`
+- `Cleared custom <side> portal color for <item name>`
+- `Cleared all custom portal colors for <item name>`
+
+<Cards>
+  <Card title="Guide" href="/minecraft/portal-gun/guide" description="Crafting, shooting and controls." />
+  <Card title="Overview" href="/minecraft/portal-gun" description="Features and requirements." />
+</Cards>

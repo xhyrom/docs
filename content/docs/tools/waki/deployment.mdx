@@ -1,6 +1,6 @@
 ---
 title: Deployment
-description: Deploying Waki to Cloudflare Workers
+description: Deploying Waki to Cloudflare Workers and running it locally
 ---
 
 ## Requirements
@@ -24,7 +24,7 @@ description: Deploying Waki to Cloudflare Workers
    bun install
    ```
 
-3. **Configure the secrets:**
+3. **Configure secrets:**
 
    See [Configuration](/tools/waki/configuration) for `API_TOKEN`, `PROVIDERS` and `MAIN_PROVIDER`.
 
@@ -42,16 +42,58 @@ description: Deploying Waki to Cloudflare Workers
 
    `bun run deploy` runs `wrangler deploy` using the included `wrangler.toml`.
 
+5. **Check the deployment:**
+
+   ```sh
+   curl -i "https://waki.your-subdomain.workers.dev/users/current/statusbar/today" \
+     -H "Authorization: Basic $(printf '%s' "$API_TOKEN" | base64)" \
+     -H "User-Agent: wakatime/1.100.0"
+   ```
+
 ## Local development
 
 ```sh
 bun run dev
 ```
 
-This starts `wrangler dev` locally. Put local values for `API_TOKEN`, `PROVIDERS` and `MAIN_PROVIDER` in a `.dev.vars` file so Waki can read them during development.
+This starts `wrangler dev` locally. Put local values for `API_TOKEN`, `PROVIDERS` and `MAIN_PROVIDER` in a `.dev.vars` file so Waki can read them during development. `bun run start` runs the same `wrangler dev` command.
 
-## Notes
+## Worker configuration
 
-- `wrangler.toml` sets `compatibility_flags = ["nodejs_compat"]` and `main = "src/index.ts"`.
-- Requests to a Worker URL without a valid token are redirected to GitHub, while requests from a WakaTime user agent get a `401 Unauthorized` response.
-- If `PROVIDERS` is empty or invalid JSON, Waki responds with `400 Invalid providers`.
+`wrangler.toml` sets:
+
+- `name = "waki"`
+- `main = "src/index.ts"`
+- `compatibility_date = "2024-05-12"`
+- `compatibility_flags = ["nodejs_compat"]`
+
+The Worker uses only Web APIs (`Request`, `Response`, `URL`, `FormData`, `Headers`), so there is no external service binding or database to configure.
+
+## Package scripts
+
+| Script | Command | Purpose |
+| :--- | :--- | :--- |
+| `bun run deploy` | `wrangler deploy` | Build and upload the Worker |
+| `bun run dev` | `wrangler dev` | Run locally with hot reload |
+| `bun run start` | `wrangler dev` | Alias for local development |
+| `bun run test` | `vitest` | Run the Vitest watch mode configured in the repo |
+| `bun run cf-typegen` | `wrangler types` | Regenerate Cloudflare Worker types |
+
+The repository includes a `vitest.config.ts` and Worker test tooling in `package.json`; add your own test files under the Worker test include path if you want automated tests.
+
+## Behavior notes
+
+- Requests to the Worker without a valid token are redirected to GitHub for browser user agents; WakaTime user agents get a `401 Unauthorized` response.
+- If `PROVIDERS` is empty, invalid JSON or not an array, Waki responds with `400 Invalid providers`.
+- If a provider URL is unreachable, the request fails because provider fetches happen sequentially without retries. Check each provider URL before deploying.
+- If `MAIN_PROVIDER` does not match a provider name, the first provider in `PROVIDERS` becomes the main provider.
+
+## Custom domain
+
+You can attach a custom domain or route to the Worker in the Cloudflare dashboard or with Wrangler configuration. Then use that domain as `api_url` in your WakaTime client. No code changes are required because Waki preserves the incoming request path.
+
+<Cards>
+  <Card title="Configuration" href="/tools/waki/configuration" description="Environment variables, providers and WakaTime client setup." />
+  <Card title="Guide" href="/tools/waki/guide" description="Request flow and error behavior." />
+  <Card title="Source code" href="https://github.com/xhyrom/waki" description="TypeScript source and issues on GitHub." />
+</Cards>

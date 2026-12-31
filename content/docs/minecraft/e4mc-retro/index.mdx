@@ -6,7 +6,7 @@ description: Open LAN worlds to the internet on older Minecraft versions
 <ProjectHero
   slug="e4mc-retro"
   icon="/images/projects/e4mc-retro-icon.webp"
-  tagline="A backport of e4mc that lets friends join your LAN world over the internet — even on old Minecraft versions."
+  tagline="A backport of e4mc that lets friends join your LAN world over the internet on Minecraft 1.4 through 1.16."
   links={[
     { label: "Modrinth", href: "https://modrinth.com/mod/e4mc-retro" },
     { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/e4mc-retro" },
@@ -14,22 +14,22 @@ description: Open LAN worlds to the internet on older Minecraft versions
   ]}
   tags={["Forge", "Fabric", "Legacy Fabric", "Ornithe", "Quilt", "Rift"]}
   facts={[
-    { label: "Supported", value: "1.4 – 1.16" },
+    { label: "Supported", value: "1.4.7 – 1.16.x" },
     { label: "Backends", value: "cloudflared / quiclime" },
-    { label: "License", value: "Open source" },
+    { label: "Config", value: "config/e4mc-retro/e4mc-retro.toml" },
   ]}
 />
 
-**e4mc Retro** is a backport of the [e4mc](https://modrinth.com/mod/e4mc) mod. It lets you open your Minecraft LAN world to anyone over the internet — no port forwarding, no VPN, no server setup — on versions the original mod doesn't support.
+**e4mc Retro** is a backport of the [e4mc](https://modrinth.com/mod/e4mc) mod. It lets you open your Minecraft LAN world to anyone over the internet without port forwarding, a VPN or a dedicated server. Unlike the original e4mc, which starts at Minecraft 1.17, e4mc Retro covers old versions from 1.4.7 through 1.16.x.
 
 ## How it works
 
-e4mc is a reverse tunneling proxy for Minecraft. It temporarily exposes your local LAN server through a public address, then hands that address to your friends. Once the world is closed, the tunnel goes away.
+A Minecraft LAN world normally listens on your local network only. e4mc Retro creates a tunnel to that local server and gives the tunnel a public address. You share the address with your friends and they connect to it like any other Minecraft server. When you stop hosting or close the world, the tunnel goes away.
 
 e4mc Retro ships with two tunnel backends:
 
-- **cloudflared** (default) — uses Cloudflare's quick tunnels. Connecting players also need e4mc Retro installed when joining a `cloudflared://` address.
-- **quiclime** — a small relay-based backend. Useful as a fallback or when cloudflared can't download or start.
+- **cloudflared** (default): runs Cloudflare quick tunnels. Cloudflare's quick tunnel gives you a `cloudflared://` address. Connecting players must also have e4mc Retro installed so their client can translate that address into a local tunnel proxy.
+- **quiclime**: a relay-based tunnel. It connects to a QUIC relay (chosen through the e4mc broker or a fixed relay from the config) and assigns a public domain. Connecting players do not need the mod installed. It is also the automatic fallback when cloudflared cannot be initialized or downloaded.
 
 <Figure
   wide
@@ -40,26 +40,33 @@ e4mc Retro ships with two tunnel backends:
 
 ## Features
 
-- Works on old Minecraft versions from **1.4 to 1.16**, across Forge, Fabric, Legacy Fabric, Ornithe, Quilt and Rift where supported.
-- Opens a LAN world with the normal **Open to LAN** button — no extra screen to configure.
-- Shows the public address in chat next to the local port.
-- Optional whitelist and dedicated-server commands such as `/ban` and `/whitelist` on LAN worlds.
-- Configurable backend, broker and relay settings in `config/e4mc-retro/e4mc-retro.toml`.
+- Works on Minecraft versions from **1.4.7 to 1.16.x**, with loader builds for Forge, Legacy Fabric, Ornithe, Rift, Fabric and Quilt where each version supports them.
+- Uses the normal **Open to LAN** button. There is no separate hosting screen or account login.
+- Prints the public domain in chat next to the local port when the tunnel is ready.
+- Optional dedicated-server commands such as `/ban`, `/pardon`, `/banlist` and `/whitelist` are available to the world host on LAN worlds.
+- Configurable backend, broker, relay, whitelist and TLS options in `config/e4mc-retro/e4mc-retro.toml`.
+- Works with the original e4mc workflow: `/e4mc stop`, `/e4mc restart` and `/e4mc offline` command subcommands are available to the host.
 
 ## Quick start
 
-1. Install e4mc Retro for your Minecraft version and mod loader.
-2. Start a world and click **Open to LAN**.
-3. A public domain appears in chat next to the local port.
-4. Share the domain with your friends so they can connect.
+1. Install the e4mc Retro jar for your Minecraft version and mod loader.
+2. Start a singleplayer world and click **Open to LAN**.
+3. Wait for the chat message that says `Local game hosted on domain [...]`. The domain is the address to share.
+4. Share the domain with your friends. With the default cloudflared backend they also need e4mc Retro installed. With the quiclime backend they can connect with vanilla Minecraft.
+5. To close the tunnel without closing the world, run `/e4mc stop`. Use `/e4mc restart` to start a new tunnel.
 
-<DocNote title="Minecraft 1.4.7 (Forge)">
-  Put the downloaded `.jar` in the **`coremods`** folder instead of `mods` (create it if it
-  doesn't exist) and launch with Java 8. Players connecting with the default `cloudflared`
-  backend also need the same jar in their `coremods` folder.
+<DocNote title="Minecraft 1.4.7 (Forge) and 1.6.x">
+  On 1.4.7 the jar belongs in the **`coremods`** folder, not `mods`. Create the folder if it
+  does not exist and launch with Java 8. When the host uses the default `cloudflared` backend,
+  connecting players need the same jar in their `coremods` folder. Minecraft 1.6.x builds also
+  require Java 8.
 </DocNote>
 
+## Explore the guide
+
 <Cards>
-  <Card title="Usage & configuration" href="/minecraft/e4mc-retro/usage" description="Backends, config options and the full version table." />
-  <Card title="All Minecraft mods" href="/minecraft" />
+  <Card title="Usage & configuration" href="/minecraft/e4mc-retro/usage" description="Backends, commands, config options and the full version and loader table." />
+  <Card title="Troubleshooting" href="/minecraft/e4mc-retro/troubleshooting" description="TLS errors, cloudflared fallbacks, Mixin crashes and connection problems." />
+  <Card title="Development" href="/minecraft/e4mc-retro/development" description="Version branches, module layout, broker and relay services." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
 </Cards>

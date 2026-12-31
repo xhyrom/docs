@@ -1,0 +1,83 @@
+---
+title: Development
+description: Repository layout, implementation notes and building Create Beamline from source
+---
+
+This page is for working on Beamline itself. The repository uses Architectury Loom with a shared `common` module and loader-specific modules.
+
+## Repository layout
+
+| Path | What lives there |
+| :--- | :--- |
+| `common/` | Block, block entity, item, networking, screens and shared resources |
+| `fabric/` | Fabric entrypoints, mixins, recipe and Fabric metadata |
+| `forge/` | Forge entrypoints, mixins, recipe and Forge metadata |
+| `gradle.properties` | Minecraft, Create, loader and mod versions for the branch |
+
+The repository has two long-lived version branches:
+
+| Branch | Minecraft | Create | Modules | Java |
+| :--- | :--- | :--- | :--- | :--- |
+| `ver/1.20.1` | 1.20.1 | 6.0.7 | `common`, `fabric`, `forge` | 17 |
+| `ver/1.21.1` | 1.21.1 | 6.0.8 | `common`, `neoforge` | 21 |
+
+## How a connection works
+
+A Smart Display Link block entity stores a list of connections. Each connection contains:
+
+- `name`: optional custom name shown in the selection screen;
+- `targetOffset`: block position relative to the link block;
+- `source` and `sourceConfig`: the chosen display source on the attached block and its saved settings;
+- `targetLine`: which line on the target block receives the data.
+
+When the link updates, it reads the source block on its facing side, gathers the available `DisplaySource` entries, and calls `transferData` for each configured connection with a `SmartDisplayLinkContext`. The context exposes the link block entity and the current connection so display sources can store and read their own settings per connection.
+
+The client receives the connection list and the chosen source ids through the block entity update packet. Opening the screen sends a `SmartDisplayLinkConfigurationPacket` back to the server with the name, selected source, source config and target line.
+
+## Target selection
+
+The Smart Display Link item extends `MultipleClickToLinkBlockItem`, which stores selected positions in the item's NBT under `SelectionList`. Selection data also records the dimension.
+
+- On each client tick, selected targets in the current dimension are drawn with Create's outliner.
+- Placement writes the selected positions as `TargetOffset` entries into the block entity tag on the item, then places the block normally.
+- Right-clicking an existing Smart Display Link adds entries directly to its connection list.
+- Distance is checked against Create's `displayLinkRange` server config.
+- `SmartDisplayLinkBlockItem` compares targets using `DisplayTarget.getMultiblockBounds`, so different blocks in one multiblock target do not create duplicate connections.
+
+## Building from source
+
+Use the branch for the Minecraft version you want to build, then run the Gradle wrapper:
+
+```sh
+git clone https://github.com/xhyrom/beamline
+cd beamline
+git switch ver/1.20.1
+./gradlew build
+```
+
+The built jars are produced by the loader subprojects under `fabric/build/libs/` and `forge/build/libs/` on the 1.20.1 branch, or `neoforge/build/libs/` on the 1.21.1 branch. Use JDK 17 for the 1.20.1 branch and JDK 21 for the 1.21.1 branch.
+
+To test in a development client, use the Loom run configurations provided by the loader subprojects:
+
+```sh
+# On ver/1.20.1
+./gradlew :fabric:runClient
+./gradlew :forge:runClient
+
+# On ver/1.21.1
+./gradlew :neoforge:runClient
+```
+
+## Adding a display source or target
+
+Beamline does not maintain its own registry of display sources or targets. New Create display sources and targets are picked up from Create's registries automatically. If you are writing an addon that adds a display source, implement Create's `DisplaySource` interface and register it with Create; no Beamline change is needed.
+
+## Release metadata
+
+The root build uses `mod-publish-plugin` to publish Fabric and Forge builds to Modrinth and CurseForge. Publishing expects `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` environment variables or Gradle properties, and uses the project ids configured in `build.gradle.kts`.
+
+<Cards>
+  <Card title="Overview" href="/minecraft/beamline" description="What Beamline does and what you need to run it." />
+  <Card title="Guide" href="/minecraft/beamline/guide" description="Crafting, linking targets and configuring connections." />
+  <Card title="Source code" href="https://github.com/xhyrom/beamline" description="Branches, issues and pull requests on GitHub." />
+</Cards>

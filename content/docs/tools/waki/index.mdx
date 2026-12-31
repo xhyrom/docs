@@ -5,9 +5,10 @@ description: WakaTime integration proxy running on Cloudflare Workers
 
 <ProjectHero
   slug="waki"
-  tagline="Forward WakaTime heartbeats to multiple instances at once, from one tiny Cloudflare Worker."
+  tagline="Forward WakaTime requests to multiple instances at once from one tiny Cloudflare Worker."
   links={[
     { label: "GitHub", href: "https://github.com/xhyrom/waki" },
+    { label: "Guide", href: "/tools/waki/guide" },
     { label: "Deployment", href: "/tools/waki/deployment" },
     { label: "Configuration", href: "/tools/waki/configuration" },
   ]}
@@ -21,7 +22,7 @@ description: WakaTime integration proxy running on Cloudflare Workers
 
 **Waki** stands for **Wak**aTime **I**ntegration Proxy. It is a small proxy server that forwards your coding activity requests to multiple WakaTime-compatible instances at the same time.
 
-It runs fully on [Cloudflare Workers](https://workers.cloudflare.com/), so there's no server to babysit — just a low-latency endpoint that keeps your coding stats in sync across services.
+It runs fully on [Cloudflare Workers](https://workers.cloudflare.com/), so there is no server to maintain. You point your WakaTime client at the Worker, and Waki sends every request to every configured provider.
 
 ## How it works
 
@@ -32,19 +33,39 @@ It runs fully on [Cloudflare Workers](https://workers.cloudflare.com/), so there
   caption="One endpoint from your editor; every provider gets a copy."
 />
 
-- Every request — heartbeats, stats, project lists and everything else — is forwarded to **all** configured providers, each with its own API token.
-- One provider is marked as the **main provider**. It is called last, so its response is what your WakaTime client receives. That means dashboards and stats come from the main provider while heartbeats still reach every mirror.
-- Requests are authenticated with `API_TOKEN`. If the token doesn't match, the Worker returns `401 Unauthorized` to WakaTime clients or redirects browsers to the GitHub repository.
-- The Worker supports JSON, form, multipart and plain-text request bodies and forwards your headers except `Authorization`.
+- Every request (heartbeats, stats, project lists and anything else the WakaTime client sends) is forwarded to **all** configured providers, each with its own API token.
+- One provider is marked as the **main provider**. It is processed last, so its response is the one returned to your WakaTime client. Its dashboards and stats stay the source of truth while every provider receives the same heartbeats.
+- Requests are authenticated with `API_TOKEN`. The WakaTime client sends its API key in the `Authorization` header; Waki compares that value with the base64-encoded `API_TOKEN`.
+- If the token does not match, WakaTime clients get `401 Unauthorized`, while browser requests are redirected to the GitHub repository.
+- Waki supports JSON, form, multipart and plain-text request bodies and forwards headers except `Authorization`.
 
 ## Highlights
 
-- Fan out every heartbeat to multiple WakaTime-compatible APIs, like wakatime.com and Wakapi.
-- Pick one main provider for stats and dashboard requests.
-- Protect the endpoint with an `API_TOKEN` secret — use the same value as the API key in your WakaTime client.
+- Fan out every heartbeat to multiple WakaTime-compatible APIs such as wakatime.com and Wakapi.
+- Pick one main provider for stats and dashboard responses.
+- Protect the endpoint with an `API_TOKEN` secret and use the same value as the API key in your WakaTime client.
 - Configure everything with Worker secrets and a small JSON array.
 
+## Requirements
+
+- [Bun](https://bun.sh) for local dependency installation and scripts.
+- A [Cloudflare](https://cloudflare.com) account and a Wrangler login.
+- One or more WakaTime-compatible API instances with their own API keys.
+
+## Quick start
+
+1. Clone the repository and install dependencies with `bun install`.
+2. Set `API_TOKEN`, `PROVIDERS` and `MAIN_PROVIDER` as Worker secrets.
+3. Deploy with `bun run deploy`.
+4. Configure your WakaTime client with the Worker URL as `api_url` and `API_TOKEN` as `api_key`.
+
+Full steps are in the [Deployment](/tools/waki/deployment) and [Configuration](/tools/waki/configuration) guides.
+
+## Explore the docs
+
 <Cards>
-  <Card title="Deployment" description="Clone, install with Bun and deploy to Workers." href="/tools/waki/deployment" />
-  <Card title="Configuration" description="Set secrets, list providers and point your editor at Waki." href="/tools/waki/configuration" />
+  <Card title="Guide" href="/tools/waki/guide" description="Request flow, authentication, body handling, response rules and limitations." />
+  <Card title="Configuration" href="/tools/waki/configuration" description="Environment variables, provider format, examples and WakaTime client config." />
+  <Card title="Deployment" href="/tools/waki/deployment" description="Deploy to Cloudflare Workers and run locally with .dev.vars." />
+  <Card title="Source code" href="https://github.com/xhyrom/waki" description="TypeScript source and issues on GitHub." />
 </Cards>

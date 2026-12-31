@@ -6,7 +6,7 @@ description: Google Play Store API service for stable, beta and alpha channels
 <ProjectHero
   slug="sniff"
   icon="/images/projects/sniff-logo.gif"
-  tagline="A small Rust API that fetches Google Play Store app details across stable, beta and alpha release channels."
+  tagline="A small Rust API that fetches Google Play Store app details and download links across release channels."
   links={[
     { label: "GitHub", href: "https://github.com/xhyrom/sniff" },
     { label: "API reference", href: "/tools/sniff/api" },
@@ -19,41 +19,67 @@ description: Google Play Store API service for stable, beta and alpha channels
   ]}
 />
 
-**Sniff** is a specialized API service for retrieving Google Play Store app details across release channels (stable, beta and alpha). It returns app metadata such as the title, developer, description, version code and name, download size, recent changes, target SDK and store listing details.
+**Sniff** is a specialized API service for retrieving Google Play Store app details across release channels (stable, beta and alpha). It returns store listing data, version metadata, recent changes, target SDK, offers and download links for APKs, split APKs, additional files and DEX metadata.
+
+It is built in Rust as a Cloudflare Worker using an Axum-style router and a fork of the `rs-google-play` library modified to run on Workers.
 
 ## Features
 
-- **Multi-channel support** — read app details from stable, beta and alpha tracks where available.
-- **Smart track detection** — the all-channels endpoint reports which channels an app actually has, and the specific-channel endpoint only returns a channel when it exists.
-- **App details + download links** — fetch version metadata and get download URLs for split APKs and additional files by version code.
-- **Unified JSON responses** — every response uses the same `{ success, data, error }` envelope.
-- **Serverless by design** — runs on Cloudflare Workers with low latency worldwide.
+- **Multi-channel support**: the all-channels endpoint returns stable details and includes beta and alpha for packages enabled for those channels.
+- **Channel allowlist**: stable is always attempted for a package. Beta and alpha are attempted only for packages listed in the worker's beta and alpha package sets (currently `com.discord`), so you can control which apps trigger beta and alpha logins.
+- **App details and download links**: fetch store metadata by package name and channel, and get download URLs by version code.
+- **Unified JSON envelope**: every response uses `{ "success", "data", "error" }`.
+- **OpenAPI document**: `GET /openapi.json` serves the generated OpenAPI specification for the API.
+- **Serverless**: runs on Cloudflare Workers with per-track Google account credentials stored as secrets.
 
 ## Quick start
 
-Sniff is self-hosted on Cloudflare Workers. Use your own deployed Worker URL as the base URL:
+Sniff is self-hosted. Use your own deployed Worker URL as the base URL:
 
 ```sh
-# All available channels for an app
-curl "https://your-worker.workers.dev/v1/details/com.discord"
+# All configured channels for an app, plus the X-Available-Channels header
+curl -i "https://your-worker.workers.dev/v1/details/com.discord"
 
 # One specific channel
 curl "https://your-worker.workers.dev/v1/details/com.discord/stable"
 
-# Download URLs for a specific version code
+# Download information for a specific version code
 curl "https://your-worker.workers.dev/v1/download/com.discord/stable/289020"
+
+# Generated OpenAPI document
+curl "https://your-worker.workers.dev/openapi.json"
 ```
 
-The all-channels endpoint also sends an `X-Available-Channels` response header with a comma-separated list of channels the app has. See the [API reference](/tools/sniff/api) for response examples and parameters.
+The `GET /` root of the worker redirects to the documentation URL configured in `src/lib.rs`.
+
+## What a response contains
+
+App details are returned under `data`:
+
+- `item`: the store listing. Fields can include `id`, `sub_id`, `type`, `category_id`, `title`, `creator`, `description_html`, `subtitle`, `promotional_description`, `mature`, `available_for_preregistration`, `force_shareability`, `offer[]`, `details.app_details` and `app_info.section[]`.
+- `details.app_details`: version code, version string, download size, developer name, email and website, download count text, package name, recent changes HTML, update date, target SDK version and optional `major_version_number`, `title` and `app_type`.
+- Top-level fields such as `footer_html`, `enable_reviews`, `features` and `discovery_badge` when the Play API returns them.
+
+Not every field is present for every app; the serializer omits missing optional fields. The [API reference](/tools/sniff/api) lists endpoints, status codes and response shapes in detail.
 
 ## How it works
 
-1. Your request hits the Worker with a package name and optionally a channel and version code.
-2. Sniff talks to Google Play using the configured device and account credentials for each track.
-3. It returns the app details or download information in a JSON envelope.
+1. A request reaches the Worker with a package name and optionally a channel and version code.
+2. `ClientRegistry` lazily creates and logs in a `GooglePlayClient` for each needed channel using `DEVICE_NAME` and the channel's email and AAS token.
+3. The stable client is always initialized. Beta and alpha clients are only used when the package is in the corresponding allowlist.
+4. Sniff calls the Play API through the local `gpapi` crate and returns the parsed details or download tuple in the JSON envelope.
+
+<DocNote title="Credentials">
+  Sniff needs a Google account and AAS token per channel you enable. The AAS token is obtained
+  from an OAuth token using the included `oauth2aas` tool. See [Deployment](/tools/sniff/deployment)
+  for the full token flow and Worker secret setup.
+</DocNote>
+
+## Explore the docs
 
 <Cards>
-  <Card title="API reference" description="Endpoints, parameters and response shapes." href="/tools/sniff/api" />
-  <Card title="Deployment" description="Environment variables for a Cloudflare Worker." href="/tools/sniff/deployment" />
-  <Card title="Source code" href="https://github.com/xhyrom/sniff" description="Rust source, issues and releases." />
+  <Card title="API reference" href="/tools/sniff/api" description="Every endpoint, parameter, response field and status code." />
+  <Card title="Deployment" href="/tools/sniff/deployment" description="Get AAS tokens, configure secrets and deploy to Cloudflare Workers." />
+  <Card title="Development" href="/tools/sniff/development" description="Workspace crates, channel allowlists, local development and building." />
+  <Card title="Source code" href="https://github.com/xhyrom/sniff" description="Rust source, issues and releases on GitHub." />
 </Cards>
