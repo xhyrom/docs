@@ -1,0 +1,79 @@
+---
+title: Development
+description: Version branches, building from source and the headless end-to-end test
+---
+
+Time Controller is a Fabric mod with one branch per Minecraft version group. The code is small and focused on server tick control, client sync and the three items.
+
+## Branches and versions
+
+| Branch | Minecraft versions |
+| :--- | :--- |
+| `1.19.3` | 1.19.3 and 1.19.4 |
+| `1.20` | 1.20 and 1.20.1 |
+| `1.20.4` | 1.20.4 |
+| `1.21` | 1.21 through 1.21.3 |
+| `1.21.4` | 1.21.4 |
+| `1.21.5` | 1.21.5 |
+| `1.21.6` | 1.21.6 |
+| `1.21.7` | 1.21.7 |
+| `1.21.8` | 1.21.8 |
+| `1.21.10` | 1.21.9 and 1.21.10 |
+| `1.21.11` | 1.21.11 |
+| `26.1` | 26.1 through 26.1.2 |
+| `26.2` | 26.2 |
+| `26.3` | 26.3 |
+| `26.4` | 26.4 and 26.4.1 |
+
+## Code layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `items/` | Registers the three items and the creative tab; item use logic lives in `TimeManipulationItem` |
+| `commands/` | Registers `/timecontrol` and its subcommands with gamemaster permission checks |
+| `TimeControlMod` | Registers the payload type and sends time status packets |
+| `accessor/` | Interfaces used by Mixins to read and write server tick rate, stopper and cooldown state |
+| `mixin/` | Server and client Mixins for tick rate, chunk and entity ticking, item cooldowns, client timers and rendering |
+
+The server Mixins override `MinecraftServer` to store the rate and stopper, call `tickRateManager().setTickRate(rate * 20)` when the rate changes, and broadcast a `TimeControlTimePayload` with the rate and stopper entity id. The client stores that state on `ClientLevel`, and client Mixins adjust the local timer, entity rendering and particles so visuals follow the server rate.
+
+The stopper path pauses `ServerLevel.tick`, `ServerChunkCache.tickChunks` and non-stopper player ticking. The stopper's own entity keeps ticking so they can move in frozen time. If the stored stopper is no longer online, the stop state clears automatically.
+
+## Building
+
+Each Minecraft version group lives on its own branch:
+
+```sh
+git clone https://github.com/xhyrom/timecontrol
+cd timecontrol
+git switch 1.21.11
+./gradlew build
+```
+
+Use JDK 21 for branches up to 1.21.11 and JDK 25 for the 26.x branches. The built jar is written to `build/libs/`.
+
+## End-to-end test
+
+The project includes a headless test that runs a real Minecraft client with an offline account on a private Xvfb display. It creates a creative world with commands enabled and verifies:
+
+- `/timecontrol` command limits and feedback;
+- the Time Accelerator, Time Decelerator and Time Stopper item behaviour;
+- the held-item overlay text;
+- that game time runs faster at 800%, freezes while stopped and resumes afterwards.
+
+Run it after building a branch:
+
+```sh
+./gradlew build
+python3 e2e/run.py --minecraft 26.4.1 --jar build/libs
+```
+
+On Linux you need Python 3 (standard library only), Xvfb, xdotool, ImageMagick, Mesa software rendering with EGL for Minecraft 26.3 and newer, and x11-xserver-utils. Use Java 25 for HeadlessMC and pass the game's JDK with `--game-java` when it differs from your default. Downloads need internet access, and you should run one test at a time.
+
+`build/e2e/` stores cached downloads, screenshots, launcher logs and per-player logs. To add another Minecraft release to the test matrix, update `.github/workflows/build.yml` and check the English button labels in `run.py` and the overlay strings in `src/main/resources/assets/timecontrol/lang/en_us.json`.
+
+<Cards>
+  <Card title="Overview" href="/minecraft/time-controller" description="What Time Controller is and what it adds." />
+  <Card title="Guide" href="/minecraft/time-controller/guide" description="Rate steps, commands and multiplayer behaviour." />
+  <Card title="Source code" href="https://github.com/xhyrom/timecontrol" description="Branches, issues and pull requests on GitHub." />
+</Cards>

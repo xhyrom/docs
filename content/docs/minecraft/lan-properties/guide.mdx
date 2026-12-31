@@ -1,0 +1,123 @@
+---
+title: Guide
+description: Use the Properties editor, save per-world settings and understand whitelist and Hybrid Mode
+---
+
+## Opening the Properties editor
+
+The button location depends on your Minecraft version:
+
+| Minecraft version | Where the Properties button is |
+| :--- | :--- |
+| 1.7 and up through 26.1 | In the **Open to LAN** screen |
+| 26.2 | Under **Multiplayer Options** |
+| 26.3 and newer | Under **World Options** |
+
+The screen lists the properties supported for your game version in alphabetical order. Each row shows a readable label and the raw property key in its tooltip.
+
+![Minecraft Open to LAN screen with the Properties button in the top-left corner](/images/galleries/lan-properties/lan-screen.webp)
+
+![The LAN Properties editor showing Hybrid Mode, Max Players, MOTD and Online Mode fields](/images/galleries/lan-properties/editor.webp)
+
+## Editing values
+
+The editor uses different controls for different types of property:
+
+- **Booleans** (`true` or `false`) become an on/off toggle.
+- **Numbers** become text fields. If a value is not a valid integer, the text turns red and the previous valid value is kept. `server-port` must be between 1024 and 65535.
+- **Text values** such as `motd` and `resource-pack` accept free text. The field size grows for long values.
+- **Hybrid Mode** is a boolean property added by LAN Properties. It appears in the list like any other property.
+
+Click **Done** to close the editor. The values are written to the world's `server.properties` file. The **Open World Folder** button opens the save directory so you can inspect the file or edit `whitelist.json`.
+
+Changes are saved when you close the editor. If the world is already published to LAN, LAN Properties applies the runtime settings to the running integrated server immediately. Some settings still need a world reload because Minecraft reads them only when the server is constructed.
+
+## Per-world server.properties
+
+Each world has its own file at:
+
+```text
+saves/<world-folder>/server.properties
+```
+
+The file uses the standard Java properties format and the standard dedicated server key names. You can edit it by hand while the world is closed; LAN Properties loads it when the world opens.
+
+The Open to LAN screen looks at `server-port` first. If the port is a valid number between 1024 and 65535 and is currently free, the screen prefers that port. After a successful LAN publish, the port Minecraft actually used is written back to `server-port` so the next session can try the same port again.
+
+## Fresh worlds and singleplayer defaults
+
+When a world does not have a `server.properties` yet, LAN Properties creates one from the current integrated server settings and fills in values that keep singleplayer behaviour instead of dedicated-server defaults:
+
+| Property | Fresh-world value | Why |
+| :--- | :--- | :--- |
+| `hybrid-mode` | `true` | Enables the mod's UUID fallback |
+| `allow-flight` | `true` | Singleplayer allows flight mods by default |
+| `enforce-secure-profile` | `false` | Local players do not always have secure profiles |
+| `max-players` | `8` | Matches the classic LAN player cap |
+| `op-permission-level` | `2` | Standard singleplayer operator level |
+| `pause-when-empty-seconds` | `0` | Keeps the integrated server behaviour |
+| `white-list` | `false` | Prevents a fresh world from turning away LAN guests |
+
+Existing worlds keep the values already in their `server.properties`, with `hybrid-mode` added if it is missing.
+
+## Whitelist
+
+Set `white-list=true` to only allow players listed in `whitelist.json`. LAN Properties loads the file using the same format as a dedicated server when the world is published and enables whitelist enforcement. The host of the singleplayer world is always allowed to join, even if their name is missing from the file.
+
+- Use a JSON array of objects with `uuid` and `name` fields, matching the dedicated server format.
+- `enforce-whitelist=true` removes players from the session if they are taken off the list while online.
+- On Minecraft 1.12.2, the LAN screen has no vanilla whitelist support; use newer versions for full whitelist workflows.
+
+## Hybrid Mode
+
+`hybrid-mode` solves the classic problem with `online-mode=false`: players with premium accounts lose their real UUIDs when they connect to an offline-mode server, which can affect inventories and permissions.
+
+When `online-mode=false` and `hybrid-mode=true`:
+
+1. A player joins using their username.
+2. LAN Properties asks the Mojang API for an account with that username.
+3. If an account exists and the API responds, the player gets the official UUID.
+4. If the username is not a valid account or the API is unreachable within the five second timeout, the player gets a normal offline UUID.
+
+This keeps premium player data consistent while still allowing offline players into the world. If you do not want any Mojang API lookups, set `hybrid-mode=false`.
+
+## Changing settings while hosting
+
+If you edit properties while the LAN world is already published, LAN Properties applies the values that can be changed on a running integrated server:
+
+- authentication (`online-mode`),
+- proxy connection prevention,
+- MOTD,
+- player idle timeout,
+- whitelist and whitelist enforcement,
+- player limit,
+- rate limit,
+- entity broadcast range,
+- forced game mode,
+- console and RCON broadcast behaviour.
+
+Settings that vanilla reads at startup, such as the port or resource pack, are saved for the next time you open or publish the world.
+
+## Version notes
+
+- **Minecraft 1.12.2** uses the classic property screen. The vanilla 1.12.2 LAN screen lacks the port field, player limit and whitelist controls, so those workflows are limited there.
+- **Minecraft 26.x** uses Java 25. Fabric builds for 1.21.9 and newer need Fabric Loader 0.20.1 or newer; Quilt builds for 1.21.9 and newer need Quilt Loader 0.30.1 or newer.
+- **NeoForge 26.4.1** builds use beta NeoForge builds.
+- **Fabric** builds require Fabric API. Quilt builds should use Quilted Fabric API.
+
+## Troubleshooting
+
+| Problem | Cause | Fix |
+| :--- | :--- | :--- |
+| Properties button is missing | Wrong jar version or mod did not load | Check the log and confirm the jar matches your Minecraft version and loader |
+| Number field stays red and refuses a value | Invalid integer or port outside 1024 to 65535 | Enter a whole number; for `server-port`, use 1024 through 65535 |
+| Whitelist blocks everyone | `white-list=true` but `whitelist.json` is missing or malformed | Add the players to `whitelist.json` or turn `white-list` off |
+| Offline players get odd UUIDs with Hybrid Mode | Username matches a real Mojang account, or API lookup was unreachable | Disable `hybrid-mode` if you want pure offline UUIDs every time |
+| Settings revert after reopening the world | The world's `server.properties` was replaced or not saved | Close the editor with Done, then check `saves/<world>/server.properties` |
+| The world uses a different port than requested | The preferred port was already in use | Stop the other process or pick another free port |
+
+<Cards>
+  <Card title="Properties reference" href="/minecraft/lan-properties/properties" description="The full property list and version support table." />
+  <Card title="Development" href="/minecraft/lan-properties/development" description="Build the jars and run the test suite." />
+  <Card title="Overview" href="/minecraft/lan-properties" description="What LAN Properties adds to your world." />
+</Cards>

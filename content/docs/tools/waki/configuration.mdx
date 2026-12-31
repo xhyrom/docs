@@ -3,7 +3,7 @@ title: Configuration
 description: Configuring Waki environment variables and your WakaTime client
 ---
 
-Waki reads its configuration from environment variables stored in your Cloudflare Worker. You can set them in the Cloudflare dashboard or with the `wrangler` CLI.
+Waki reads its configuration from environment variables stored in your Cloudflare Worker. You can set them in the Cloudflare dashboard or with the Wrangler CLI.
 
 ## Environment variables
 
@@ -11,7 +11,7 @@ Waki reads its configuration from environment variables stored in your Cloudflar
 | :--- | :--- |
 | `API_TOKEN` | Secret token used to authenticate your WakaTime client. A UUID v4 is a good choice. Use this same value as the `api_key` in your WakaTime config. |
 | `PROVIDERS` | JSON array of providers. Each provider needs a `name`, a base `url` and its own `token`. |
-| `MAIN_PROVIDER` | The `name` of the provider that answers stats and other read requests. If it isn't found, Waki falls back to the first provider in the list. |
+| `MAIN_PROVIDER` | The `name` of the provider that answers stats and other read requests. If it is not found, Waki falls back to the first provider in the list. |
 
 ### Provider format
 
@@ -25,7 +25,9 @@ Each entry in `PROVIDERS` has this shape:
 }
 ```
 
-The `url` is the API base URL without a trailing slash. The `token` is that instance's API key. Waki appends the incoming request path to `url` and adds the provider's token as the `api_key` query parameter.
+- `name` is a label used in `MAIN_PROVIDER`. It does not need to match anything on the provider side, but unique names make configuration easier.
+- `url` is the provider API base URL without a trailing slash, for example `https://api.wakatime.com/api/v1` or `https://wakapi.example.com/api/v1`.
+- `token` is that instance's API key. Waki appends the incoming request path to `url` and adds this token as the `api_key` query parameter for that provider's request.
 
 ## Example configuration
 
@@ -35,7 +37,9 @@ PROVIDERS=[{"name":"wakatime","url":"https://api.wakatime.com/api/v1","token":"w
 MAIN_PROVIDER=wakatime
 ```
 
-In this example every heartbeat goes to both wakatime.com and your Wakapi instance. Stats and other read requests are answered by wakatime.com because it is the main provider.
+In this example every heartbeat goes to both wakatime.com and your Wakapi instance. Stats and other read requests are answered by wakatime.com because it is the main provider. Both providers still receive the stats request; only the main provider's response is returned.
+
+If `MAIN_PROVIDER` is missing or does not match any provider name, Waki uses the first provider in the `PROVIDERS` array as the main provider.
 
 ## Setting secrets with Wrangler
 
@@ -45,7 +49,23 @@ wrangler secret put PROVIDERS
 wrangler secret put MAIN_PROVIDER
 ```
 
-Each command prompts you for the value and stores it as an encrypted Worker secret. For local development you can put the same values in a `.dev.vars` file instead.
+Each command prompts you for the value and stores it as an encrypted Worker secret. For local development put the same values in a `.dev.vars` file in the repository root:
+
+```ini
+API_TOKEN=6f1c9c7e-2f87-4a5c-9f17-0f2f5b3e8a11
+PROVIDERS=[{"name":"wakatime","url":"https://api.wakatime.com/api/v1","token":"waka_..."}]
+MAIN_PROVIDER=wakatime
+```
+
+The repository also includes `vars.example` with the same variable names.
+
+## Authentication token
+
+WakaTime clients send `Authorization: Basic <base64(api_key)>`. Waki decodes nothing itself; it compares the value after `Basic ` with `btoa(API_TOKEN)`. Set `api_key` in your WakaTime config to the raw `API_TOKEN` value, not its base64 encoding. WakaTime's client performs the base64 encoding for you.
+
+- If `API_TOKEN` is a UUID v4, put that same UUID in `api_key`.
+- Requests with a wrong or missing header from a WakaTime client receive `401 Unauthorized`.
+- Requests from browser or non-WakaTime user agents with a wrong token are redirected to the GitHub repository.
 
 ## Point your editor at Waki
 
@@ -57,4 +77,24 @@ api_url = https://waki.your-subdomain.workers.dev
 api_key = 6f1c9c7e-2f87-4a5c-9f17-0f2f5b3e8a11
 ```
 
-Use the Worker URL from `wrangler deploy` (or your custom domain) and the same value you set as `API_TOKEN`. WakaTime clients send `Authorization: Basic …` with that API key by default, which is exactly what Waki expects.
+Use the Worker URL from `wrangler deploy` (or your custom domain) and the same value you set as `API_TOKEN`. The editor plugin should send paths such as `/users/current/heartbeats` to the Worker; Waki appends them to each provider's base URL.
+
+If your editor plugin asks for a WakaTime API URL instead of a config file, enter the Worker URL there as well.
+
+## Validating the configuration
+
+After deploying, test from a terminal:
+
+```sh
+curl -i "https://waki.your-subdomain.workers.dev/users/current/statusbar/today" \
+  -H "Authorization: Basic $(printf '%s' "$API_TOKEN" | base64)" \
+  -H "User-Agent: wakatime/1.100.0"
+```
+
+A successful request returns the main provider's status bar response. `401` means the token does not match. `400 Invalid providers` means `PROVIDERS` is not a valid non-empty JSON array.
+
+<Cards>
+  <Card title="Guide" href="/tools/waki/guide" description="Request flow and error behavior in detail." />
+  <Card title="Deployment" href="/tools/waki/deployment" description="Deploy the Worker and run it locally." />
+  <Card title="Overview" href="/tools/waki" description="What Waki does." />
+</Cards>

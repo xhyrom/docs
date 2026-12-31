@@ -1,0 +1,112 @@
+---
+title: Guide
+description: Craft the Portal Gun, shoot linked portals and use the controls
+---
+
+## Crafting
+
+The Portal Gun is built from two parts, then combined.
+
+### Portal Device Body
+
+```text
+Glass          Quartz Block   Quartz Block
+Nether Star    Redstone       Quartz Block
+Stone          Stone          Stone
+```
+
+- 3x Quartz Block
+- 1x Glass
+- 1x Nether Star
+- 1x Redstone
+- 3x Stone
+
+### Portal Device Claw
+
+```text
+Stone          Stone
+               Diamond        Stone
+Stone          Stone          Quartz Block
+```
+
+- 5x Stone
+- 1x Diamond
+- 1x Quartz Block
+
+### Portal Gun
+
+Place the **Portal Device Claw** on the left and the **Portal Device Body** on the right in a crafting table:
+
+```text
+Claw    Body
+```
+
+All three items are also available in the **Portal Gun** creative tab. The Portal Gun stacks to one.
+
+## Shooting portals
+
+The gun fires a 2x1 portal into the world.
+
+| Input | Portal fired |
+| :--- | :--- |
+| **Right-click** (use) | Orange portal |
+| **Left-click** (attack) | Blue portal |
+
+How placement works:
+
+1. The gun ray-traces up to 100 blocks from your eye position.
+2. The ray trace follows existing portals for up to five portal crossings. A shot fired into a portal can therefore place a portal in the world on the other side, including another dimension.
+3. The gun looks for a valid 2x1 area of air with a solid wall behind it. It tries the wall orientation first and checks rotated variants until it finds a valid placement.
+4. It refuses to place a portal where another portal already occupies the wall area.
+5. After shooting, the gun has a short cooldown of 4 game ticks.
+
+Portals are linked as a pair. If only one side of the pair has been placed, that portal stays invisible and non-teleportable until you shoot the other side. Once both exist, the pair becomes visible, sounds play and walking into one teleports you to the other.
+
+The gun also has one restriction in The End: it will not place portals there before the Ender Dragon has been killed at least once in that world. Trying gives the message `Using portal gun in end before killing any ender dragon is not allowed`.
+
+## Controls
+
+| Action | Default | Effect |
+| :--- | :--- | :--- |
+| Right-click | Mouse 2 | Shoot the orange portal |
+| Left-click / attack | Mouse 1 | Shoot the blue portal |
+| Clear Portals | `R` | Remove your orange and blue portal pair |
+
+You can rebind **Clear Portals** under **Controls -> Portal Gun**. The keybind removes the current player's portal records on the server; the portal entities disappear on their next update, without breaking any blocks.
+
+## Portal records and multiplayer
+
+Portal links are stored in world SavedData (`portal_gun_record`) on the server and keyed by player UUID, portal kind and side. Each player has their own orange and blue pair, so two players can each place their own portals in the same world.
+
+- The saved data stores each portal's dimension, position, orientation and a version counter.
+- Updating a portal on one side tells the linked portal on the other side where to point.
+- If the portal's wall is broken or its air area is filled, the portal removes itself.
+- Shooting a new orange portal replaces the old orange portal for that player and updates the link.
+
+## Clearing portals
+
+Press `R` (or your rebound key) while playing to clear both portals in your current pair. This is handled through a client-to-server callable, so it works in singleplayer and on servers with the mod installed on both sides.
+
+## Sounds and animations
+
+The mod ships original Portal sound effects:
+
+- `portal1_shoot` for the blue portal,
+- `portal2_shoot` for the orange portal,
+- `portal_open` when a pair becomes active,
+- `portal_close` when a portal disappears.
+
+Shooting triggers the GeckoLib `portal_shoot` animation. The gun holds in a crossbow-style arm pose while held.
+
+## Tips
+
+- Portals are 2x1 blocks and need a solid wall and clear air in front; narrow gaps or cluttered walls may reject placement.
+- Because the ray trace follows portals, you can chain shots through an existing portal to reach the far side, but each shot can cross at most five portals.
+- Use the [Custom colors](/minecraft/portal-gun/custom-colors) commands while holding a gun to change its blue or orange portal color.
+- There are no config file options in the current builds; portal colors are stored on the item stack itself.
+
+<Cards>
+  <Card title="Custom colors" href="/minecraft/portal-gun/custom-colors" description="Dye, team, integer and clear color commands." />
+  <Card title="Development" href="/minecraft/portal-gun/development" description="Build the mod and understand its source layout." />
+  <Card title="Overview" href="/minecraft/portal-gun" description="Features, requirements and supported versions." />
+</Cards>

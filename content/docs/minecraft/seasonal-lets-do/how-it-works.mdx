@@ -1,0 +1,107 @@
+---
+title: How it works
+description: Growth profiles, Serene Seasons tags and what the data-only mod changes
+---
+
+Seasonal Let's Do contains no gameplay code. Its shared resource module adds datapack files that seasonal mods read at world load. The loader entrypoints only log a startup message.
+
+## Two data formats
+
+Different seasonal mods read different kinds of data, so Seasonal Let's Do ships both.
+
+### Season crop profiles
+
+Fabric Seasons and Forge Seasons read JSON files at:
+
+```text
+data/<namespace>/seasons/crop/<plant>.json
+```
+
+Each file contains one growth value per season:
+
+```json
+{
+  "spring": 0.5,
+  "summer": 1.0,
+  "fall": 0.8,
+  "winter": 0.1
+}
+```
+
+The values are relative growth multipliers:
+
+| Value | Effect |
+| :--- | :--- |
+| `1.0` | Full growth speed for that season |
+| `0.5` | Half growth speed |
+| `0.0` | No growth in that season |
+
+The file is placed under the namespace of the mod that owns the plant block. For example, Vinery's red grape bush lives at `vinery:red_grape_bush`, so its file is `data/vinery/seasons/crop/red_grape_bush.json`.
+
+### Serene Seasons tags
+
+Serene Seasons reads block and item tags in its own namespace:
+
+```text
+data/sereneseasons/tags/block/spring_crops.json
+data/sereneseasons/tags/block/summer_crops.json
+data/sereneseasons/tags/block/autumn_crops.json
+data/sereneseasons/tags/block/winter_crops.json
+data/sereneseasons/tags/item/spring_crops.json
+data/sereneseasons/tags/item/summer_crops.json
+data/sereneseasons/tags/item/autumn_crops.json
+data/sereneseasons/tags/item/winter_crops.json
+```
+
+Every entry uses `"required": false`, so missing Let's Do mods or renamed plants do not cause a datapack loading error:
+
+```json
+{
+  "replace": false,
+  "values": [
+    { "id": "vinery:red_grape_bush", "required": false }
+  ]
+}
+```
+
+If a plant is a block but also has a seed or sapling item, the matching item tag includes that item id so Serene Seasons recognises seeds and saplings planted by the player.
+
+### Infertile crops
+
+Serene Seasons treats some crops as unable to grow in infertile soil. Seasonal Let's Do adds Farm & Charm's onion crop to:
+
+```text
+data/sereneseasons/tags/block/unbreakable_infertile_crops.json
+```
+
+That file contains `farm_and_charm:onion_crop` with `required: false`.
+
+### Greenhouse glass
+
+The mod also ships `data/sereneseasons/tags/block/greenhouse_glass.json`, but its `values` array is currently empty. It therefore does not change which blocks count as greenhouse glass; Serene Seasons' own defaults still apply.
+
+## Serialization and dependencies
+
+The shared resource module is copied into each loader jar (Fabric, Forge and NeoForge). Quilt loads the Fabric jar. The mod has no runtime dependency on a specific seasonal mod or Let's Do mod: the tags and crop files use `required: false`, and plants from mods that are not installed are simply skipped.
+
+The only code is a small initializer per loader (`SeasonalLetsDoModFabric`, `SeasonalLetsDoModForge`, `SeasonalLetsDoModNeoForge`) calling `SeasonalLetsDoMod.init()`, which logs a line.
+
+## Datapack overrides
+
+Because this is a normal datapack, another datapack can override or extend the tags and crop profiles:
+
+- Datapacks loaded after Seasonal Let's Do can replace its tag entries or add more plants.
+- If you want different growth values for a crop, create your own `data/<namespace>/seasons/crop/<plant>.json` in a higher priority datapack or mod.
+- Servers do not need anything extra beyond the mod jar; players do not need to configure anything.
+
+## Compatibility notes
+
+- Only the 9 Let's Do mod namespaces and 45 plants listed on the [Supported mods](/minecraft/seasonal-lets-do/supported-mods) page are included.
+- Seasonal Let's Do does not edit Let's Do crop mechanics directly; it only supplies season metadata.
+- Modpacks that already bundle the original Serene Seasons compatibility datapacks from NobodyH3e can use either the datapacks or this mod. Using both duplicates the same entries.
+
+<Cards>
+  <Card title="Supported mods" href="/minecraft/seasonal-lets-do/supported-mods" description="Plant ids, season values and tags." />
+  <Card title="Development" href="/minecraft/seasonal-lets-do/development" description="Add a plant or build the mod from source." />
+  <Card title="Overview" href="/minecraft/seasonal-lets-do" description="What the mod is and how to install it." />
+</Cards>

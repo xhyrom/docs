@@ -1,0 +1,98 @@
+---
+title: Development
+description: Repository layout, target matrix, building jars and running the test suites
+---
+
+LAN Properties supports a wide Minecraft version range with one shared codebase, per-version override source sets and thin loader modules.
+
+## Repository layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `common/` | Shared client logic, hybrid UUID lookup, property validation and value helpers |
+| `common/classic/` | Shared screens and editor logic for classic worlds |
+| `common/modern/` | Modern `PropertiesScreen`, `LanServer` accessors and Mixins |
+| `common/v1_12/`, `common/v1_19_4/`, `common/v1_20/`, `common/v1_20_3/`, `common/v1_21/`, `common/v1_21_6/`, `common/v1_21_9/`, `common/v25w14craftmine/`, `common/v26_2/`, `common/v26_3/` | Version-specific Mixins, property lists and screen buttons |
+| `fabric/`, `forge/`, `neoforge/`, `quilt/` | Loader modules and per-version Gradle projects |
+| `common/src/test/` | Unit tests for shared helpers such as `PropertyValues` |
+| `e2e/` | HeadlessMC end-to-end test scripts and documentation |
+
+`settings.gradle.kts` defines the supported target map. Each target key maps to the loaders that build for that Minecraft version group:
+
+```text
+v26_4, v26_3, v26_2, v26_1 -> fabric, forge, neoforge, quilt
+v1_21_11, v1_21_9, v1_21_6 -> fabric, forge, neoforge, quilt
+v25w14craftmine -> fabric
+v1_21, v1_20_3, v1_20 -> fabric, forge, neoforge, quilt
+v1_19_4 -> fabric
+v1_12 -> forge
+```
+
+`settings.gradle.kts` declares `common`, `fabric`, `forge`, `neoforge`, `quilt` and an `ornithe` module; the current supported target map builds the Fabric, Forge, NeoForge and Quilt modules listed above.
+
+## How the editor works
+
+- On integrated server construction, the Mixins create or load `saves/<world>/server.properties`, seed `hybrid-mode` when missing and fill singleplayer-friendly defaults for fresh worlds.
+- The Properties button opens a screen that edits a `Properties` copy. Closing with Done updates the dedicated server settings object and calls `lan_properties$apply` when the server is already published.
+- `PropertyValues.validNumber` validates integer fields and enforces the 1024 to 65535 range for `server-port`.
+- `HybridMode.onlinePlayerUuid` calls `https://api.mojang.com/users/profiles/minecraft/<name>` with five second connect and read timeouts and formats the returned id as a UUID.
+- On publish, the actual port is written back to `server-port` and saved.
+
+## Building
+
+Use JDK 21 to run Gradle. The build selects the compilation toolchain for each target (Java 8, 17, 21 or 25) automatically.
+
+```sh
+git clone https://github.com/xhyrom/lan-properties
+cd lan-properties
+./gradlew -Ptargets=v26_4 build collectMods
+```
+
+`-Ptargets` and `-Ploaders` filter the matrix so you do not download every loader and Minecraft version:
+
+```sh
+# One target group
+./gradlew -Ptargets=v26_4 build collectMods
+
+# Several targets, Fabric only
+./gradlew -Ptargets=v1_19_4,v1_21_9,v1_21_11 -Ploaders=fabric build collectMods
+
+# Classic Forge 1.12
+./gradlew -Ptargets=v1_12 -Ploaders=forge build collectMods
+```
+
+`collectMods` replaces `build/distributions/` with the installable jars from the selected targets and checks their Mixin resources. Omit `-Ptargets` and `-Ploaders` to build the full matrix.
+
+## Unit tests
+
+```sh
+./gradlew test
+```
+
+The shared test suite covers property number validation, including the `server-port` range boundaries and rejection of non-numeric input.
+
+## End-to-end test
+
+`e2e/` contains a headless test that launches two real Minecraft clients with offline accounts on a private Xvfb display. The host creates a world, checks defaults and manual LAN port input, edits properties including an invalid number, publishes the world and verifies:
+
+- the published port, server list entry and offline and hybrid UUIDs;
+- joining with an unmodded guest;
+- persistence after a host restart and whitelist enforcement.
+
+Representative run:
+
+```sh
+./gradlew -Ptargets=v26_4 -Ploaders=fabric build collectMods
+python3 e2e/run.py --loader fabric --minecraft 26.4.1 --jar build/distributions
+python3 e2e/run.py --loader quilt --minecraft 26.4.1 --jar build/distributions
+```
+
+Requirements on Linux: Python 3 (standard library only), Xvfb, xdotool, ImageMagick, Mesa software rendering with EGL for Minecraft 26.3 and newer, and x11-xserver-utils. Use Java 25 for HeadlessMC and pass the game's JDK with `--game-java`. Downloads and the hybrid UUID check need internet access. Run one test at a time with ports 25601 and 25602 free.
+
+`build/e2e/` holds cached downloads, screenshots, launcher logs and player logs. The e2e README explains how to add another release to the matrix in `.github/workflows/build.yml`.
+
+<Cards>
+  <Card title="Guide" href="/minecraft/lan-properties/guide" description="How to use the editor in game." />
+  <Card title="Properties" href="/minecraft/lan-properties/properties" description="Supported keys and version table." />
+  <Card title="Source code" href="https://github.com/xhyrom/lan-properties" description="Issues, pull requests and builds on GitHub." />
+</Cards>

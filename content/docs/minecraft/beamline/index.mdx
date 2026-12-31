@@ -1,0 +1,82 @@
+---
+title: "Create: Beamline"
+description: A Create addon that turns one Display Link into a hub for many display targets
+---
+
+<ProjectHero
+  slug="beamline"
+  icon="/images/projects/create-beamline-icon.webp"
+  tagline="A Smart Display Link for Create that reads from an attached source block and sends to many targets from one block."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/create-beamline" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/create-beamline" },
+    { label: "GitHub", href: "https://github.com/xhyrom/beamline" },
+  ]}
+  tags={["Fabric", "Forge", "NeoForge", "Quilt", "1.20.1", "1.21.1"]}
+  facts={[
+    { label: "Loaders", value: "Fabric · Forge · NeoForge · Quilt" },
+    { label: "Minecraft", value: "1.20.1 / 1.21.1" },
+    { label: "Requires", value: "Create 6.0.x" },
+  ]}
+/>
+
+**Create: Beamline** is an addon for [Create](https://modrinth.com/mod/create) that expands its display link system with multiplexing. Instead of placing a separate Display Link on every side of a contraption, you place one **Smart Display Link** and configure every connection from a single block.
+
+Create's display network already separates the things that *produce* information from the things that *show* it. A normal Display Link bridges one source block to one target block. Beamline keeps that model and lets one link block carry many target connections, each with its own source choice, target line, configuration and name.
+
+## What it adds
+
+- **Smart Display Link block**: a single block that attaches to a display source block and manages multiple connections.
+- **Multi-target linking**: select several display targets with the item, then place a link or add them to an existing one.
+- **Per-connection setup**: every connection picks a display source from the attached block, a target line on the target block, and an optional name.
+- **Create-style screens**: the block opens a scrollable list of connections, and each connection opens the familiar display link configuration screen.
+- **Multi-block targets**: target selection understands display target multiblock bounds, so clicking any part of a multiblock target resolves to the same target.
+- **Loader coverage**: Fabric, Forge and Quilt builds for Minecraft 1.20.1, and a NeoForge build for Minecraft 1.21.1.
+
+## How it differs from a Display Link
+
+| | Create Display Link | Beamline Smart Display Link |
+| :--- | :--- | :--- |
+| Targets per block | One | As many as you add to the block |
+| Source block | Adjacent source | Adjacent source block, read by every connection |
+| Source type per target | One | Chosen per connection from the attached block's sources |
+| Target line | Chosen on the link | Chosen per connection |
+| Naming | Not built in | Each connection can have a custom name |
+
+A Smart Display Link still reads from the block it is attached to. The difference is that the same source block can feed many targets at once, and each target can use a different source on that block and a different output line. If you need several independent source blocks, use one Smart Display Link per source block.
+
+## Requirements
+
+- **Create** for your Minecraft version. Beamline targets Create 6.0.7 on 1.20.1 and Create 6.0.8 on 1.21.1.
+- **Architectury API** on the 1.20.1 Fabric and Forge builds.
+- **Fabric API** on Fabric, or **Quilted Fabric API** when running the Fabric jar on Quilt.
+- The Beamline jar that matches your Minecraft version and mod loader.
+
+## Supported versions
+
+| Minecraft | Loaders | Requires |
+| :--- | :--- | :--- |
+| 1.20.1 | Fabric, Quilt, Forge | Create 6.0.7, Architectury API, Fabric API on Fabric |
+| 1.21.1 | NeoForge | Create 6.0.8 |
+
+## Quick start
+
+1. Install Create and the Beamline jar for your version. Add Architectury API and Fabric API on the 1.20.1 Fabric build.
+2. Craft a **Smart Display Link**.
+3. While holding the Smart Display Link item, right-click each target block you want to control. The item tracks your selection and draws an outline around each chosen target.
+4. Right-click the face of the block that provides the display source to place the Smart Display Link there, or right-click an existing Smart Display Link to add the selected targets to it.
+5. Right-click the placed Smart Display Link without holding the item to open its connection list. Click a connection to pick its source, target line and name.
+
+<DocNote title="Version support">
+  Beamline ships separate branches for Minecraft 1.20.1 and 1.21.1. Download the jar that matches
+  your game version and loader, and make sure your Create version is in the 6.0.x line the branch
+  targets.
+</DocNote>
+
+## Explore the guide
+
+<Cards>
+  <Card title="Guide" href="/minecraft/beamline/guide" description="Crafting, selecting targets, configuring connections and reading the screen." />
+  <Card title="Development" href="/minecraft/beamline/development" description="Repository layout, how the link syncs data, and building from source." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

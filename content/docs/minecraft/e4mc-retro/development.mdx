@@ -1,0 +1,89 @@
+---
+title: Development
+description: Build e4mc Retro, understand its modules and run the broker and relay services
+---
+
+e4mc Retro supports many Minecraft versions by keeping the version-independent code in shared modules and putting per-version loaders on long-lived branches.
+
+## Branches
+
+| Branch | Minecraft versions | Loaders |
+| :--- | :--- | :--- |
+| `1.4.7` | 1.4.7 | Forge |
+| `1.6.x` | 1.6.4 | Forge, Legacy Fabric, Ornithe |
+| `1.7.x` | 1.7.x | Forge, Legacy Fabric, Ornithe |
+| `1.8.x` | 1.8.x | Forge, Legacy Fabric, Ornithe |
+| `1.9-1.12.x` | 1.9 through 1.12.2 | Forge, Legacy Fabric, Ornithe |
+| `1.13.x` | 1.13.x | Forge, Legacy Fabric, Ornithe, Rift |
+| `1.14.x` | 1.14.x | Forge, Fabric, Ornithe, Quilt |
+| `1.15.x` | 1.15.x | Forge, Fabric, Quilt |
+| `1.16.x` | 1.16.x | Forge, Fabric, Quilt |
+
+The default branch in the clone used for this documentation is `1.6.x`, so switch branches explicitly when working on another version group.
+
+## Repository layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `common/` | Config, tunnel sessions, `/e4mc` command, Mixins and shared resources |
+| `cloudflared/` | Wrapper that finds or downloads cloudflared and starts quick tunnels and client proxies |
+| `neth/` | Relocated Netty 4.1.112 shaded under `dev.xhyrom.e4mc.shadow.io.netty` to avoid conflicts with old Minecraft Netty |
+| `fabric/` | Legacy Fabric entrypoint and platform config directory |
+| `forge/` | Forge entrypoint and platform config directory |
+| `ornithe/` | Ornithe entrypoint and platform config directory |
+| `broker/` | Cloudflare Worker that returns the best relay for a request location |
+| `retrolime/` | Rust fork of the quiclime relay for Minecraft versions before the Netty rewrite (below 1.7) |
+
+### Session flow
+
+Both backends implement `E4mcSession` with `startAsync`, `stop` and a state value.
+
+- `CloudflaredHostSession` starts a `CloudflaredWrapper` quick tunnel against the local LAN port. It prints `cloudflared://<hostname>` when cloudflared prints the trycloudflare hostname. On the client side, `ServerAddressMixin` catches addresses that start with `cloudflared://`, asks `E4mcClient.getOrCreateClientProxy` for a local port and rewrites the address to `127.0.0.1:<port>`.
+- `QuiclimeSession` asks the broker for a relay (or uses `relayHost`/`relayPort`), connects with QUIC using the `quiclime` application protocol and requests a domain assignment on a control stream. It receives the assigned domain and prints it in chat.
+
+`IntegratedServerMixin` starts the session when `shareToLAN` finishes and stops it when the server shuts down.
+
+## Building from source
+
+The project uses the Gradle wrapper and targets Java 8 for compatibility with old Minecraft versions.
+
+```sh
+git clone https://github.com/xhyrom/e4mc-retro
+cd e4mc-retro
+git switch 1.9-1.12.x
+./gradlew build
+```
+
+The loader subprojects produce the mod jars under their `build/libs/` directories. The root build uses `mod-publish-plugin` to publish each loader artifact to Modrinth and CurseForge with the Minecraft versions and loaders configured for the branch. Publishing needs the usual `MODRINTH_TOKEN` and `CURSEFORGE_TOKEN` credentials.
+
+## Broker
+
+The broker in `broker/` is a small TypeScript Cloudflare Worker. It reads the incoming request's country and continent from Cloudflare's `request.cf` data, picks a relay from its routing table and returns JSON:
+
+```json
+{
+  "id": "de-fra-1",
+  "host": "de-fra1.rl.e4mc.xhyrom.dev",
+  "port": 25575
+}
+```
+
+To change relays or routing rules, edit `relays` and `routingRules` in `broker/src/index.ts`. The worker has its own `wrangler.toml` and can be deployed with Wrangler from the `broker` directory.
+
+## Retrolime relay
+
+`retrolime/` is a fork of the original quiclime relay server, modified to support Minecraft versions before the Netty rewrite (Minecraft below 1.7). It is a standalone Rust service with a Dockerfile, `docker-compose.yml` and Nix flake. The regular relay service handles 1.7 and newer, and retrolime keeps 1.4.7 and 1.6.4 hosts working.
+
+## Adding a version group
+
+1. Create a branch for the Minecraft version group from the closest existing branch.
+2. Update `gradle.properties` with the Minecraft version, loader versions and mod version.
+3. Update or add the loader modules for that version if loader APIs changed.
+4. Point `common/`, `cloudflared/` and `neth/` at the new version's dependencies.
+5. Build the jars and test both hosting and joining on a clean instance.
+
+<Cards>
+  <Card title="Overview" href="/minecraft/e4mc-retro" description="What e4mc Retro is and how the tunnels work." />
+  <Card title="Usage & configuration" href="/minecraft/e4mc-retro/usage" description="Config options, commands and the full support table." />
+  <Card title="Source code" href="https://github.com/xhyrom/e4mc-retro" description="Branches, issues and pull requests on GitHub." />
+</Cards>

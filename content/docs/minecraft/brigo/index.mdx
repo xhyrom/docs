@@ -1,0 +1,74 @@
+---
+title: Brigo
+description: Brigadier-style command suggestions and autocomplete for legacy Minecraft
+---
+
+<ProjectHero
+  slug="brigo"
+  icon="/images/projects/brigo-icon.png"
+  tagline="Modern Brigadier-style command suggestions, syntax highlighting and argument previews on legacy Minecraft."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/brigo" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/brigo" },
+    { label: "GitHub", href: "https://github.com/xhyrom/brigo" },
+  ]}
+  tags={["Forge", "Legacy Fabric", "Ornithe", "1.7.10 – 1.12.2"]}
+  facts={[
+    { label: "Supported", value: "1.7.10 – 1.12.2" },
+    { label: "Installed", value: "Client + optional server" },
+    { label: "Config", value: "config/brigo.properties" },
+  ]}
+/>
+
+**Brigo** brings modern Brigadier-style command suggestions and autocomplete to legacy Minecraft versions. On versions like 1.7.10 or 1.12.2 vanilla only completes player names and a few command names. Brigo adds typed argument suggestions, syntax highlighting, ghost previews, usage hints and optional server-side command tree syncing.
+
+Brigo runs on the **client** to improve the command UI on any server. Installing it on the **server** as well gives the client the server's actual command tree with permission filtering and live updates when commands change.
+
+## Features
+
+- **Version-aware vanilla command definitions** for Minecraft 1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.11.2 and 1.12.2. Each version gets the commands and argument syntax that actually existed in that release.
+- **Typed argument suggestions**: local completion for players, entity selectors, items, blocks, entities, effects, enchantments, sounds, particles, scoreboard objectives, teams, operations, slots, recipes, advancements, gamerules, item slots and command modes.
+- **Context-aware suggestions** for targeted block coordinates and `~`, gamerule booleans, scoreboard team options and block or entity `replaceitem` slots.
+- **Client-side fallback tree** for vanilla servers that do not have Brigo installed, so suggestions still work out of the box.
+- **Server integration**: when both sides run Brigo, the server sends its command tree with permission filtering and refreshes the client when the tree changes. Server definitions take precedence over same-name client commands.
+- **Mod command compatibility** with predefined definitions for Minecraft, Baubles and Thaumcraft, plus support for Brigadier's boolean, integer, long, float and double argument types, aliases and redirects.
+- **Customisable UI** in `config/brigo.properties`: auto-open or Tab-only, line limit, anchor position, background colour, ghost preview, usage hints and server suggestion requests.
+
+## Supported versions
+
+| Minecraft | Forge | Legacy Fabric | Ornithe |
+| :--- | :---: | :---: | :---: |
+| 1.7.10 | Yes | Yes | Yes |
+| 1.8.9 | Yes | Yes | Yes |
+| 1.9.4 | Yes | Yes | Yes |
+| 1.10.2 | Yes | Yes | Yes |
+| 1.11.2 | Yes | Yes | Yes |
+| 1.12.2 | Yes | Yes | Yes |
+
+Download the jar matching your Minecraft version and loader:
+
+- **Forge:** `brigo_forge-<version>+<minecraft>.jar`, requires [UniMixins](https://modrinth.com/mod/unimixins).
+- **Legacy Fabric:** `brigo_fabric-<version>+<minecraft>.jar`, requires [Legacy Fabric API](https://modrinth.com/mod/legacy-fabric-api).
+- **Ornithe:** `brigo_ornithe-<version>+<minecraft>.jar`, requires [Ornithe Standard Libraries](https://modrinth.com/mod/osl).
+
+## Installation
+
+1. Pick the jar for your Minecraft version and loader.
+2. Put it in your client's `mods` folder, along with the loader dependency listed above.
+3. Optional: put the same jar on the server. Use the Forge jar on Forge servers, the Legacy Fabric jar on Legacy Fabric servers and the Ornithe jar on Ornithe servers.
+4. Launch the game and start typing a command in chat.
+
+<DocNote title="Server install is optional">
+  Brigo works on vanilla servers from the client alone. A server install adds the server's real
+  command tree, permission filtering and server-side suggestion requests for generic string
+  arguments.
+</DocNote>
+
+## Explore the guide
+
+<Cards>
+  <Card title="Guide" href="/minecraft/brigo/guide" description="How suggestions work, controls, command coverage and troubleshooting." />
+  <Card title="Configuration" href="/minecraft/brigo/configuration" description="Every option in config/brigo.properties with formats and examples." />
+  <Card title="Development" href="/minecraft/brigo/development" description="Shared libraries, version adapters, tests and building from source." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

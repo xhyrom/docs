@@ -1,0 +1,79 @@
+---
+title: Development
+description: Repository layout, building from source and adding new plants
+---
+
+Seasonal Let's Do is an Architectury multi-loader project. Almost all of the content lives in `common/src/main/resources/data/`, and the loader modules only provide entrypoints and metadata.
+
+## Repository layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `common/src/main/java/` | Minimal mod initializer with mod id and logger |
+| `common/src/main/resources/data/<mod>/seasons/crop/` | Fabric Seasons and Forge Seasons growth profiles |
+| `common/src/main/resources/data/sereneseasons/tags/block/` | Serene Seasons block tags |
+| `common/src/main/resources/data/sereneseasons/tags/item/` | Serene Seasons item tags |
+| `fabric/` | Fabric entrypoint and `fabric.mod.json` |
+| `forge/` | Forge entrypoint and `mods.toml` |
+| `neoforge/` | NeoForge entrypoint and `neoforge.mods.toml` |
+| `gradle.properties` | Minecraft 1.21, mod version and loader dependency versions |
+
+The current branch targets Minecraft 1.21 and loads Let's Do dependencies (DoAPI, Let's Do Vinery, Meadow, Brewery, Candlelight, Herbalbrews) and Serene Seasons for compile-time references in the Architectury setup.
+
+## Building
+
+The build uses Gradle with Architectury Loom and Java 21:
+
+```sh
+git clone https://github.com/xhyrom/seasonal-letsdo
+cd seasonal-letsdo
+./gradlew build
+```
+
+The loader jars are written to the `build/libs/` folder of each loader subproject (`fabric`, `forge`, `neoforge`). The root Gradle file sets `sourceCompatibility` and `targetCompatibility` to Java 21 and enables `enabled_platforms = fabric,forge,neoforge` in `gradle.properties`.
+
+## Adding a plant
+
+Because the mod is data-driven, adding a plant usually means adding JSON files only.
+
+1. Find the block id of the plant, for example `vinery:red_grape_bush`.
+2. Add a crop profile at `common/src/main/resources/data/vinery/seasons/crop/red_grape_bush.json`:
+
+   ```json
+   {
+     "spring": 0.5,
+     "summer": 1.0,
+     "fall": 0.8,
+     "winter": 0.1
+   }
+   ```
+
+3. Add the block id to the relevant season block tags under `common/src/main/resources/data/sereneseasons/tags/block/`:
+
+   ```json
+   { "id": "vinery:red_grape_bush", "required": false }
+   ```
+
+4. Add the matching seed or sapling item id to the same season item tags under `common/src/main/resources/data/sereneseasons/tags/item/`.
+5. If the crop should not grow in infertile soil, add its block id to `unbreakable_infertile_crops.json`.
+6. Build the jar and test in a world with Serene Seasons and the matching Let's Do mod, and in a world with Fabric Seasons or Forge Seasons.
+
+Keep `"required": false` on every tag entry so players are not required to install every Let's Do mod.
+
+## Formatting rules
+
+- Use the season keys `spring`, `summer`, `fall` and `winter` in crop profiles. Serene Seasons tag file names use `spring_crops`, `summer_crops`, `autumn_crops` and `winter_crops` (note `fall` in JSON profiles and `autumn` in tag names).
+- Values must be numbers between 0 and 1.
+- Each namespace folder must match the mod id of the plant block for Fabric Seasons to find the profile.
+- Item tags should contain item ids such as seeds or saplings, not block ids, where both exist.
+- Do not edit generated loader jars; edit files under `common/`.
+
+## License
+
+The project is licensed under Apache-2.0. The compatibility data originates from NobodyH3e's Serene Seasons datapacks; keep the credit in the README and documentation when redistributing.
+
+<Cards>
+  <Card title="Supported mods" href="/minecraft/seasonal-lets-do/supported-mods" description="Current coverage and values." />
+  <Card title="How it works" href="/minecraft/seasonal-lets-do/how-it-works" description="Data formats and datapack overriding." />
+  <Card title="Source code" href="https://github.com/xhyrom/seasonal-letsdo" description="Issues and pull requests on GitHub." />
+</Cards>

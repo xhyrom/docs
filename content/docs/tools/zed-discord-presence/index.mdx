@@ -6,7 +6,7 @@ description: Discord Rich Presence extension for the Zed editor
 <ProjectHero
   slug="zed-discord-presence"
   icon="/images/art/blob.png"
-  tagline="Show what you're working on in Discord from Zed — via a small LSP bridge written in Rust."
+  tagline="Show what you are working on in Discord from Zed through a small LSP bridge written in Rust."
   links={[
     { label: "GitHub", href: "https://github.com/xhyrom/zed-discord-presence" },
     { label: "Installation", href: "/tools/zed-discord-presence/installation" },
@@ -20,9 +20,9 @@ description: Discord Rich Presence extension for the Zed editor
   ]}
 />
 
-**Zed Discord Presence** is an extension for the [Zed](https://zed.dev) editor that brings [Discord Rich Presence](https://discord.com/developers/docs/rich-presence/how-to) support to your coding sessions.
+**Zed Discord Presence** is an extension for the [Zed](https://zed.dev) editor that adds [Discord Rich Presence](https://discord.com/developers/docs/rich-presence/how-to) support to your coding sessions.
 
-It currently uses the Language Server Protocol as a bridge to talk to Discord. It's a little hacky, but it works nicely — a rewrite using native extension capabilities is planned for the future. The extension is published in Zed's extension manager and the helper language server is written in Rust.
+The extension uses the Language Server Protocol as a bridge to talk to Discord. The extension crate is written in Rust and downloads a small helper language server (`discord-presence-lsp`) for your platform; the helper connects to Discord's local IPC socket. The author describes the LSP approach as a workaround for the current Zed extension API and plans to revisit it when Zed exposes native capabilities.
 
 <Figure
   wide
@@ -35,16 +35,40 @@ In Discord the activity appears under the **Zed** app. By default the large imag
 
 ## Features
 
-- **Rich Presence** — show your current file, workspace and language on Discord.
-- **Customizable texts and images** — configure state, details, images and tooltips with placeholders, and override them per language.
-- **Idle detection** — change or clear your status when you step away.
-- **Git integration** — show a **View Repository** button that opens your repository, with host overrides for SSH aliases.
-- **Workspace rules** — disable presence in specific workspaces, or only enable it for chosen paths.
-- **Multi-window aware** — only the most recently used window owns the presence. Switching windows takes about 1–2 seconds to show up, closing the owner hands presence to another open window within about a second, and the elapsed timer is shared across windows.
-- **Recovers automatically** — if Discord is closed and reopened, the presence comes back within about 35 seconds without touching the editor.
-- **WSL support** — bridge to the Windows Discord IPC socket with npiperelay and socat.
+- **Rich Presence** for your current file, workspace, language, folder, branch and more.
+- **Customizable texts and images** with placeholders, per-language overrides and per-workspace overrides.
+- **Idle detection**: switch to an idle activity or clear your presence after a timeout.
+- **Git integration**: a **View Repository** button that opens your repository, with host overrides for SSH aliases.
+- **Workspace rules**: disable presence in specific workspaces or only enable it for chosen paths.
+- **Multi-window awareness**: the most recently used window owns the presence, switching windows updates within about 1 to 2 seconds, closing the owner hands presence to another open window within about a second, and the elapsed timer is shared across windows.
+- **Automatic recovery**: if Discord is closed and reopened, presence comes back within about 35 seconds without touching the editor.
+- **WSL support**: bridge to the Windows Discord IPC socket with npiperelay and socat.
+
+## Requirements
+
+- **Zed** editor.
+- **Discord desktop app** running on the same machine (or reachable through the WSL bridge).
+- **Rust** via [rustup](https://rustup.rs), as listed in the extension README for installing the extension.
+
+## Quick start
+
+1. Open Zed and run `zed: extensions` from the command palette.
+2. Search for **Discord Presence** and click install.
+3. Make sure Discord is running and open a project in Zed.
+4. Discord shows the current workspace and file under the Zed app. Follow [Configuration](/tools/zed-discord-presence/configuration) to change the text, images, idle behaviour or workspace rules.
+
+<DocNote title="WSL users">
+  Zed runs inside WSL and cannot reach the Windows Discord named pipe directly. Follow the
+  [WSL setup](/tools/zed-discord-presence/installation#wsl-setup) to create a socat bridge with
+  npiperelay.
+</DocNote>
+
+## Explore the docs
 
 <Cards>
-  <Card title="Installation" description="Install from Zed extensions, as a dev extension, or set up the WSL bridge." href="/tools/zed-discord-presence/installation" />
-  <Card title="Configuration" description="Placeholders, per-language overrides, idle settings and workspace rules." href="/tools/zed-discord-presence/configuration" />
+  <Card title="Installation" href="/tools/zed-discord-presence/installation" description="Install from Zed extensions, dev install and the WSL bridge." />
+  <Card title="Configuration" href="/tools/zed-discord-presence/configuration" description="Placeholders, idle settings, rules, overrides and examples." />
+  <Card title="How it works" href="/tools/zed-discord-presence/how-it-works" description="The LSP bridge, multi-window ownership, throttling and recovery." />
+  <Card title="Troubleshooting" href="/tools/zed-discord-presence/troubleshooting" description="Fix missing presence, WSL, Git links and multi-window issues." />
+  <Card title="Development" href="/tools/zed-discord-presence/development" description="Extension crate, LSP crate, tests and release binaries." />
 </Cards>

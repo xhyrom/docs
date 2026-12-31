@@ -1,0 +1,69 @@
+---
+title: LAN Properties
+description: Full server.properties control inside the Open to LAN screen
+---
+
+<ProjectHero
+  slug="lan-properties"
+  icon="/images/projects/lan-properties-icon.webp"
+  tagline="Edit the server.properties options that matter for a LAN world without leaving Minecraft."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/lan-properties" },
+    { label: "CurseForge", href: "https://www.curseforge.com/minecraft/mc-mods/lan-properties" },
+    { label: "GitHub", href: "https://github.com/xhyrom/lan-properties" },
+  ]}
+  tags={["Fabric", "Forge", "NeoForge", "Quilt", "1.12 – 26.x"]}
+  facts={[
+    { label: "Loaders", value: "Fabric · Forge · NeoForge · Quilt" },
+    { label: "Minecraft", value: "1.12 – 26.4.1" },
+    { label: "Also adds", value: "hybrid-mode" },
+  ]}
+/>
+
+**LAN Properties** enhances the vanilla **Open to LAN** interface with a **Properties** button. It opens an editor for the server settings that control a LAN host, using the same key names and value formats as a dedicated server's `server.properties` file.
+
+Each world gets its own `server.properties` file in its save folder. Your settings stay with that world, and a new world starts from sensible singleplayer defaults.
+
+## Features
+
+- **Properties button in Open to LAN**: available from the vanilla LAN screen, and from the newer Multiplayer Options or World Options screens on modern versions.
+- **Per-world server.properties**: saved inside each world, so different worlds can use different rules.
+- **Typed editor**: booleans become on/off switches, text fields become text boxes and numeric fields are validated before saving.
+- **Open World Folder button**: opens the save folder from the editor on versions that have the modern screen.
+- **Whitelist support**: enable `white-list` to load a dedicated-server style `whitelist.json`. The host is never locked out of their own world.
+- **Hybrid Mode**: an extra `hybrid-mode` property that keeps premium UUIDs for online accounts while still allowing offline players when needed.
+- **LAN port preference**: if the world's `server-port` is valid and free, the Open to LAN screen prefers it. The port actually used is saved back to the world's `server.properties`.
+- **Multi-loader builds**: separate Fabric, Forge, NeoForge and Quilt jars for the supported Minecraft version ranges.
+
+## How Hybrid Mode works
+
+`hybrid-mode` is enabled by default for new worlds. When `online-mode` is disabled and `hybrid-mode` is enabled:
+
+- If an account with the player's username exists, the server looks up the official UUID from Mojang's session API.
+- If the lookup fails or the username is not a valid account, the player receives an offline UUID.
+
+Premium players keep their real UUID and offline players can still join. The lookup has a five second connection and read timeout, so an unreachable Mojang API does not block login forever.
+
+## Quick start
+
+1. Install LAN Properties on the client that hosts the world. Install the loader dependency for your loader (Fabric API on Fabric, Quilted Fabric API on Quilt).
+2. Start a world and open **Open to LAN**.
+3. Click **Properties**. On Minecraft 26.2 the button is under **Multiplayer Options**; from 26.3 onward it is under **World Options**; on older versions it sits directly in the Open to LAN screen.
+4. Edit the values you need and click **Done**. The world's `server.properties` is saved. If the world is already open to LAN, settings that can change at runtime are applied immediately.
+5. Start or share the LAN world as usual.
+
+<DocNote title="Some settings need a world reload">
+  Values that vanilla reads only when the integrated server starts, such as the server port and
+  some resource pack settings, take effect the next time you load the world. Settings that control
+  authentication, whitelist, MOTD, player cap and similar runtime options are applied when you
+  publish or update the LAN session.
+</DocNote>
+
+## Explore the guide
+
+<Cards>
+  <Card title="Guide" href="/minecraft/lan-properties/guide" description="Use the editor, understand fresh-world defaults, whitelist and Hybrid Mode." />
+  <Card title="Properties" href="/minecraft/lan-properties/properties" description="Supported properties, version table and loader requirements." />
+  <Card title="Development" href="/minecraft/lan-properties/development" description="Target matrix, building jars, unit tests and the headless end-to-end test." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

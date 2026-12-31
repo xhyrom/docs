@@ -1,0 +1,84 @@
+---
+title: Troubleshooting
+description: Diagnose missing presence, WSL bridge, Git links and multi-window behavior
+---
+
+## Presence is not showing
+
+Work through these checks:
+
+1. **Is Discord running?** The desktop app is required. If Discord started after Zed, wait up to about 35 seconds; the helper reconnects in the background and the heartbeat re-asserts presence.
+2. **Is the workspace allowed?** `rules` with `whitelist` mode only enables presence in listed paths. A `blacklist` entry for the workspace blocks it entirely and the helper exits during initialization.
+3. **Is the extension installed and the language server running?** Check Zed's language server logs or open the extension list with `zed: extensions`.
+4. **Is Rust available?** The extension README requires Rust via rustup for installing the extension.
+5. **Did a document event happen?** Presence is sent when a file is opened, edited, saved or highlighted. Open a file in the workspace to trigger the first update.
+6. **Enable helper logs.** Launch Zed from a shell with `DISCORD_PRESENCE_LOG_LEVEL=debug` and `DISCORD_PRESENCE_LOG_TO_FILE=true` and read the daily log file under `~/.local/share/discord-presence-lsp/logs` (Linux/macOS) or `%USERPROFILE%\AppData\Local\discord-presence-lsp\logs` (Windows). Look for "Discord presence updated", connection errors, or "Workspace not suitable according to rules".
+
+If the log shows repeated connection failures, check that Discord's IPC pipe exists and that another application is not using the same Rich Presence client id in a way that conflicts.
+
+## Configuration changes are not applying
+
+The helper reads settings during LSP initialization. After editing `lsp.discord_presence.initialization_options`, reload or restart the language server for the workspace or reopen the project so Zed starts a fresh helper with the new options.
+
+Also check that:
+
+- you edited `lsp.discord_presence.initialization_options`, not a top-level key;
+- the JSON is valid (Zed settings support comments, but a misplaced brace breaks the whole block);
+- a workspace override or language entry is not taking precedence over your top-level values.
+
+## Language entries behave unexpectedly
+
+Remember that a defined language entry starts from the built-in activity defaults, not from your top-level `activity` values. If you set top-level `details` to `At the office` and then add a `rust` entry with only `state`, the Rust entry still uses the default `In {workspace}` details. Set each field you want in the language entry.
+
+Use `null` to remove a field in a language entry or workspace override.
+
+## Idle status never changes
+
+- Check `idle.timeout`; the default is 300 seconds (5 minutes).
+- Idle actions only run in the window that owns presence. If another window is active, the idle timer in the non-owner window skips its action.
+- `idle.action` must be `change_activity` or `clear_activity`. Any other value falls back to `change_activity`.
+- Opening, editing or highlighting a file resets the timer.
+
+## The repository button is missing or points to the wrong host
+
+- The **View Repository** button requires `git_integration` to be true and a Git remote in the workspace.
+- The helper uses the `origin` remote, or the first configured remote if `origin` is absent.
+- If your remote uses an SSH alias such as `github-b`, add an entry to `git_host_overrides` mapping it to the real hostname.
+- A workspace override with `"git_integration": false` or `"hide": { "repo_name": true }` disables the button for that workspace.
+- If the remote URL is malformed or cannot be converted to an HTTPS URL, Discord has no valid button URL to show.
+
+## WSL: presence never appears
+
+Check the bridge from the [installation guide](/tools/zed-discord-presence/installation#wsl-setup):
+
+1. `npiperelay.exe` exists at the path used in the bridge script.
+2. `socat` is installed inside WSL.
+3. `$XDG_RUNTIME_DIR` is set and the socket `${XDG_RUNTIME_DIR}/discord-ipc-0` exists while the bridge runs.
+4. Discord is running on Windows, not just the website in a browser.
+5. The bridge process is alive: `pgrep -f discord-ipc-bridge`.
+6. After Discord restarts, restart the bridge: `pkill -f "discord-ipc-bridge" && ~/scripts/discord-ipc-bridge.sh &`.
+
+If `XDG_RUNTIME_DIR` is empty, enable systemd in `/etc/wsl.conf` and restart WSL as shown in the installation guide.
+
+## Multi-window behaviour
+
+- **Switching windows takes 1 to 2 seconds.** Zed does not tell extensions when a window gains focus; ownership moves on the next editor event in the new window.
+- **Closing the owner takes about a second to hand over.** Another open window takes ownership and shows its presence.
+- **The elapsed timer continues across windows.** It is shared through the ownership record and resets only after every window is closed.
+- **After Discord restarts, presence returns within about 35 seconds.** The helper reconnects with backoff up to 30 seconds and resends the requested activity.
+
+## Presence shows the wrong file or line
+
+- `{line_number}` is updated from LSP change ranges and document highlight requests. It may lag behind the caret, especially when moving the cursor without editing.
+- Switching tabs or opening a new file triggers `didOpen` and updates the filename and language.
+- If a workspace has a matching `overrides` entry, its hidden-field flags or templates can change what appears.
+
+## Still stuck?
+
+Enable debug logging with `DISCORD_PRESENCE_LOG_LEVEL=debug` and file logging with `DISCORD_PRESENCE_LOG_TO_FILE=true`, reproduce the issue, and attach the log when opening an issue at [xhyrom/zed-discord-presence](https://github.com/xhyrom/zed-discord-presence/issues).
+
+<Cards>
+  <Card title="Installation" href="/tools/zed-discord-presence/installation" description="Standard install, dev install and WSL bridge." />
+  <Card title="Configuration" href="/tools/zed-discord-presence/configuration" description="Review options, precedence and examples." />
+  <Card title="How it works" href="/tools/zed-discord-presence/how-it-works" description="Internal behavior of the helper." />
+</Cards>

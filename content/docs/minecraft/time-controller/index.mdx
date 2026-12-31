@@ -1,0 +1,63 @@
+---
+title: Time Controller
+description: Speed up, slow down and stop time in Minecraft
+---
+
+<ProjectHero
+  slug="time-controller"
+  icon="/images/projects/time-controller-icon.png"
+  tagline="Three magic items and a small command set for complete control over the flow of time."
+  links={[
+    { label: "Modrinth", href: "https://modrinth.com/mod/time-controller" },
+    { label: "GitHub", href: "https://github.com/xhyrom/timecontrol" },
+  ]}
+  tags={["Fabric", "Quilt", "1.19.3 – 26.x"]}
+  facts={[
+    { label: "Range", value: "3.125% – 800%" },
+    { label: "Items", value: "Accelerator · Decelerator · Stopper" },
+    { label: "License", value: "Apache-2.0" },
+  ]}
+/>
+
+**Time Controller** lets you speed up, slow down and stop time in Minecraft with three magic items. The server changes Minecraft's tick rate, so the whole world ticks faster or slower, and the client receives the current rate so animations, particles and the HUD stay in sync.
+
+It works in singleplayer through the integrated server and on multiplayer servers where the mod is installed on both sides.
+
+## The items
+
+- **Time Accelerator** speeds time up. Each use adds 50% when the current rate is 100% or higher, or doubles the rate when it is below 100%, up to **800%**.
+- **Time Decelerator** slows time down. Each use subtracts 50% when the current rate is 100% or higher, or halves the rate when it is below 100%, down to **3.125%**.
+- **Time Stopper** freezes time. Use it again to resume. While time is stopped, the player who stopped it can still move and act while the rest of the world is paused.
+
+While you hold one of the items in your selected hotbar slot, an overlay shows the current time rate and marks it as stopped when time is frozen.
+
+## Commands
+
+Operators with gamemaster permission can control time without holding an item:
+
+| Command | Effect |
+| :--- | :--- |
+| `/timecontrol accelerate` | Speed time up by one step. |
+| `/timecontrol decelerate` | Slow time down by one step. |
+| `/timecontrol stop` | Stop time, or resume if time is already stopped. |
+| `/timecontrol set <time_rate>` | Set an exact multiplier from `0.03125` (3.125%) to `8.0` (800%). |
+
+## Requirements and releases
+
+- Install **Fabric API** and the Time Controller jar that matches your Minecraft version. Quilt can load the Fabric build.
+- Supported Minecraft versions: 1.19.3–1.19.4, 1.20–1.20.1, 1.20.4, 1.21–1.21.3, 1.21.4–1.21.11 and 26.1–26.4.1.
+- Builds for Minecraft 26.x also need Fabric Loader 0.20.1 or newer and Java 25.
+- The mod is licensed under Apache-2.0.
+
+<DocNote title="Modpacks and videos">
+  You are free to include Time Controller in a modpack. If you feature it in a video, a mention is
+  appreciated.
+</DocNote>
+
+## Explore the guide
+
+<Cards>
+  <Card title="Guide" href="/minecraft/time-controller/guide" description="Rate steps, item usage, commands, overlay and multiplayer behaviour." />
+  <Card title="Development" href="/minecraft/time-controller/development" description="Version branches, building, Mixins and the headless end-to-end test." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

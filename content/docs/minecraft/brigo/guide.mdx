@@ -1,0 +1,88 @@
+---
+title: Guide
+description: How Brigo suggestions work, which commands are covered and how to install it on a server
+---
+
+This guide explains what Brigo does on the client, what changes when the server also has Brigo, and how to use the suggestion window.
+
+## Client mode
+
+On a client with Brigo installed, the mod replaces the vanilla command input behaviour:
+
+- Suggestions open as you type (unless `suggestions.auto-open` is disabled).
+- Each suggestion is filtered by the current argument type and command context.
+- Syntax highlighting colours the command name, literals and typed arguments.
+- The selected suggestion can be previewed inline in the input field (ghost preview).
+- When no suggestions are visible, usage and parsing error hints can be shown under the input (usage hints).
+- Local suggestions work even when the server does not have Brigo installed, using a built-in command tree for vanilla commands on that Minecraft version.
+
+The fallback tree is built from Brigo's command definitions for each Minecraft version, so 1.7.10 gets 1.7.10 syntax and 1.12.2 gets 1.12.2 syntax. For example, `/time` on 1.7.10 only defines `set` and `add`, while newer versions also have query arguments. Commands that were added later, such as `/advancement`, `/function`, `/reload` and `/recipe` in 1.12.2, are only suggested on versions that have them.
+
+## Server mode
+
+Installing Brigo on both client and server unlocks deeper integration:
+
+- When a player joins, the server sends its command tree over the Brigo packet channel.
+- The tree is filtered by the player's permissions, so commands the player cannot use are not suggested.
+- When the server command tree changes, Brigo refreshes the client's suggestions.
+- Server definitions take precedence over same-name client commands for parsing, syntax highlighting, completion and suggestion routing.
+- For some generic string arguments, the client can ask the server for suggestions when `suggestions.ask-server` is enabled. Turning it off keeps Brigo fully client-side even on a Brigo server.
+- Forge client commands registered through `ClientCommandHandler` and Ornithe commands registered through OSL's Commands API are discovered and suggested. Ornithe targets use the `plume` adapter and only load it when `osl-commands` is present.
+
+The packet payloads carry a protocol header. If the client and server speak incompatible Brigo protocol versions, the client rejects the payload and falls back to local suggestions instead of breaking chat.
+
+## Using the suggestion window
+
+- **Auto-open:** suggestions appear as you type. Press **Tab** to select or cycle through suggestions.
+- **Tab-only mode:** set `suggestions.auto-open=false` in the config and suggestions only appear when you press Tab.
+- **Scrolling:** scroll the mouse wheel while the suggestion list is open to move through entries and history without losing the list.
+- **Selection:** click a suggestion with the left mouse button to apply it. Clicking outside the suggestion list dismisses it.
+- **Line limit:** `suggestions.line-limit` controls how many rows are shown (default 10, range 1 to 30).
+- **Anchor:** `suggestions.anchor-bottom` keeps the list attached to the bottom of the chat screen.
+- **Ghost preview:** the selected suggestion is drawn inline in the input field before you apply it.
+- **Usage hints:** when nothing matches, Brigo can show the command's usage or the parser error.
+- **History:** when no suggestions are visible, history scrolling skips command history entries as expected.
+
+## Command coverage
+
+Brigo ships `.commodore` command definitions and version scopes for vanilla Minecraft across all six supported versions. The scopes handle syntax that changed between releases:
+
+- Commands added in 1.8 (for example `/blockdata`, `/clone`, `/entitydata`, `/execute`, `/fill`, `/particle`, `/replaceitem`, `/stats`, `/title`, `/trigger` and `/worldborder`) only appear on 1.8.9 and newer.
+- `/locate` starts at 1.11.2.
+- `/advancement`, `/function`, `/reload` and `/recipe` start at 1.12.2, replacing older commands such as `/achievement`.
+- Version-specific overrides cover narrower syntax on 1.7.10 and 1.8.9, including `/tp` versus `/teleport`, older `/effect`, `/clear`, `/kill`, `/time`, `/title`, `/playsound`, `/particle` and `/scoreboard` variants.
+- `/netstat` only exists in 1.7.10. `/achievement` only exists through 1.11.2.
+
+Mod command definitions for **Minecraft**, **Baubles** and **Thaumcraft** are bundled with the shared command core. Other mods can still get suggestions through the server command tree when Brigo is installed on both sides and the mod registers its commands normally.
+
+## Installation checklist
+
+1. Confirm your Minecraft version is one of 1.7.10, 1.8.9, 1.9.4, 1.10.2, 1.11.2 or 1.12.2.
+2. Pick the jar for your loader and install the loader dependency: UniMixins for Forge, Legacy Fabric API for Legacy Fabric, or Ornithe Standard Libraries for Ornithe.
+3. Put the jar in `mods` on the client.
+4. Optionally repeat on the server with the matching loader jar.
+5. Start the game and type `/` in chat. Suggestions should appear if Brigo enabled.
+
+## Troubleshooting
+
+| Problem | Likely cause | Fix |
+| :--- | :--- | :--- |
+| No suggestions appear at all | Brigo is disabled or not loaded | Check the log for Brigo startup errors and make sure `enabled=true` in `config/brigo.properties` |
+| Suggestions only appear after pressing Tab | Auto-open is disabled | Set `suggestions.auto-open=true` and restart |
+| Mod commands are missing as suggestions | Mod is not covered by a bundled definition and server does not have Brigo | Install Brigo on the server so its command tree is synced |
+| Plain-string arguments have no suggestions | Server requests are disabled or server lacks Brigo | Enable `suggestions.ask-server=true` and install Brigo on the server |
+| Configuration changes do nothing | Brigo reads the config at startup | Restart the game after editing `config/brigo.properties` |
+| A Forge mod's client command is missing | Older Brigo version or command not registered with Forge's client handler | Update Brigo; 1.3.1 and newer discover Forge client commands |
+| Ornithe server commands do not show | `osl-commands` is missing or an older Brigo build | Use Brigo 1.3.1 or newer with Ornithe Standard Libraries installed |
+
+<DocNote title="Config file location">
+  Brigo creates `config/brigo.properties` on first launch. See the
+  [Configuration](/minecraft/brigo/configuration) page for every option, accepted colour formats and
+  example files.
+</DocNote>
+
+<Cards>
+  <Card title="Configuration" href="/minecraft/brigo/configuration" description="Options, colour formats and examples." />
+  <Card title="Development" href="/minecraft/brigo/development" description="Architecture and building from source." />
+  <Card title="Overview" href="/minecraft/brigo" description="What Brigo is and which versions it supports." />
+</Cards>

@@ -1,0 +1,103 @@
+---
+title: Configuration
+description: Every option in config/brigo.properties with formats and examples
+---
+
+Brigo creates `config/brigo.properties` on first launch. The file is plain Java properties format. Brigo reads it once at startup, so restart the game after editing it.
+
+## Options
+
+| Option | Default | What it does |
+| :--- | :--- | :--- |
+| `enabled` | `true` | Master switch for Brigo chat suggestions. |
+| `suggestions.auto-open` | `true` | Show suggestions while typing. Set to `false` to only show them when pressing Tab. |
+| `suggestions.line-limit` | `10` | Maximum visible suggestion rows. Values are clamped to 1 through 30. |
+| `suggestions.anchor-bottom` | `true` | Anchor the suggestion list to the bottom of the chat screen. |
+| `suggestions.fill-color` | `-805306368` | Background colour of the suggestion list. Accepts decimal, `0xAARRGGBB` or `#RRGGBB`. |
+| `suggestions.ghost-preview` | `true` | Show the selected suggestion inline in the input field before applying it. |
+| `suggestions.show-usage` | `true` | Show command usage and error hints when no suggestions are visible. |
+| `suggestions.ask-server` | `true` | Ask the server for suggestions on generic string arguments. Set to `false` to keep only local suggestions. |
+
+## Default file
+
+```properties
+# Brigo client configuration
+# Changes take effect after restarting the game.
+
+# Master switch for Brigo chat suggestions.
+enabled=true
+
+# Show suggestions automatically while typing (false = only on Tab).
+suggestions.auto-open=true
+
+# Maximum number of visible suggestion rows (1-30).
+suggestions.line-limit=10
+
+# Anchor the suggestion list to the bottom of the chat screen.
+suggestions.anchor-bottom=true
+
+# Background color as decimal, 0xAARRGGBB or #RRGGBB.
+suggestions.fill-color=-805306368
+
+# Preview the selected suggestion inline in the input field.
+suggestions.ghost-preview=true
+
+# Show command usage/error hints when no suggestions are visible.
+suggestions.show-usage=true
+
+# Ask the server for suggestions on generic string arguments.
+# Turning this off keeps only local/client-side suggestions.
+suggestions.ask-server=true
+```
+
+## Colour format
+
+`suggestions.fill-color` accepts three forms:
+
+| Form | Example | Notes |
+| :--- | :--- | :--- |
+| Decimal | `-805306368` | Signed 32-bit ARGB value used by Java. |
+| Hex with alpha | `0xAARRGGBB` or `#AARRGGBB` | `0x` and `#` are both accepted. |
+| Hex RGB | `#RRGGBB` | Alpha defaults to `FF` (opaque). |
+
+If the value cannot be parsed, Brigo keeps the default `-805306368`. For example, a dark translucent list background is `#80000000`, and a solid dark blue background is `#CC101820`.
+
+## Example profiles
+
+### Minimal, Tab-only
+
+```properties
+enabled=true
+suggestions.auto-open=false
+suggestions.line-limit=8
+suggestions.ghost-preview=false
+suggestions.show-usage=true
+suggestions.ask-server=false
+```
+
+### Larger list with custom colour
+
+```properties
+enabled=true
+suggestions.auto-open=true
+suggestions.line-limit=15
+suggestions.anchor-bottom=true
+suggestions.fill-color=#CC101820
+suggestions.ghost-preview=true
+suggestions.show-usage=true
+suggestions.ask-server=true
+```
+
+## Invalid values
+
+Brigo is forgiving when reading the file:
+
+- Booleans must be `true` or `false` (case-insensitive). Anything else falls back to the default for that option.
+- `suggestions.line-limit` is parsed as an integer and clamped to 1 through 30. Non-numeric values use the default 10.
+- `suggestions.fill-color` supports decimal, `0x` or `0X` hex and `#` hex values. Invalid values use the default colour.
+- Missing keys use their defaults. You do not need to keep every line in the file.
+
+<Cards>
+  <Card title="Guide" href="/minecraft/brigo/guide" description="How the suggestion UI and server sync work." />
+  <Card title="Overview" href="/minecraft/brigo" description="What Brigo is and which versions it supports." />
+</Cards>

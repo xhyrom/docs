@@ -1,0 +1,125 @@
+---
+title: Guide
+description: Use the time items, rate steps, commands and the rate overlay
+---
+
+## Getting the items
+
+All three items are available in the **Time Control** creative tab:
+
+- **Time Accelerator**
+- **Time Decelerator**
+- **Time Stopper**
+
+They stack to one and have no survival recipes by default. Use `/give` or add your own recipes with a datapack or another mod if you want them in survival.
+
+## How the time rate works
+
+The server owns a time multiplier. Its normal value is **1.0** (100%), meaning 20 game ticks per second. Changing the rate calls Minecraft's tick rate manager, which scales how fast the server advances the game. The rate is not saved with the world: restarting the server resets it to 100% and clears the stopped state.
+
+The valid range is **0.03125** (3.125%, or 1/32 speed) to **8.0** (800%, or 8x speed).
+
+### Accelerator steps
+
+Each use of the Time Accelerator applies the following rule:
+
+- At 100% or above: add 50 percentage points.
+- Below 100%: double the current rate.
+- Clamp the result to the 3.125% to 800% range.
+
+From a fresh world, repeated use gives:
+
+| Use | Rate |
+| :---: | :---: |
+| Start | 100% |
+| 1 | 150% |
+| 2 | 200% |
+| 3 | 250% |
+| ... | ... |
+| 14 | 800% (maximum) |
+
+If you slowed time first, for example to 25%, one use doubles it to 50%, the next to 100%, and the next to 150%.
+
+### Decelerator steps
+
+Each use of the Time Decelerator applies the inverse rule:
+
+- At 100% or above: subtract 50 percentage points.
+- Below 100%: halve the current rate.
+- Clamp the result to the 3.125% to 800% range.
+
+From a fresh world:
+
+| Use | Rate |
+| :---: | :---: |
+| Start | 100% |
+| 1 | 50% |
+| 2 | 25% |
+| 3 | 12.5% |
+| 4 | 6.25% |
+| 5 | 3.125% (minimum) |
+
+## Stopping time
+
+Right-click with the **Time Stopper** to stop time. Right-click again to resume. Only one stopped state exists per server, and it records which player stopped time.
+
+While time is stopped:
+
+- The world tick, block entities, chunk ticking, mobs, projectiles and other players are paused.
+- The player who used the Time Stopper keeps ticking, so they can move around and use items in the frozen world.
+- Harm and animation timers on frozen entities pause with them.
+- If that player disconnects, the stopped state is cleared and time resumes.
+- Any player can use a Time Stopper to clear an existing stopped state.
+
+## Commands
+
+Commands require gamemaster permission; on a normal server that means operator level 2 and above.
+
+| Command | What it does | Example |
+| :--- | :--- | :--- |
+| `/timecontrol accelerate` | Applies one accelerator step to the current rate | `/timecontrol accelerate` |
+| `/timecontrol decelerate` | Applies one decelerator step to the current rate | `/timecontrol decelerate` |
+| `/timecontrol stop` | Toggles the stopped state using the command sender | `/timecontrol stop` |
+| `/timecontrol set <time_rate>` | Sets an exact multiplier from 0.03125 to 8.0 | `/timecontrol set 2.0` |
+
+Command feedback reports the new rate as a percentage. When time is stopped, the message includes `(stopped)`.
+
+```sh
+/timecontrol set 0.5
+/timecontrol accelerate
+/timecontrol stop
+/timecontrol set 8.0
+```
+
+`/timecontrol set 2.0` runs the world at 200%. `/timecontrol set 0.03125` runs it at 3.125%.
+
+## Rate overlay
+
+While the selected hotbar slot holds any Time Control item, an overlay appears with the current rate:
+
+```text
+Time rate: 200%
+Time rate: 25% (stopped)
+```
+
+The overlay reads the rate the server sent to your client. When a player joins, respawns or requests player info, the server sends the current rate and stopped-player id, so late joiners see the correct value too.
+
+## Multiplayer behaviour
+
+- The rate is server-wide. Any player using an item or running a command changes it for everyone.
+- Every player receives the rate update immediately.
+- Only the player stored as the stopper keeps ticking and keeps keyboard controls while time is stopped; everyone else is frozen and their key inputs are blocked until time resumes or the stopper disconnects.
+- The server is authoritative. Clients simulate at the received rate for rendering and movement interpolation, but the server's rate decides actual game progress.
+
+## Tips and edge cases
+
+- Use `/timecontrol set 1.0` to return to normal speed without stepping through the whole range.
+- Very high rates like 800% advance ticks quickly and can be heavy on slower servers or with many entities.
+- Very low rates slow everything down, including item cooldowns, mob AI and redstone.
+- The rate is not persisted across world reloads. Use commands or a command block with `/timecontrol set` on load if you need a fixed starting rate.
+
+<Cards>
+  <Card title="Overview" href="/minecraft/time-controller" description="What Time Controller is and how to install it." />
+  <Card title="Development" href="/minecraft/time-controller/development" description="Building each version branch and running the end-to-end test." />
+  <Card title="Source code" href="https://github.com/xhyrom/timecontrol" description="Branches, issues and pull requests on GitHub." />
+</Cards>

@@ -1,89 +1,128 @@
 ---
 title: Installation
-description: How to install and set up Zed Discord Presence
+description: Install Zed Discord Presence, use a dev extension or set up the WSL bridge
 ---
 
 ## Requirements
 
-Before installing, ensure you have **Rust** installed on your system.
-The easiest way to get [Rust](https://rust-lang.org) is by using [rustup](https://rustup.rs).
+- **Zed** editor.
+- **Discord desktop app** running on your machine.
+- **Rust** installed with [rustup](https://rustup.rs). The extension README lists Rust as a requirement for installing the extension.
 
-## Standard Installation
+## Standard installation
 
-The extension is available directly through Zed's extension manager.
+The extension is available through Zed's extension manager.
 
 1. Open Zed.
-2. Open the command palette (<kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> or <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>).
-3. Type `zed: extensions` and search for "Discord Presence".
-4. Click install.
+2. Open the command palette with <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd> or <kbd>Cmd</kbd> + <kbd>Shift</kbd> + <kbd>P</kbd>.
+3. Run `zed: extensions`.
+4. Search for **Discord Presence**.
+5. Click **Install**.
 
-## Development Installation
+The extension registers a language server named `Discord Presence LSP` and enables it for a long list of languages. When a project opens, the extension looks for a `discord-presence-lsp` binary on `PATH`; if it is not found, it downloads the matching platform asset from the latest GitHub release and caches it in the extension's working directory.
 
-If you want to contribute or use the latest unreleased version:
+## Development installation
 
-1. Clone the repository: `git clone https://github.com/xhyrom/zed-discord-presence`
+Use this if you want to test local changes or use an unreleased version.
+
+1. Clone the repository:
+
+   ```sh
+   git clone https://github.com/xhyrom/zed-discord-presence
+   ```
+
 2. Open Zed's command palette.
-3. Select `zed: install dev extension`.
-4. Choose the directory where you cloned the repository.
+3. Run `zed: install dev extension`.
+4. Choose the repository directory.
+5. Open a project and check that presence appears in Discord.
 
-## WSL Configuration
+If you already have a `discord-presence-lsp` binary on your `PATH`, the extension uses it instead of downloading a release. This is useful when testing the LSP crate locally.
 
-If you are running Zed within Windows Subsystem for Linux (WSL), the extension cannot directly access the Discord IPC socket running on Windows. You need to bridge this connection.
+## WSL setup
 
-<Steps>
-  <Step>
-    ### Install npiperelay on Windows
-    Download [npiperelay](https://github.com/jstarks/npiperelay/releases), extract the `.zip`, and place `npiperelay.exe` in a accessible path, e.g., `C:/npiperelay`.
-  </Step>
+When Zed runs inside WSL, the helper language server also runs inside WSL and cannot open Windows Discord's named pipe `\\.\pipe\discord-ipc-0`. You can bridge the Windows pipe to a Unix socket at `$XDG_RUNTIME_DIR/discord-ipc-0` with `npiperelay` and `socat`.
 
-  <Step>
-    ### Install socat on WSL
-    - Arch: `yay -S socat`
-    - Ubuntu/Debian: `sudo apt-get install socat`
-  </Step>
+### 1. Install npiperelay on Windows
 
-  <Step>
-    ### Configure Systemd (if needed)
-    Run `echo $XDG_RUNTIME_DIR`. It should return a path like `/run/user/1000`. If it is empty, enable systemd in `/etc/wsl.conf`:
-    
-    ```ini
-    [boot]
-    systemd=true
-    ```
-    Then restart WSL.
-  </Step>
+Download [npiperelay](https://github.com/jstarks/npiperelay/releases), extract the zip and place `npiperelay.exe` in a path you can reach from WSL, for example `C:\npiperelay\npiperelay.exe`.
 
-  <Step>
-    ### Create Bridge Script
-    Create a script at `~/scripts/discord-ipc-bridge.sh`:
+### 2. Install socat in WSL
 
-    ```bash
-    #!/bin/bash
-    SOCKET_PATH="${XDG_RUNTIME_DIR}/discord-ipc-0"
+- Arch: `sudo pacman -S socat` or `yay -S socat`
+- Ubuntu and Debian: `sudo apt-get install socat`
 
-    # Deletes the existing socket file if it exists
-    rm -f "$SOCKET_PATH"
+### 3. Check the runtime directory
 
-    socat UNIX-LISTEN:"$SOCKET_PATH",fork \
-      EXEC:"/mnt/c/npiperelay/npiperelay.exe -ep -s //./pipe/discord-ipc-0",nofork
-    ```
+Run:
 
-    Make it executable: `chmod +x ~/scripts/discord-ipc-bridge.sh`
-  </Step>
+```sh
+echo "$XDG_RUNTIME_DIR"
+```
 
-  <Step>
-    ### Run the Bridge
-    Run the script in the background:
-    ```bash
-    ~/scripts/discord-ipc-bridge.sh &
-    ```
-    
-    To automate this, add the following to your `.bashrc` or `.zshrc`:
+It should print a path such as `/run/user/1000`. If it is empty, enable systemd in `/etc/wsl.conf`:
 
-    ```bash
-    if ! pgrep -f "discord-ipc-bridge" > /dev/null; then
-      ~/scripts/discord-ipc-bridge.sh &
-    fi
-    ```
-  </Step>
-</Steps>
+```ini
+[boot]
+systemd=true
+```
+
+Then restart WSL.
+
+### 4. Create the bridge script
+
+Create `~/scripts/discord-ipc-bridge.sh`:
+
+```bash
+#!/bin/bash
+SOCKET_PATH="${XDG_RUNTIME_DIR}/discord-ipc-0"
+
+# Remove a stale socket from an earlier bridge.
+rm -f "$SOCKET_PATH"
+
+socat UNIX-LISTEN:"$SOCKET_PATH",fork \
+  EXEC:"/mnt/c/npiperelay/npiperelay.exe -ep -s //./pipe/discord-ipc-0",nofork
+```
+
+Make it executable:
+
+```sh
+chmod +x ~/scripts/discord-ipc-bridge.sh
+```
+
+Adjust `/mnt/c/npiperelay/npiperelay.exe` if you put `npiperelay.exe` somewhere else.
+
+### 5. Start the bridge
+
+```sh
+~/scripts/discord-ipc-bridge.sh &
+```
+
+To start it automatically with your shell, add this to `~/.bashrc` or `~/.zshrc`:
+
+```bash
+if ! pgrep -f "discord-ipc-bridge" > /dev/null; then
+  ~/scripts/discord-ipc-bridge.sh &
+fi
+```
+
+If the presence stops showing up after Discord restarts, restart the bridge:
+
+```sh
+pkill -f "discord-ipc-bridge" && ~/scripts/discord-ipc-bridge.sh &
+```
+
+### 6. Open Zed
+
+Start Zed in WSL and open a project. Discord should now show the activity.
+
+## Verifying the installation
+
+- Make sure Discord is running *before* or shortly after Zed starts; the helper retries connecting in the background.
+- Open a file in a project; presence updates on open, edit, save and cursor movement.
+- If nothing appears, enable logs as described in [Troubleshooting](/tools/zed-discord-presence/troubleshooting) and check whether the helper binary was downloaded or found on `PATH`.
+
+<Cards>
+  <Card title="Configuration" href="/tools/zed-discord-presence/configuration" description="Customize state, details, images, idle behaviour and workspace rules." />
+  <Card title="Troubleshooting" href="/tools/zed-discord-presence/troubleshooting" description="Diagnose missing presence and WSL problems." />
+  <Card title="Overview" href="/tools/zed-discord-presence" description="What the extension does." />
+</Cards>

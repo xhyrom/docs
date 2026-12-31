@@ -1,0 +1,79 @@
+---
+title: Development
+description: Branches, source layout and building the Portal Gun mod from source
+---
+
+The portal gun mod is maintained as separate branches for each Minecraft version because Forge, NeoForge and Immersive Portals APIs differ between releases.
+
+## Branches
+
+| Branch | Minecraft | Loader | Build system | Mod version |
+| :--- | :--- | :--- | :--- | :--- |
+| `1.21.1` | 1.21.1 | NeoForge | NeoForge ModDevGradle 2.0.96 | 6.1.3+1.21.1 |
+| `1.20.1` | 1.20.1 | Forge | ForgeGradle 6 | 6.1.3+1.20.1 |
+| `1.19.2` | 1.19.2 | Forge | ForgeGradle | 0.1.0 |
+
+The default branch is `1.21.1`, which uses Java 21.
+
+## Source layout
+
+| Path | Purpose |
+| :--- | :--- |
+| `src/main/java/tk/meowmc/portalgun/PortalGunMod.java` | Registers items, sounds, creative tab, argument types and commands |
+| `src/main/java/tk/meowmc/portalgun/items/PortalGunItem.java` | Shooting, ray tracing, portal placement, linking and animation triggers |
+| `src/main/java/tk/meowmc/portalgun/entities/CustomPortal.java` | Immersive Portals portal entity with color and descriptor data |
+| `src/main/java/tk/meowmc/portalgun/PortalGunRecord.java` | World SavedData for portal links, dimensions and update counters |
+| `src/main/java/tk/meowmc/portalgun/client/PortalGunClient.java` | Keybind, left-click hook, renderers and model layers |
+| `src/main/java/me/Thelnfamous1/portalgun/` | Command implementation, color helpers and ray trace utilities |
+| `src/main/java/dev/xhyrom/portalgun/` | Direction helper and developer additions |
+| `src/main/resources/assets/portalgun/` | GeckoLib models, animations, textures, sounds and language files |
+| `src/main/resources/data/portalgun/recipe/` | Crafting recipes for the gun, body and claw |
+
+## How shooting works
+
+1. `PortalGunItem.interact` (called from `use` for orange or `onAttack` for blue) ray-traces 100 blocks using `PortalGunMod.portalAwareRayTrace`.
+2. The ray trace follows portal hits by transforming the start point and direction into the portal destination world, with a recursion cap of five portals.
+3. `findPortalPlacement` tests wall orientations to find a 2x1 rectangle where the air blocks are empty and the wall behind is solid.
+4. The gun creates or reuses a `CustomPortal`, sets its origin, orientation, size, wall and air boxes, and applies the gun's custom color through `ColoredPortalGun.colorPortal`.
+5. The portal is linked to its opposite side from `PortalGunRecord`; if no opposite side exists, it stays invisible and non-teleportable.
+6. The record saves the portal UUID, dimension, position, orientation and counter. The record is saved to world data so links survive reloads.
+
+The client intercepts left mouse presses for the Portal Gun and sends a remote procedure call to the server instead of attacking blocks. The right-click path goes through the normal item use flow.
+
+## Building from source
+
+```sh
+git clone https://github.com/xhyrom/portal-gun-mod
+cd portal-gun-mod
+git switch 1.21.1
+./gradlew build
+```
+
+The built jar is written to `build/libs/`. For the 1.20.1 branch use JDK 17 and the same Gradle wrapper commands.
+
+Development clients can be started with the run configurations defined in `build.gradle`:
+
+```sh
+./gradlew runClient
+./gradlew runServer
+```
+
+On the 1.20.1 Forge branch the equivalent tasks are `runClient` and `runServer` from the ForgeGradle configuration.
+
+## Dependencies
+
+- **GeckoLib** provides item animations and models.
+- **Immersive Portals** provides portal rendering, teleportation and the portal API (`qouteall.imm_ptl.core`).
+- **NeoForge** 21.1.x on the 1.21.1 branch, **Forge** 47.x on the 1.20.1 branch.
+
+The `neoforge.mods.toml` template on 1.21.1 requires `geckolib` 4.7 or newer and Immersive Portals modules 6.0.7 or newer.
+
+## License and credits
+
+The code is licensed under the MIT License. The mod builds on the original [iPortalTeam Portal Gun Mod](https://github.com/iPortalTeam/PortalGun) and [Thelnfamous1's 1.19.2 Forge port](https://github.com/Thelnfamous1/PortalGun). Keep those credits when redistributing.
+
+<Cards>
+  <Card title="Overview" href="/minecraft/portal-gun" description="Features, requirements and versions." />
+  <Card title="Guide" href="/minecraft/portal-gun/guide" description="Crafting, shooting and controls." />
+  <Card title="Source code" href="https://github.com/xhyrom/portal-gun-mod" description="Branches, issues and pull requests on GitHub." />
+</Cards>

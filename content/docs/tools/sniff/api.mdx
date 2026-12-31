@@ -1,9 +1,9 @@
 ---
 title: API Reference
-description: Sniff API endpoints
+description: Sniff API endpoints, parameters, response shapes and error handling
 ---
 
-All endpoints return JSON in a consistent envelope:
+All API endpoints return JSON in a consistent envelope:
 
 ```json
 {
@@ -13,24 +13,36 @@ All endpoints return JSON in a consistent envelope:
 }
 ```
 
-On failure, `success` is `false`, `data` is `null` and `error` describes what went wrong.
+On failure, `success` is `false`, `data` is `null` and `error` is a string describing what went wrong. Every response is JSON, including errors.
+
+## Endpoints at a glance
+
+| Method | Path | Purpose |
+| :--- | :--- | :--- |
+| GET | `/` | Redirects to the documentation URL configured in the Worker |
+| GET | `/openapi.json` | Generated OpenAPI 3 document |
+| GET | `/v1/details/:package_name` | Details for all configured channels of an app |
+| GET | `/v1/details/:package_name/:channel` | Details for one channel |
+| GET | `/v1/download/:package_name/:channel/:version_code` | Download information for a version |
+
+Channels are case-insensitive in the path; `stable`, `beta` and `alpha` are accepted in any letter case (the handler lowercases the value). Any other value returns `400` with `Invalid Channel: <value>`.
 
 ## Get app details (all channels)
-
-Returns details for every available channel for a package.
 
 <div className="api-endpoint">
   <span className="api-method">GET</span>
   <span className="api-path">/v1/details/:package_name</span>
 </div>
 
+Returns details for the stable channel plus beta and alpha for packages enabled for those channels.
+
 ```sh
-curl "https://your-worker.workers.dev/v1/details/com.discord"
+curl -i "https://your-worker.workers.dev/v1/details/com.discord"
 ```
 
 **Response headers:**
 
-- `X-Available-Channels` — comma-separated list of channels available for the app, e.g. `stable,beta`.
+- `X-Available-Channels`: comma-separated list of channels included in `data`, for example `stable,beta`.
 
 **Response shape:**
 
@@ -38,21 +50,37 @@ curl "https://your-worker.workers.dev/v1/details/com.discord"
 {
   "success": true,
   "data": {
-    "stable": { "item": { "title": "Discord - Talk, Play, Hang Out" } },
-    "beta": { "item": { "title": "Discord - Talk, Play, Hang Out" } }
+    "stable": {
+      "item": {
+        "id": "com.discord",
+        "title": "Discord - Talk, Play, Hang Out"
+      }
+    },
+    "beta": {
+      "item": {
+        "title": "Discord - Talk, Play, Hang Out"
+      }
+    }
   },
   "error": null
 }
 ```
 
-## Get app details (specific channel)
+Behavior details:
 
-Returns details for a single channel if it is available for the app.
+- Stable is always fetched first. If stable returns no details or the Play login fails, the endpoint responds with HTTP `500` and `success: false`.
+- Beta and alpha are attempted only when the package is in the worker's allowlists (`BETA_PACKAGES` and `ALPHA_PACKAGES` in `src/google_play_client.rs`; currently both contain `com.discord`). Errors on beta or alpha are logged and skipped, so the response can still succeed with only the channels that returned data.
+- The `X-Available-Channels` header is built from the keys actually present in `data`.
+- Error responses from this endpoint use HTTP `500`, including when the package is not found. Check `success` and `error` in the body.
+
+## Get app details (specific channel)
 
 <div className="api-endpoint">
   <span className="api-method">GET</span>
   <span className="api-path">/v1/details/:package_name/:channel</span>
 </div>
+
+Returns details for a single channel.
 
 ```sh
 curl "https://your-worker.workers.dev/v1/details/com.discord/stable"
@@ -62,19 +90,45 @@ curl "https://your-worker.workers.dev/v1/details/com.discord/stable"
 
 | Parameter | Description |
 | :--- | :--- |
-| `package_name` | Android package identifier, e.g. `com.discord`. |
-| `channel` | One of `stable`, `beta` or `alpha`. |
+| `package_name` | Android package identifier, for example `com.discord`. |
+| `channel` | `stable`, `beta` or `alpha` (case-insensitive). |
 
-**What's in the details?** Depending on the app, the response includes the store listing (`item`), app details (`app_details` with version code, version string, download size, recent changes, developer info and target SDK), `app_info` sections and offers.
+**Response shape:**
 
-## Get download URL
+```json
+{
+  "success": true,
+  "data": {
+    "item": {
+      "id": "com.discord",
+      "title": "Discord - Talk, Play, Hang Out"
+    },
+    "footer_html": "All prices include VAT.",
+    "enable_reviews": true
+  },
+  "error": null
+}
+```
 
-Retrieves download links for a specific version of an app from a particular channel.
+**Status codes:**
+
+| Status | When it happens | Body |
+| :---: | :--- | :--- |
+| 200 | Details returned | `success: true`, `data` is the details object |
+| 400 | Channel name is not `stable`, `beta` or `alpha` | `success: false`, `error: "Invalid Channel: <value>"` |
+| 404 | The channel lookup returns no details for the package | `success: false`, `error: "App '<package>' not found"` |
+| 500 | Channel is not available for the package in the allowlist, or login/API fails | `success: false`, `error` describes the failure |
+
+If you request `beta` or `alpha` for a package that is not in the allowlist, the response is HTTP `500` with an error like `Channel 'beta' is not available for package 'com.example'`. Stable is allowed for every package.
+
+## Get download information
 
 <div className="api-endpoint">
   <span className="api-method">GET</span>
   <span className="api-path">/v1/download/:package_name/:channel/:version_code</span>
 </div>
+
+Returns download URLs for a specific version of an app from a particular channel.
 
 ```sh
 curl "https://your-worker.workers.dev/v1/download/com.discord/stable/289020"
@@ -84,39 +138,85 @@ curl "https://your-worker.workers.dev/v1/download/com.discord/stable/289020"
 
 | Parameter | Description |
 | :--- | :--- |
-| `package_name` | Android package identifier, e.g. `com.discord`. |
-| `channel` | Release channel: `stable`, `beta` or `alpha`. |
-| `version_code` | Android version code as an integer (from `app_details.version_code`). |
+| `package_name` | Android package identifier, for example `com.discord`. |
+| `channel` | `stable`, `beta` or `alpha` (case-insensitive). |
+| `version_code` | Android version code as an integer, from `app_details.version_code`. Non-numeric values are parsed as `0` and fail the Play lookup. |
 
 **Response shape:**
 
 ```json
 {
   "success": true,
-  "data": [
-    "https://play.googleapis.com/download/by-token/download?token=...",
-    [
-      ["config.arm64_v8a", "https://play.googleapis.com/download/by-token/download?token=..."],
-      ["config.xxhdpi", "https://play.googleapis.com/download/by-token/download?token=..."]
+  "data": {
+    "main_apk_url": "https://play.googleapis.com/download/by-token/download?token=...",
+    "splits": [
+      {
+        "name": "config.arm64_v8a",
+        "download_url": "https://play.googleapis.com/download/by-token/download?token=..."
+      },
+      {
+        "name": "config.xxhdpi",
+        "download_url": "https://play.googleapis.com/download/by-token/download?token=..."
+      }
     ],
-    []
-  ],
+    "additional_files": [
+      {
+        "filename": "main.1234.com.example.obb",
+        "download_url": "https://play.googleapis.com/download/by-token/download?token=..."
+      }
+    ],
+    "dex_metadata_url": "https://play.googleapis.com/download/by-token/download?token=..."
+  },
   "error": null
 }
 ```
 
-The first entry is the base APK download URL, the second contains split APK configuration URLs and the third contains any OBB expansion files.
+| Field | Meaning |
+| :--- | :--- |
+| `main_apk_url` | Download URL for the base APK, or `null` if the API did not return one |
+| `splits` | List of split APK files; each entry has `name` and `download_url` |
+| `additional_files` | List of additional files such as OBBs; each entry has `filename` and `download_url` |
+| `dex_metadata_url` | Optional DEX metadata file URL, or `null` |
 
-## Errors
+**Status codes:**
 
-Error responses keep the same envelope:
+| Status | When it happens | Body |
+| :---: | :--- | :--- |
+| 200 | Download info returned | `success: true`, `data` is the download object |
+| 400 | Channel name is not valid | `success: false`, error string |
+| 404 | Reserved for an empty result path | Not currently returned by this handler |
+| 500 | Package/version not found, channel unavailable, or upstream Play API failure | `success: false`, error string |
+
+The current handler returns HTTP `500` for missing packages and versions because upstream lookup errors are returned as strings. Treat any non-200 status as an error and read `error` for the message.
+
+## Error envelope
+
+Every error keeps the same envelope:
 
 ```json
 {
   "success": false,
   "data": null,
-  "error": "Invalid channel"
+  "error": "Invalid Channel: canary"
 }
 ```
 
-Common causes are an unknown package name, an unavailable channel (for example `alpha` when the app isn't enrolled) or a version code that doesn't exist in that channel.
+Common error messages:
+
+| Error | Cause |
+| :--- | :--- |
+| `Invalid Channel: <name>` | Channel is not `stable`, `beta` or `alpha` |
+| `App '<package>' not found` | Stable details returned no item |
+| `Channel '<channel>' is not available for package '<package>'` | Package is not in the beta or alpha allowlist |
+| `Login error for <channel> channel: ...` | Google Play login failed for the configured account or device |
+| `API error for <channel> channel: ...` | The Play API request failed |
+
+## OpenAPI
+
+`GET /openapi.json` returns a pretty-printed OpenAPI document generated with `utoipa`. It describes the response schemas and the three `/v1` routes. Use it to generate clients or inspect the current field shapes.
+
+<Cards>
+  <Card title="Overview" href="/tools/sniff" description="What Sniff is and what it returns." />
+  <Card title="Deployment" href="/tools/sniff/deployment" description="Get AAS tokens and deploy the Worker." />
+  <Card title="Development" href="/tools/sniff/development" description="Workspace layout, allowlists and local development." />
+</Cards>

@@ -1,0 +1,74 @@
+---
+title: Troubleshooting
+description: Fix common e4mc Retro tunnel, TLS, Mixin and connection problems
+---
+
+Most e4mc Retro problems fall into one of a few categories: the tunnel could not start, the address cannot be resolved, the client crashes during startup, or a player is rejected by the LAN server.
+
+## The tunnel does not start
+
+### cloudflared download fails
+
+e4mc Retro checks your `PATH` for cloudflared first. If none is found, it downloads a pinned cloudflared build and verifies its SHA-256 checksum. A blocked download, a missing `tar` on macOS, a proxy or an unexpected checksum all cause initialization to fail.
+
+When that happens e4mc Retro logs:
+
+```text
+cloudflared backend will be disabled; falling back to quiclime.
+```
+
+and uses quiclime for that session. If you want cloudflared, install it manually and make sure `cloudflared` is executable on your `PATH`, then restart the game. You can also set `backend = "QUICLIME"` in the config to skip the cloudflared check entirely.
+
+### Tunnel starts but chat shows an error
+
+If the quiclime session cannot reach the broker or relay, chat prints `An error occurred in e4mc`. Check:
+
+- whether `https://broker.e4mc.xhyrom.dev/getBestRelay` is reachable from your network;
+- whether UDP traffic to the relay port is allowed by your firewall or router;
+- whether a VPN or DNS filter blocks the relay host;
+- if the broker itself is down, set `useBroker = false` and configure `relayHost` and `relayPort` manually.
+
+### cloudflared address cannot be joined
+
+A `cloudflared://` address only works for players who also have e4mc Retro installed in the matching Minecraft version. If a vanilla client tries to join, it sees an invalid address. Either ask the player to install e4mc Retro or switch the host to `QUICLIME`, which produces a normal public domain.
+
+## TLS and certificate errors
+
+Older Java 8 runtimes, especially on older macOS installs, can fail to validate the relay certificate. The recommended fix is to install the **Azul Zulu 8 JDK**, which includes an up-to-date certificate store.
+
+For the broker request, e4mc Retro first uses the system trust store. If that fails, it retries with a bundled certificate for `broker.e4mc.xhyrom.dev`. If you still see SSL errors:
+
+1. Install Azul Zulu 8 and point your launcher at it.
+2. Or import the relay certificate into your Java trust store manually. The e4mc Retro issue tracker has step-by-step instructions in [issue #2](https://github.com/xhyrom/e4mc-retro/issues/2#issuecomment-3102506009).
+3. Use `useInsecureTLS = true` only as a last resort. It disables certificate validation for relay and broker connections and logs a warning when used.
+
+## Mixin crash on Minecraft 1.9 through 1.12.2
+
+If the game crashes on startup with:
+
+```text
+org.spongepowered.asm.service.ServiceInitialisationException: ModLauncher is not available
+```
+
+another mod is loading a conflicting Mixin version. Install the [Mixin 0.7-0.8 Compatibility](https://modrinth.com/mod/mixincompat) mod. The e4mc Retro README calls out JustEnoughIDs and SevPatches as common causes of this conflict.
+
+## Host cannot join or commands are missing
+
+- **Host cannot join with whitelist enabled**: the world host should always be allowed to join. If a whitelist mod or old version still blocks you, check the whitelist file and your username. On LAN worlds, dedicated server whitelist files may be shared with the game directory.
+- **`/ban` or `/whitelist` is missing**: make sure `restoreDedicatedCommands = true` in the config and that no other mod removes those commands. Only the world host is granted access to the restored commands.
+- **`/e4mc` says the game is not publicly hosted**: the tunnel has not started yet or was stopped. Use `/e4mc restart` after the LAN server is running.
+
+## Wrong Java version on old versions
+
+- Minecraft **1.4.7 (Forge)** and **1.6.x** must run on **Java 8**. Newer Java versions can crash the old game before e4mc Retro loads.
+- On 1.4.7, the jar must be in the `coremods` folder. A jar in `mods` is ignored by Forge 1.4.7.
+
+## Reloading after a config change
+
+e4mc Retro reads its config at startup. After editing `config/e4mc-retro/e4mc-retro.toml`, fully close Minecraft and start it again. Changing the backend or broker settings does not affect an already running tunnel.
+
+<Cards>
+  <Card title="Usage & configuration" href="/minecraft/e4mc-retro/usage" description="Host a world, connect to friends and review every config option." />
+  <Card title="Development" href="/minecraft/e4mc-retro/development" description="Build the mod and understand the broker and relay modules." />
+  <Card title="Report an issue" href="https://github.com/xhyrom/e4mc-retro/issues" description="Share logs and reproduction steps on GitHub." />
+</Cards>

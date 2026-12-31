@@ -1,0 +1,95 @@
+---
+title: How it works
+description: The LSP bridge, binary download, multi-window ownership, throttling and recovery
+---
+
+Zed Discord Presence has two Rust crates: the Zed extension and the helper language server. The extension starts the helper; the helper talks to Discord and manages presence state.
+
+## Extension and helper
+
+The extension crate is a Zed extension (`src/discord_presence.rs`, built as a `cdylib`). When Zed asks the extension for the language server command, the extension resolves the binary in this order:
+
+1. A `discord-presence-lsp` executable found on the worktree's `PATH`.
+2. A cached binary path from a previous lookup in the same session.
+3. The latest non-prerelease GitHub release of `xhyrom/zed-discord-presence` with an asset matching the current platform and architecture:
+   - `discord-presence-lsp-x86_64-apple-darwin.tar.gz` or `discord-presence-lsp-aarch64-apple-darwin.tar.gz`
+   - `discord-presence-lsp-x86_64-unknown-linux-gnu.tar.gz` or `discord-presence-lsp-aarch64-unknown-linux-gnu.tar.gz`
+   - `discord-presence-lsp-x86_64-pc-windows-msvc.zip`
+4. A local fallback binary named `discord-presence-lsp` or `discord-presence-lsp.exe`.
+
+The downloaded release is unpacked into a versioned directory in the extension working directory, made executable and copied to the fallback name. Older version directories are cleaned up. Zed starts the helper with the language server protocol over stdin and stdout.
+
+The helper crate (`lsp/`, package `discord-presence-lsp`) uses `tower-lsp` and `discord-rich-presence`. It handles the LSP lifecycle for every language listed in `extension.toml` and updates the presence on:
+
+- `textDocument/didOpen`
+- `textDocument/didChange` (including the changed line range when available)
+- `textDocument/didSave`
+- `textDocument/documentHighlight` (used as a cursor movement signal)
+
+## From document event to Discord activity
+
+On each of those events the helper:
+
+1. Builds a `Document` from the file URI and the workspace root.
+2. Resolves the workspace override that matches the current workspace path and Git remote, if any.
+3. Chooses the base activity: the matching language entry from `languages` if present, otherwise the top-level activity.
+4. Applies workspace override fields and hidden-field flags.
+5. Resolves all placeholders (filename, workspace, language, paths, line number, branch, file size, icon URL, modifiers).
+6. Reads the Git remote URL and current branch once at initialization and adds a **View Repository** button when git integration is enabled.
+
+## Connecting to Discord
+
+The helper connects to Discord's local IPC socket (on Windows, the named pipe). Connection starts in the background after LSP initialization and retries with exponential backoff from 1 second up to 30 seconds, so Zed does not block when Discord is not running yet.
+
+Once connected:
+
+- Activity updates are throttled with a 4 second leading-edge throttle. The first change is sent immediately; changes inside the window are coalesced and the latest is sent when the window ends. This stays inside Discord's documented limit of 5 presence updates per 20 seconds.
+- Identical activities are not resent within a 20 second re-assert interval.
+- A separate 2 second minimum send gap guards sends outside the throttled path (idle changes, resends after reconnect).
+- A heartbeat every 15 seconds re-asserts the last requested activity. With the 20 second re-assert interval, an unchanged activity is written at least every 30 to 35 seconds. This is also how a reopened Discord client gets the presence back.
+- If a write fails, the client reconnects and retries the last requested activity.
+
+The elapsed timer uses the activity start timestamp stored on the `Discord` client. Multi-window handovers share a single session start timestamp, so the timer does not reset when you switch windows.
+
+## Multi-window ownership
+
+Zed starts one language server process per open project/worktree, so each window has its own helper and Discord IPC connection. To avoid several windows overwriting each other's presence, the helpers coordinate through a small ownership record file in a private user directory (`$XDG_RUNTIME_DIR/discord-presence-lsp/owner` on Linux when available, `~/.cache/discord-presence-lsp/owner` as a fallback, a temp directory path on Windows).
+
+The record contains the owner process id, claim time, last sent time and shared session start time, and is protected by a short-lived lock.
+
+- **Claiming**: any editor event (open, change, save, highlight) makes that process claim ownership. Opening or editing a file in another window moves ownership there.
+- **Detection delay**: Zed does not notify extensions when a window gains focus, so a switch is noticed on the next editor event. The README describes this as about 1 to 2 seconds in practice.
+- **Only the owner sends presence**: non-owner processes skip updates and idle actions.
+- **Handover**: when the owner closes, it removes its record and another open instance takes over within about a second. The previous owner waits for the new owner's first send (with a 3 second fallback) before clearing its own activity.
+- **Session timer**: the session start timestamp is copied to the new owner from the record, so the elapsed timer continues until every window is closed.
+- **Failure mode**: ownership checks fail open. If the record cannot be read or written, instances still try to show presence rather than blocking it.
+
+## Idle detection
+
+Each document event cancels the previous idle timer and starts a new one using `idle.timeout`. When the timer fires:
+
+- It only acts if this process owns the presence and the helper is not shutting down.
+- `clear_activity` removes the presence.
+- `change_activity` sends the configured idle activity using the last document and workspace details.
+
+Any new editor event resets the timer and sends normal activity again.
+
+## Workspace rules and validity
+
+At initialize time the helper checks `rules` against the workspace path. If the workspace is not allowed, the helper exits, so no presence exists for that workspace at all. If the workspace path cannot be resolved from either `workspace_folders` or `root_uri`, initialization fails.
+
+The workspace name is the last path segment of the workspace path (with special handling for filesystem roots such as `/` or `C:`). The language is determined from `assets/languages.json`: exact filename matches first, then regex patterns, then the file extension, with `text` as the fallback.
+
+## Logs
+
+The helper writes logs to stderr at `info` level by default. It can write daily rolling files instead:
+
+- `DISCORD_PRESENCE_LOG_LEVEL`: `trace`, `debug`, `info`, `warn` or `error` (default `info`).
+- `DISCORD_PRESENCE_LOG_TO_FILE=true`: log to file instead of stderr.
+- `DISCORD_PRESENCE_LOG_DIR`: override the log directory. The default is `~/.local/share/discord-presence-lsp/logs` on Linux and macOS, and `%USERPROFILE%\AppData\Local\discord-presence-lsp\logs` on Windows.
+
+<Cards>
+  <Card title="Configuration" href="/tools/zed-discord-presence/configuration" description="All options, placeholders, rules and overrides." />
+  <Card title="Troubleshooting" href="/tools/zed-discord-presence/troubleshooting" description="Diagnose presence, WSL and Git link issues." />
+  <Card title="Development" href="/tools/zed-discord-presence/development" description="Crate layout, tests and release binaries." />
+</Cards>

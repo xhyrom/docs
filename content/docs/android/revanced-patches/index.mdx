@@ -5,15 +5,16 @@ description: Personal collection of non-upstreamed ReVanced patches
 
 <ProjectHero
   slug="revanced-patches"
-  tagline="Personal patches for ReVanced apps that haven't been merged upstream."
+  tagline="Personal patches for ReVanced apps that have not been merged upstream."
   links={[
     { label: "GitHub", href: "https://github.com/xhyrom/revanced-patches" },
+    { label: "Usage", href: "/android/revanced-patches/usage" },
     { label: "Development", href: "/android/revanced-patches/development" },
   ]}
   tags={["Kotlin", "ReVanced", "GPL-3.0"]}
 />
 
-**Hyro's ReVanced Patches** is a repository containing personal, non-upstreamed patches for [ReVanced](https://revanced.app). They are maintained separately from the official ReVanced patches and add tweaks that haven't been merged or aren't intended for the main project.
+**Hyro's ReVanced Patches** is a repository containing personal, non-upstreamed patches for [ReVanced](https://revanced.app). They are maintained separately from the official ReVanced patches and add tweaks that have not been merged or are not intended for the main project.
 
 The patches are written in Kotlin using the ReVanced patcher API and follow the standard ReVanced patches repository structure.
 
@@ -21,41 +22,68 @@ The patches are written in Kotlin using the ReVanced patcher API and follow the 
 
 ### Duolingo (`com.duolingo` 6.54.5)
 
-| Patch | What it does |
-| :--- | :--- |
-| **Unlimited hearts** | Forces Duolingo's health initialization to mark unlimited hearts as available, so you don't run out of hearts during lessons. |
-| **Unlock Duolingo Max** | Sets your subscriber level to **Max (Gold)** and enables the Max feature set: secondary members, chat tutors, "Explain my answer", legendary levels, mastery quizzes, mistakes inbox, no network ads, no Super promos, offline lessons, roleplay for intermediate learners, skill test out, streak repair, unlimited hearts and video call in path/practice hub. |
-| **Unlock Duolingo Super** | Sets your subscriber level to **Super (Premium)** instead of Max. **Disabled by default** (`use = false`) — enable it manually if you prefer Super features over Max. It is meant as an alternative to the Max patch. |
+All Duolingo patches are pinned to app version **6.54.5**.
+
+| Patch | Default | What it does |
+| :--- | :---: | :--- |
+| **Unlimited hearts** | Enabled | Forces the health initialization to set `unlimitedHeartsAvailable` to true, so lessons do not run out of hearts. |
+| **Unlock Duolingo Max** | Enabled | Sets the subscriber level to **Max (Gold)**, enables the Max feature set and sets three related boolean flags. |
+| **Unlock Duolingo Super** | Disabled | Sets the subscriber level to **Super (Premium)** and enables two related flags. It is an alternative to the Max patch. |
+
+The **Unlock Duolingo Max** patch replaces the subscription feature set with a hash set containing 15 features:
+
+- secondary members,
+- chat tutors,
+- Explain my answer,
+- legendary levels,
+- mastery quizzes,
+- mistakes inbox,
+- no network ads,
+- no Super promos,
+- offline lessons,
+- roleplay for intermediate learners,
+- skill test out,
+- streak repair,
+- unlimited hearts,
+- video calls in the path,
+- video calls in the practice hub.
+
+**Unlock Duolingo Super** is marked `use = false`, so ReVanced tools skip it unless you enable it manually. It writes a different subscriber level, so enable either Max or Super, not both.
 
 ### Mapy.cz (`cz.seznam.mapy`)
 
 | Patch | What it does |
 | :--- | :--- |
-| **Unlock Premium Features** | Marks your user as premium and sets the premium feature flags returned by Mapy.cz's `FeaturesApiModel`. |
-| **Bypass signature check** | Makes the app's `runSecurityChecks` method return immediately, so the patched APK can start instead of rejecting its modified signature. |
+| **Unlock Premium Features** | Forces the `premium` flag parsed in `UserInfo.Companion.fromJson` to true and rewrites the `FeaturesApiModel` constructor boolean/int parameters. |
+| **Bypass signature check** | Inserts a `return-void` at the start of `runSecurityChecks`, so the modified APK can start instead of rejecting its signature. |
+
+Mapy.cz patches are not pinned to a specific app version. They match classes and methods by name and signature pattern, so an app update can break them until the fingerprints are updated. Use both premium and signature-check patches together for a patched Mapy.cz app.
 
 <DocNote title="Version sensitivity">
-  ReVanced patches match specific bytecode patterns. The Duolingo patches are pinned to version
-  **6.54.5** of `com.duolingo`, and the Mapy.cz patches currently target the `cz.seznam.mapy`
-  package without a pinned version. App updates can change those patterns and break a patch until
-  the fingerprints are updated.
+  ReVanced patches match bytecode patterns. Duolingo patches only apply to version **6.54.5** of
+  `com.duolingo`. Mapy.cz patches target the `cz.seznam.mapy` package without a pinned version, so
+  check them after every Mapy.cz update.
 </DocNote>
 
-## Usage
+## Quick start
 
-These patches aren't part of the official ReVanced patch bundle. You have two ways to use them:
+1. Build the patch bundle with Gradle or enable this repository as a third-party patch source in a ReVanced tool that supports it.
+2. Load the bundle in ReVanced Manager or the ReVanced CLI.
+3. Select the app version the patch expects. For Duolingo, install exactly 6.54.5.
+4. Select **Unlimited hearts** and either **Unlock Duolingo Max** or enable **Unlock Duolingo Super**. For Mapy.cz, select both patches.
+5. Patch the app and install the result.
 
-- **Build the patch bundle** with Gradle (see [Development](/android/revanced-patches/development)) and load the built bundle in ReVanced Manager or the ReVanced CLI.
-- **Add this repository as a patch source** if your ReVanced tool lets you configure third-party patch sources. The exact steps vary between ReVanced Manager and CLI versions.
-
-After patching, open the app and check that the chosen patch is active. For Duolingo, make sure you're using the exact app version the patch targets. For Mapy.cz, apply both the premium and signature-check patches together.
-
-<Cards>
-  <Card title="Development" description="Build the patches with Gradle and understand the release workflow." href="/android/revanced-patches/development" />
-  <Card title="ReVanced documentation" href="https://revanced.app" />
-  <Card title="Source code" href="https://github.com/xhyrom/revanced-patches" description="Patches, fingerprints and releases on GitHub." />
-</Cards>
+See the [Usage guide](/android/revanced-patches/usage) for detailed steps and troubleshooting.
 
 ## License
 
-This project is licensed under the **GPL v3**. You are free to copy, distribute and modify the patches as long as you keep the source available under the same license and track changes.
+This project is licensed under the **GPL v3**. You are free to copy, distribute and modify the patches as long as you keep the source available under the same license and track changes in source files.
+
+## Explore the docs
+
+<Cards>
+  <Card title="Usage" href="/android/revanced-patches/usage" description="Build or load the patches, pick the right patch set and fix common failures." />
+  <Card title="Development" href="/android/revanced-patches/development" description="Build tasks, credentials, patch structure, fingerprints and release workflows." />
+  <Card title="ReVanced documentation" href="https://revanced.app" />
+  <Card title="Source code" href="https://github.com/xhyrom/revanced-patches" description="Patches, fingerprints and issues on GitHub." />
+</Cards>

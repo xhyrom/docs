@@ -1,0 +1,96 @@
+---
+title: Properties
+description: Supported server.properties keys, version table and loader requirements
+---
+
+LAN Properties exposes the server properties that affect a LAN host. The list follows the keys Minecraft itself supports for the version you run. The modern editor in current 26.x builds shows the keys below; older versions expose the same editor with the property set their own `DedicatedServerProperties` and world rules use.
+
+## Modern editor keys
+
+### Access and security
+
+| Key | Type | What it controls |
+| :--- | :--- | :--- |
+| `online-mode` | boolean | Verify player accounts with Mojang. |
+| `hybrid-mode` | boolean | LAN Properties addition: when `online-mode` is off, fetch official UUIDs for valid accounts and fall back to offline UUIDs. |
+| `white-list` | boolean | Only allow players in `whitelist.json`. The host can always join. |
+| `enforce-whitelist` | boolean | Remove players from the session if they are removed from the whitelist while online. |
+| `enforce-secure-profile` | boolean | Require players to have a secure chat profile. |
+| `prevent-proxy-connections` | boolean | Reject connections through proxies when online mode is enabled. |
+| `log-ips` | boolean | Write player IP addresses to the log. |
+| `op-permission-level` | integer | Default permission level for operators. |
+| `function-permission-level` | integer | Permission level required to run functions. |
+
+### Server listing and text
+
+| Key | Type | What it controls |
+| :--- | :--- | :--- |
+| `motd` | text | Message shown in the server list. |
+| `enable-status` | boolean | Show the server as online in server lists. |
+| `hide-online-players` | boolean | Hide the player list in server list responses. |
+| `require-resource-pack` | boolean | Kick players who decline the resource pack. |
+| `resource-pack` | text | URL of the resource pack. |
+| `resource-pack-id` | text | Optional UUID for the resource pack. |
+| `resource-pack-prompt` | text | Prompt shown when asking players to download the pack. |
+| `resource-pack-sha1` | text | SHA-1 hash of the resource pack file. |
+
+### Players and world behaviour
+
+| Key | Type | What it controls |
+| :--- | :--- | :--- |
+| `max-players` | integer | Maximum number of players allowed on the LAN server. |
+| `allow-flight` | boolean | Allow players to fly without being kicked. |
+| `force-gamemode` | boolean | Force players into the world's default game mode on join. |
+| `player-idle-timeout` | integer | Minutes of inactivity before a player is kicked. `0` disables the timeout. |
+| `pause-when-empty-seconds` | integer | Seconds with no players before an integrated server pauses. |
+| `accepts-transfers` | boolean | Accept transfer packets from other servers. |
+| `max-world-size` | integer | Maximum world border size. |
+| `entity-broadcast-range-percentage` | integer | Scales the distance at which entities are sent to players. |
+| `max-chained-neighbor-updates` | integer | Limits chained neighbour updates to reduce lag. |
+
+### Networking
+
+| Key | Type | What it controls |
+| :--- | :--- | :--- |
+| `server-port` | integer | Port used for the LAN server. Must be between 1024 and 65535. |
+| `network-compression-threshold` | integer | Packet size above which packets are compressed. |
+| `rate-limit` | integer | Maximum packets per second per player. |
+| `use-native-transport` | boolean | Use Linux native networking optimisations. |
+| `broadcast-console-to-ops` | boolean | Send console command output to operators. |
+
+<DocNote title="World rules are not listed here">
+  Game rules such as keepInventory and PvP-style world settings belong to vanilla's own world
+  screens. The Properties editor only lists server properties that the mod can pass through to the
+  integrated server.
+</DocNote>
+
+## Classic 1.12 properties
+
+The Minecraft 1.12 screen uses the classic editor and exposes the properties its integrated server reads, including:
+
+`allow-flight`, `allow-nether`, `announce-player-achievements`, `broadcast-console-to-ops`, `broadcast-rcon-to-ops`, `enable-command-block`, `hybrid-mode`, `max-build-height`, `max-world-size`, `motd`, `network-compression-threshold`, `online-mode`, `op-permission-level`, `player-idle-timeout`, `prevent-proxy-connections`, `pvp`, `resource-pack`, `resource-pack-sha1`, `server-port`, `snooper-enabled`, `spawn-animals`, `spawn-monsters`, `spawn-npcs`, `spawn-protection` and `use-native-transport`.
+
+Some 1.12 LAN screen features differ from modern versions: the vanilla 1.12.2 Open to LAN screen has no port field, and LAN player limit and whitelist controls are limited.
+
+## Supported Minecraft versions
+
+| Loader | Minecraft versions |
+| :--- | :--- |
+| **Fabric** | 1.19.4, 1.20–1.20.6, 1.21–1.21.11, 25w14craftmine, 26.1–26.4.1 |
+| **Forge** | 1.12–1.12.2, 1.20–1.20.4, 1.21–1.21.11, 26.1–26.4.1 |
+| **NeoForge** | 1.20.2–1.20.4, 1.21–1.21.11, 26.1–26.4.1 |
+| **Quilt** | 1.20–1.20.6, 1.21–1.21.11, 26.1–26.4.1 |
+
+Requirements:
+
+- Fabric builds need Fabric API. Builds for 1.21.9 and newer also need Fabric Loader 0.20.1 or newer.
+- Quilt builds for 1.21.9 and newer need Quilt Loader 0.30.1 or newer.
+- Minecraft 26.x uses Java 25.
+- NeoForge builds for 26.4.1 are beta builds of NeoForge.
+- Pick the jar whose version range includes your game and whose loader matches your launcher.
+
+<Cards>
+  <Card title="Guide" href="/minecraft/lan-properties/guide" description="Editor workflow, whitelist and Hybrid Mode details." />
+  <Card title="Development" href="/minecraft/lan-properties/development" description="Targets, build commands, tests and end-to-end checks." />
+  <Card title="All Minecraft mods" href="/minecraft" description="Browse the rest of my Minecraft projects." />
+</Cards>

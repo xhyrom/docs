@@ -1,4 +1,4 @@
 {
   "title": "Waki",
-  "pages": ["deployment", "configuration"]
+  "pages": ["guide", "configuration", "deployment"]
 }

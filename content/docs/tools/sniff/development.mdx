@@ -1,0 +1,83 @@
+---
+title: Development
+description: Understand the Sniff workspace, extend channel allowlists and run it locally
+---
+
+Sniff is a Rust Cargo workspace with three crates. The Worker code is small; most of the Google Play protocol lives in `gpapi`.
+
+## Workspace layout
+
+| Crate | Purpose |
+| :--- | :--- |
+| root package (`sniff`) | Cloudflare Worker entrypoint, Axum router, handlers, OpenAPI schema and serialization |
+| `gpapi/` | Fork of `EFForg/rs-google-play`, adapted to run on Cloudflare Workers |
+| `oauth2aas/` | Command line tool that exchanges a Google OAuth token for an AAS token |
+
+Root source files:
+
+| File | Purpose |
+| :--- | :--- |
+| `src/lib.rs` | Worker fetch handler and route table |
+| `src/handlers.rs` | Request handlers, JSON envelope responses and status codes |
+| `src/client_registry.rs` | Lazy per-channel client setup and channel availability checks |
+| `src/google_play_client.rs` | Channel enum and package allowlists for beta and alpha |
+| `src/serializable_types.rs` | Manual serializer that cleans up the protobuf details response |
+| `src/openapi_schema.rs` | `utoipa` OpenAPI definitions and response schemas |
+
+`gpapi` exposes `Gpapi` with login, details and download methods. A download result is a tuple of main APK URL, split files, additional files and DEX metadata URL. The Worker maps that tuple into the `DownloadInfo` JSON object documented in the API reference.
+
+## Channel allowlists
+
+Channel availability is controlled by two sets in `src/google_play_client.rs`:
+
+```rust
+lazy_static! {
+    pub static ref BETA_PACKAGES: HashSet<&'static str> = {
+        let mut set = HashSet::new();
+        set.insert("com.discord");
+        set
+    };
+    pub static ref ALPHA_PACKAGES: HashSet<&'static str> = {
+        let mut set = HashSet::new();
+        set.insert("com.discord");
+        set
+    };
+}
+```
+
+Stable is always available. To enable beta or alpha details for another package, add its package name to the matching set, rebuild and deploy. The all-channels endpoint skips beta and alpha packages that are not in these sets; the specific-channel and download endpoints return an error for them.
+
+## Error handling
+
+Handlers map errors into the same `ApiResponse` envelope:
+
+- Invalid channel names return HTTP 400 before any network call.
+- Single-channel details return 404 when `get_details_with_fallback` finds no details.
+- Multi-channel details return 500 for stable failures, including missing apps; beta and alpha errors are logged and ignored.
+- Download errors and unavailable channels return 500.
+- `console_error_panic_hook` is installed so panics in the Worker become readable errors in the logs.
+
+## Adding or changing endpoints
+
+1. Add the route in `src/lib.rs`.
+2. Write a handler in `src/handlers.rs` that returns the `ApiResponse` or `MultiChannelApiResponse` envelope and sets the correct JSON content type.
+3. Add the handler to the `#[openapi(paths(...))]` list in `src/openapi_schema.rs` if it should appear in `/openapi.json`.
+4. Deploy with Wrangler or run `wrangler dev` to test locally.
+
+## Building and running locally
+
+```sh
+cargo check
+cargo run --package oauth2aas <email> <oauth-token>
+wrangler dev
+```
+
+`cargo check` checks the workspace crates. Wrangler runs the worker-build command from `wrangler.toml` to compile the Worker for WebAssembly. Local secrets can be placed in `.dev.vars`.
+
+The `oauth2aas` tool constructs `Gpapi::new("px_9_fold", email)`, requests an AAS token from the supplied OAuth token and prints both values. This device codename is specific to the token exchange tool and is separate from the Worker's `DEVICE_NAME`.
+
+<Cards>
+  <Card title="API reference" href="/tools/sniff/api" description="Request and response formats." />
+  <Card title="Deployment" href="/tools/sniff/deployment" description="Token setup and Cloudflare deployment." />
+  <Card title="Source code" href="https://github.com/xhyrom/sniff" description="Rust source and issues on GitHub." />
+</Cards>

@@ -1,0 +1,92 @@
+---
+title: Usage
+description: Apply Hyro's ReVanced patches with ReVanced Manager or the CLI
+---
+
+These patches are not part of the official ReVanced patch bundle. You can either build the `.rvp` patch bundle from source and load it, or add this repository as a third-party patch source in a ReVanced tool that supports custom sources.
+
+## Option 1: Build and load the patch bundle
+
+This is the most reliable way to use the patches because you know exactly what is in the bundle.
+
+1. Build the Android patch bundle:
+
+   ```sh
+   git clone https://github.com/xhyrom/revanced-patches
+   cd revanced-patches
+   ./gradlew buildAndroid
+   ```
+
+   The bundle is written under `patches/build/libs/` as an `.rvp` file (generated assets use the pattern `patches/build/libs/patches-*.rvp`).
+
+2. Open ReVanced Manager or your ReVanced CLI setup.
+3. Load the built `.rvp` file as a patch bundle. Manager versions expose this under the patch source or bundle settings; CLI options for loading a custom patch bundle differ by version. See the [ReVanced documentation](https://revanced.app) for the exact flags for your tool version.
+4. Pick the app to patch. For Duolingo, use app version **6.54.5**.
+5. Select the patches described below.
+6. Patch and install the app.
+
+## Option 2: Use the repository as a patch source
+
+If your version of ReVanced Manager or the CLI supports adding third-party patch repositories, add:
+
+```text
+https://github.com/xhyrom/revanced-patches
+```
+
+The exact steps and whether this option exists depend on the ReVanced tool version. If the repository does not show up as a patch source or the patches cannot be downloaded, use Option 1 and load the built `.rvp` bundle instead.
+
+## Choosing patches
+
+### Duolingo
+
+Target app version: **6.54.5** (`com.duolingo`).
+
+| Want | Select |
+| :--- | :--- |
+| Unlimited hearts only | **Unlimited hearts** |
+| Max features | **Unlimited hearts** + **Unlock Duolingo Max** |
+| Super features instead of Max | **Unlimited hearts** + enable **Unlock Duolingo Super** manually |
+
+`Unlock Duolingo Super` is disabled by default (`use = false`). Do not enable both Super and Max: they write different subscriber levels and the last one applied wins. If you only want the unlimited hearts fix, apply just the Unlimited hearts patch.
+
+### Mapy.cz
+
+Target package: **`cz.seznam.mapy`** (no pinned version).
+
+Select both patches together:
+
+- **Unlock Premium Features** marks the user as premium and rewrites the premium feature flags.
+- **Bypass signature check** lets the patched APK start instead of failing `runSecurityChecks`.
+
+Applying only the premium patch on a modified APK can leave the app rejecting its signature. Applying only the signature bypass leaves premium flags off. Applying both gives the intended result.
+
+## After patching
+
+1. Install the patched APK. You may need to uninstall the existing app first if the signature differs; back up data you care about.
+2. Open the app and check that the selected features work.
+3. For Duolingo, make sure the installed app version is exactly 6.54.5. Check the version in Android app info before patching.
+4. For Mapy.cz, verify the premium state and that the app launches without a signature warning.
+
+## Troubleshooting
+
+| Problem | Cause | Fix |
+| :--- | :--- | :--- |
+| Patches are not listed | Bundle was not built/loaded, or repository is not configured as a patch source | Build the `.rvp` with `./gradlew buildAndroid` and load it, or add the repository as a source |
+| Patch fails to apply with a fingerprint error | App version does not match the pinned version or an app update changed the bytecode | Install Duolingo 6.54.5, or update the fingerprints for a newer app version |
+| Patched Duolingo does not show Max features | Max patch not selected, or Super patch also enabled | Apply **Unlock Duolingo Max** and leave **Unlock Duolingo Super** disabled |
+| Super patch is not offered | Super has `use = false` in source | Enable it in your ReVanced tool if it lists disabled patches, or set `use = true` in `UnlockDuolingoSuperPatch.kt` and rebuild the bundle |
+| Patched Mapy.cz crashes on launch | Signature check was not bypassed or app version changed | Select both Mapy.cz patches and rebuild; if it still fails, update the fingerprints for the current release |
+| Premium features are off in Mapy.cz | Only the signature patch was applied, or a newer app version changed field names | Apply **Unlock Premium Features** and **Bypass signature check** together |
+| Build fails with GitHub Packages authentication errors | Gradle cannot download the ReVanced plugin from GitHub Packages | Provide `gpr.user` and `gpr.key` Gradle properties or `GITHUB_ACTOR` and `GITHUB_TOKEN` environment variables |
+
+<DocNote title="Respect app licenses and terms">
+  Patches modify third-party apps. Use them on apps and accounts you own, and follow the app's
+  terms of service and the GPL-3.0 license of this patch repository when sharing modified builds
+  or patch sources.
+</DocNote>
+
+<Cards>
+  <Card title="Overview" href="/android/revanced-patches" description="Included patches and what they change." />
+  <Card title="Development" href="/android/revanced-patches/development" description="Build the patches and update fingerprints." />
+  <Card title="ReVanced" href="https://revanced.app" description="Official ReVanced documentation and downloads." />
+</Cards>
